@@ -416,10 +416,27 @@ def scenario_interrupted(run):
         server.command("save-all flush", timeout=600)
         server.stop()
         chunks = full_chunks(server, OVERWORLD, box)
-        total, differing, examples = differences(full_chunks(clean, OVERWORLD, box), chunks)
+        reference = full_chunks(clean, OVERWORLD, box)
         run.check(f"{how} during generation: all chunks complete", len(chunks) == 256, len(chunks))
-        run.check(f"{how} during generation: terrain matches an uninterrupted world",
-                  total and differing <= total * 0.001, f"{differing}/{total} {examples}")
+        # Mapping a block twice would change most solid blocks of a chunk. Air
+        # positions are ignored because vanilla varies there between runs.
+        compared = mismatched = 0
+        worst = 0.0
+        for key in reference.keys() & chunks.keys():
+            other = dict(chunks[key].blocks())
+            here = there = 0
+            for position, name in reference[key].blocks():
+                now = other.get(position, "minecraft:air")
+                if name in UNTOUCHED or now in UNTOUCHED:
+                    continue
+                here += 1
+                there += name != now
+            compared += here
+            mismatched += there
+            worst = max(worst, there / here if here else 0)
+        run.check(f"{how} during generation: no chunk was processed twice or left half done",
+                  compared and mismatched <= compared * 0.001 and worst < 0.05,
+                  f"{mismatched} of {compared} solid positions differ; worst chunk {worst:.2%}")
         run.check(f"{how} during generation: no failures", "failed: 0" in stats and not exceptions(server),
                   [stats, exceptions(server)[:3]])
 
@@ -496,7 +513,7 @@ def scenario_config_and_commands(run):
 
 
 def scenario_client(run):
-    server = run.server("client").setup(properties={"view-distance": "6"})
+    server = run.server("client", properties={"view-distance": "6"}).setup()
     server.start()
     bots = []
     try:
@@ -680,7 +697,7 @@ def scenario_structures(run):
 
 
 def scenario_end_portal_and_spawner(run):
-    server = run.server("portal").setup(properties={"difficulty": "normal"})
+    server = run.server("portal", properties={"difficulty": "normal"}).setup()
     server.start()
     bot = None
     try:

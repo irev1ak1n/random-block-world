@@ -52,7 +52,9 @@ public final class BlockCatalog {
             Blocks.SOUL_FIRE, Blocks.SWEET_BERRY_BUSH, Blocks.WITHER_ROSE, Blocks.POWDER_SNOW, Blocks.LAVA,
             Blocks.LAVA_CAULDRON, Blocks.POINTED_DRIPSTONE, Blocks.COBWEB,
             // Melts into new water next to a light source.
-            Blocks.ICE);
+            Blocks.ICE,
+            // Soaks up the water around it.
+            Blocks.SPONGE);
 
     private final List<BlockInfo> infos;
     private final BlockState[][] states;

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -38,6 +39,7 @@ public final class ConfigParser {
     private static final int MAX_EXPENSIVE = 16 * 16 * 4096;
 
     private static final Pattern IDENTIFIER = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    private static final Pattern POSITION = Pattern.compile("at line [0-9]+ column [0-9]+");
     private static final Set<String> SETTING_KEYS = Set.of("mode", "intensity", "seed", "preset", "whitelist",
             "blacklist", "protectedBlocks", "unprotectedBlocks", "protectedStructures", "unprotectedStructures",
             "weights", "categoryWeights", "replace", "pool", "maxExpensivePerChunk", "randomizeOrientation");
@@ -99,8 +101,10 @@ public final class ConfigParser {
             }
             return root.getAsJsonObject();
         } catch (JsonParseException e) {
-            String message = e.getCause() != null ? e.getCause().getMessage() : e.getMessage();
-            throw new Invalid("not valid JSON: " + message);
+            String message = String.valueOf(e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
+            // Gson's own text is aimed at programmers; administrators need the position.
+            Matcher position = POSITION.matcher(message);
+            throw new Invalid("not valid JSON" + (position.find() ? " " + position.group() : ""));
         }
     }
 

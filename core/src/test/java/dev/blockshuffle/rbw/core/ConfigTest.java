@@ -70,6 +70,16 @@ class ConfigTest {
     }
 
     @Test
+    void syntaxErrorsNameThePositionWithoutProgrammerHints() {
+        String error = ConfigParser.parse("""
+                {
+                  "mode": "weighted",,,
+                }
+                """).errors().get(0);
+        assertTrue(error.matches("not valid JSON at line [0-9]+ column [0-9]+"), error);
+    }
+
+    @Test
     void abusiveSizesAreRejectedWithoutCrashing() {
         assertFalse(ConfigParser.parse("[".repeat(100_000)).ok());
         assertFalse(ConfigParser.parse("{\"a\":".repeat(100_000)).ok());
