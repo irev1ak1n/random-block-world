@@ -13,6 +13,8 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
 
+import java.util.BitSet;
+
 /**
  * Direct section access to one proto chunk. Writes bypass neighbour updates,
  * block callbacks, physics and fluid ticks. Used by a single thread.
@@ -24,7 +26,13 @@ final class McChunkView implements ChunkView, AutoCloseable {
     private final LevelChunkSection[] sections;
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
-    private Block lastBlock;
+    // Terrain alternates between a few blocks, and a registry lookup per
+    // position was the largest cost of the pass.
+    private final Block[] cachedBlocks = new Block[256];
+    private final int[] cachedIds = new int[256];
+    /** Replaced positions in sections that have queued shape updates, or null. */
+    private final BitSet[] replaced;
+
     private int lastId;
     private BlockState lastState;
 
@@ -33,6 +41,7 @@ final class McChunkView implements ChunkView, AutoCloseable {
         this.catalog = catalog;
         this.randomizeOrientation = randomizeOrientation;
         this.sections = chunk.getSections();
+        this.replaced = new BitSet[sections.length];
         for (LevelChunkSection section : sections) {
             section.acquire();
         }
@@ -40,8 +49,20 @@ final class McChunkView implements ChunkView, AutoCloseable {
 
     @Override
     public void close() {
+        dropQueuedUpdates();
         for (LevelChunkSection section : sections) {
             section.release();
+        }
+    }
+
+    /** A queued shape update must not run against a new block. */
+    private void dropQueuedUpdates() {
+        ShortList[] postProcessing = chunk.getPostProcessing();
+        for (int i = 0; i < replaced.length; i++) {
+            BitSet positions = replaced[i];
+            if (positions != null) {
+                postProcessing[i].removeIf((short packed) -> positions.get(packed));
+            }
         }
     }
 
@@ -78,10 +99,12 @@ final class McChunkView implements ChunkView, AutoCloseable {
     public int get(int localX, int y, int localZ) {
         lastState = section(y).getBlockState(localX, y & 15, localZ);
         Block block = lastState.getBlock();
-        if (block != lastBlock) {
-            lastBlock = block;
-            lastId = BuiltInRegistries.BLOCK.getId(block);
+        int slot = System.identityHashCode(block) & 255;
+        if (cachedBlocks[slot] != block) {
+            cachedBlocks[slot] = block;
+            cachedIds[slot] = BuiltInRegistries.BLOCK.getId(block);
         }
+        lastId = cachedIds[slot];
         return lastId;
     }
 
@@ -96,20 +119,19 @@ final class McChunkView implements ChunkView, AutoCloseable {
         BlockState state = catalog.stateFor(block, randomizeOrientation, variantHash);
         BlockState previous = section(y).setBlockState(localX, y & 15, localZ, state, false);
 
-        ShortList[] postProcessing = chunk.getPostProcessing();
-        ShortList pending = postProcessing[SectionPos.blockToSectionCoord(y) - chunk.getMinSectionY()];
-        boolean hasPending = pending != null && !pending.isEmpty();
-        if (!hasPending && !previous.hasBlockEntity() && !state.hasBlockEntity()) {
+        int index = SectionPos.blockToSectionCoord(y) - chunk.getMinSectionY();
+        ShortList pending = chunk.getPostProcessing()[index];
+        if (pending != null && !pending.isEmpty()) {
+            if (replaced[index] == null) {
+                replaced[index] = new BitSet(4096);
+            }
+            // The same packing as ProtoChunk.packOffsetCoordinates.
+            replaced[index].set(localX | (y & 15) << 4 | localZ << 8);
+        }
+        if (!previous.hasBlockEntity() && !state.hasBlockEntity()) {
             return;
         }
         cursor.set((chunk.getPos().x << 4) + localX, y, (chunk.getPos().z << 4) + localZ);
-        if (hasPending) {
-            // A queued shape update must not run against the new block.
-            short packed = ProtoChunk.packOffsetCoordinates(cursor);
-            while (pending.rem(packed)) {
-                // remove every occurrence
-            }
-        }
         if (previous.hasBlockEntity()) {
             chunk.removeBlockEntity(cursor);
         }
