@@ -1,0 +1,79 @@
+"""Python handle for tools/bot/client.js."""
+import json
+import queue
+import subprocess
+import threading
+import time
+from pathlib import Path
+
+BOT = Path(__file__).resolve().parent / "bot" / "client.js"
+
+
+class Bot:
+    def __init__(self, name, server, timeout=90):
+        self.name = name
+        self.events = []
+        self._replies = queue.Queue()
+        self._next = 0
+        self._spawned = threading.Event()
+        self.ended = threading.Event()
+        self.process = subprocess.Popen(["node", str(BOT), name, server.version, str(server.port)],
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        text=True, encoding="utf-8", errors="replace")
+        threading.Thread(target=self._pump, daemon=True).start()
+        if not self._spawned.wait(timeout):
+            self.kill()
+            raise RuntimeError(f"bot {name} did not spawn: {self.events[-10:]}")
+
+    def _pump(self):
+        for line in self.process.stdout:
+            try:
+                message = json.loads(line)
+            except json.JSONDecodeError:
+                self.events.append({"event": "log", "text": line.rstrip()})
+                continue
+            if "id" in message:
+                self._replies.put(message)
+            else:
+                self.events.append(message)
+                if message.get("event") == "spawn":
+                    self._spawned.set()
+        self.ended.set()
+
+    def call(self, op, timeout=60, **arguments):
+        self._next += 1
+        request = {"id": self._next, "op": op, **arguments}
+        self.process.stdin.write(json.dumps(request) + "\n")
+        self.process.stdin.flush()
+        deadline = time.time() + timeout
+        while True:
+            reply = self._replies.get(timeout=max(0.1, deadline - time.time()))
+            if reply["id"] == self._next:
+                if "error" in reply:
+                    raise RuntimeError(f"{op}: {reply['error']}")
+                return reply["result"]
+
+    def state(self):
+        return self.call("state")
+
+    def block(self, pos):
+        return self.call("block", pos=list(pos))
+
+    def messages(self):
+        return [e["text"] for e in self.events if e.get("event") == "message"]
+
+    def kicked(self):
+        return [e for e in self.events if e.get("event") in ("kicked", "error")]
+
+    def quit(self):
+        if not self.ended.is_set():
+            try:
+                self.call("quit", timeout=10)
+            except Exception:
+                pass
+        self.ended.wait(15)
+        self.kill()
+
+    def kill(self):
+        if self.process.poll() is None:
+            self.process.kill()

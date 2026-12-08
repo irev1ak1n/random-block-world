@@ -210,6 +210,15 @@ class ConfigTest {
     }
 
     @Test
+    void checkReportsWithoutApplyingOrWriting(@TempDir Path dir) throws IOException {
+        ConfigStore store = new ConfigStore(dir);
+        Files.writeString(store.file(), "{broken");
+        assertFalse(store.check().ok());
+        assertEquals("{broken", Files.readString(store.file()));
+        assertFalse(Files.exists(dir.resolve("randomblockworld.last-good.json")));
+    }
+
+    @Test
     void editRefusesInvalidResultsAndInvalidFiles(@TempDir Path dir) throws IOException {
         ConfigStore store = new ConfigStore(dir);
         store.load();

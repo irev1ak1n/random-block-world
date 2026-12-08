@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "rbwbench",
+  "version": "1.0.0",
+  "name": "Chunk generation benchmark driver",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.blockshuffle.rbw.bench.BenchMod"] },
+  "depends": { "minecraft": "1.21.11", "fabric-api": "*" }
+}

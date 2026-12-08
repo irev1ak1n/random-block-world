@@ -9,6 +9,7 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CopperBulbBlock;
+import net.minecraft.world.level.block.CoralBlock;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -49,7 +50,9 @@ public final class BlockCatalog {
     private static final Set<Block> HAZARDS = Set.of(
             Blocks.MAGMA_BLOCK, Blocks.TNT, Blocks.CACTUS, Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE, Blocks.FIRE,
             Blocks.SOUL_FIRE, Blocks.SWEET_BERRY_BUSH, Blocks.WITHER_ROSE, Blocks.POWDER_SNOW, Blocks.LAVA,
-            Blocks.LAVA_CAULDRON, Blocks.POINTED_DRIPSTONE, Blocks.COBWEB);
+            Blocks.LAVA_CAULDRON, Blocks.POINTED_DRIPSTONE, Blocks.COBWEB,
+            // Melts into new water next to a light source.
+            Blocks.ICE);
 
     private final List<BlockInfo> infos;
     private final BlockState[][] states;
@@ -152,6 +155,10 @@ public final class BlockCatalog {
                     || block instanceof IronBarsBlock || state.hasBlockEntity())) {
                 traits.add(Trait.SUPPORT_DEPENDENT);
             }
+        }
+        // Live coral turns into dead coral unless it touches water.
+        if (block instanceof CoralBlock) {
+            traits.add(Trait.SUPPORT_DEPENDENT);
         }
         if (HAZARDS.contains(block) || block instanceof InfestedBlock) {
             traits.add(Trait.HAZARD);

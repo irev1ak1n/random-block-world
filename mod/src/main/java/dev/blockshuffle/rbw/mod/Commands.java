@@ -35,8 +35,6 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -292,13 +290,12 @@ final class Commands {
 
     private static int validate(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerRuntime.Generation generation = runtime().generation();
-        String text;
+        ConfigParser.Result result;
         try {
-            text = Files.readString(RandomBlockWorld.store().file(), StandardCharsets.UTF_8);
+            result = RandomBlockWorld.store().check();
         } catch (IOException e) {
             throw BAD_VALUE.create("Cannot read the configuration file: " + e.getMessage());
         }
-        ConfigParser.Result result = ConfigParser.parse(text.startsWith("\uFEFF") ? text.substring(1) : text);
         result.warnings().forEach(warning -> say(context, "warning: " + warning));
         if (!result.ok()) {
             result.errors().forEach(error -> fail(context, "error: " + error));

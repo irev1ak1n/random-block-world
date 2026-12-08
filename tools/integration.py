@@ -1,0 +1,835 @@
+"""Integration and gameplay checks against real dedicated servers.
+
+    python tools/integration.py 1.21.11 [scenario ...]
+
+World contents are verified by reading the saved region files, and gameplay by a
+headless vanilla-protocol client. Results go to test-results/.
+"""
+import json
+import re
+import shutil
+import sys
+import time
+import traceback
+from collections import Counter
+from pathlib import Path
+
+from anvil import read_world
+from botclient import Bot
+from mcserver import ROOT, Server
+
+AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air"}
+UNTOUCHED = AIR | {"minecraft:water", "minecraft:lava", "minecraft:bubble_column"}
+ESSENTIAL = {"minecraft:bedrock", "minecraft:spawner", "minecraft:trial_spawner", "minecraft:vault",
+             "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:end_gateway",
+             "minecraft:nether_portal"}
+OVERWORLD = "minecraft:overworld"
+NETHER = "minecraft:the_nether"
+END = "minecraft:the_end"
+# One rectangle of chunks per dimension used by the shared reference worlds.
+AREAS = {OVERWORLD: (-6, -6, 5, 5), NETHER: (-3, -3, 2, 2), END: (-3, -3, 2, 2)}
+
+
+def config(**settings):
+    return json.dumps({"schemaVersion": 1, **settings}, indent=2)
+
+
+class Run:
+    def __init__(self, version):
+        self.version = version
+        self.results = []
+        self.scenario = ""
+        self._worlds = {}
+
+    def check(self, name, passed, detail=""):
+        self.results.append({"scenario": self.scenario, "check": name, "passed": bool(passed), "detail": str(detail)})
+        print(f"  [{'PASS' if passed else 'FAIL'}] {name}" + (f"  ({detail})" if detail else ""), flush=True)
+
+    def server(self, name, **options):
+        return Server(f"it-{self.version}-{name}", self.version, **options)
+
+
+def quiet(server):
+    """Stop natural block changes so saved worlds can be compared exactly."""
+    for rule in ("random_tick_speed 0", "randomTickSpeed 0", "spawn_mobs false", "doMobSpawning false",
+                 "fire_spread_radius_around_player 0", "doFireTick false"):
+        server.command(f"gamerule {rule}")
+
+
+def load_areas(server, areas=AREAS):
+    for dimension, box in areas.items():
+        server.forceload(*box, dimension=dimension)
+
+
+def unload_all(server):
+    for dimension in (OVERWORLD, NETHER, END):
+        server.command(f"execute in {dimension} run forceload remove all")
+
+
+def full_chunks(server, dimension=OVERWORLD, box=None):
+    chunks = read_world(server.dir / "world", dimension)
+    if box:
+        x1, z1, x2, z2 = box
+        chunks = {k: v for k, v in chunks.items() if x1 <= k[0] <= x2 and z1 <= k[1] <= z2}
+    return chunks
+
+
+def differences(a, b):
+    """Count differing positions between two {(x,z): Chunk} maps over shared chunks."""
+    total = differing = 0
+    examples = Counter()
+    for key in a.keys() & b.keys():
+        other = dict(b[key].blocks())
+        for position, name in a[key].blocks():
+            total += 1
+            if other.get(position, "minecraft:air") != name:
+                differing += 1
+                examples[(name, other.get(position))] += 1
+    return total, differing, examples.most_common(4)
+
+
+FLUIDS = {"minecraft:water", "minecraft:lava"}
+
+
+def changes(a, b):
+    """Split differences between two chunk maps into vanilla fluid flow (air filled by a fluid) and the rest."""
+    total = flowed = 0
+    other_changes = Counter()
+    for key in a.keys() & b.keys():
+        after = dict(b[key].blocks())
+        for position, name in a[key].blocks():
+            total += 1
+            now = after.get(position, "minecraft:air")
+            if now == name:
+                continue
+            if name in AIR and now in FLUIDS:
+                flowed += 1
+            else:
+                other_changes[(name, now)] += 1
+    return total, flowed, sum(other_changes.values()), other_changes.most_common(4)
+
+
+def reload_control(run):
+    """What a vanilla server changes by merely loading its own vanilla world again."""
+    if "control" not in run._worlds:
+        source, _ = reference_world(run, "vanilla", False)
+        server = run.server("control", mod=False)
+        server.setup()
+        shutil.copytree(source.dir / "world", server.dir / "world")
+        server.start()
+        quiet(server)
+        unload_all(server)
+        load_areas(server)
+        server.command("save-all flush", timeout=600)
+        server.stop()
+        flows = {}
+        for dimension, box in AREAS.items():
+            flows[dimension] = changes(full_chunks(source, dimension, box), full_chunks(server, dimension, box))[1]
+        run._worlds["control"] = flows
+    return run._worlds["control"]
+
+
+def check_unchanged(run, label, before, server, dimension):
+    """Nothing may change except the amount of fluid flow vanilla itself produces on reload."""
+    total, flowed, other, examples = changes(before, full_chunks(server, dimension, AREAS[dimension]))
+    baseline = reload_control(run)[dimension]
+    run.check(f"{dimension}: {label}", total and other == 0 and flowed <= baseline * 2 + 50,
+              f"{other} other changes {examples}; {flowed} air blocks filled by fluid flow "
+              f"(vanilla control: {baseline}) of {total}")
+
+
+def exceptions(server):
+    pattern = re.compile(r"Exception|/ERROR\]|mismatch|could not randomize")
+    return [line for line in server.lines if pattern.search(line)]
+
+
+def locate(server, dimension, structure):
+    out = server.text(f"execute in {dimension} positioned 0 64 0 run locate structure {structure}", timeout=300)
+    match = re.search(r"\[(-?\d+), [^,]+, (-?\d+)\]", out)
+    if not match:
+        raise RuntimeError(f"could not locate {structure}: {out}")
+    return int(match.group(1)), int(match.group(2))
+
+
+def reference_world(run, name, mod, settings=None, reverse=False):
+    """Generate the standard areas once and return the stopped server."""
+    key = (name, mod)
+    if key not in run._worlds:
+        server = run.server(name, mod=mod).setup(config=settings)
+        server.start()
+        quiet(server)
+        areas = AREAS
+        if reverse:
+            # Same chunks, requested one at a time from the far corner, other dimensions first.
+            for dimension, (x1, z1, x2, z2) in reversed(list(areas.items())):
+                for x in range(x2, x1 - 1, -1):
+                    for z in range(z2, z1 - 1, -1):
+                        server.command(f"execute in {dimension} run forceload add {x * 16} {z * 16}")
+                server.forceload(x1, z1, x2, z2, dimension=dimension)
+        else:
+            load_areas(server)
+        stats = server.text("randomblocks stats") if mod else ""
+        server.command("save-all flush", timeout=600)
+        server.stop()
+        run._worlds[key] = (server, stats)
+    return run._worlds[key]
+
+
+# ---------------------------------------------------------------------------
+
+def scenario_generation(run):
+    modded, stats = reference_world(run, "modded", True)
+    vanilla, _ = reference_world(run, "vanilla", False)
+    match = re.search(r"chunks randomized: (\d+), skipped: \d+, failed: (\d+)", stats)
+    run.check("chunks were randomized without failures", match and int(match[1]) > 0 and match[2] == "0", stats)
+    run.check("no errors in the server log", not exceptions(modded), exceptions(modded)[:3])
+
+    for dimension, box in AREAS.items():
+        mod_chunks = full_chunks(modded, dimension, box)
+        reference = full_chunks(vanilla, dimension, box)
+        expected = (box[2] - box[0] + 1) * (box[3] - box[1] + 1)
+        run.check(f"{dimension}: all requested chunks saved", len(mod_chunks) == expected,
+                  f"{len(mod_chunks)}/{expected}")
+        run.check(f"{dimension}: every full chunk carries the processing mark",
+                  all(c.mark() for c in mod_chunks.values()))
+
+        eligible = changed = 0
+        fluid_total = fluid_moved = essential_total = essential_lost = foreign = 0
+        appeared = set()
+        for key, chunk in reference.items():
+            other = dict(mod_chunks[key].blocks())
+            for position, name in chunk.blocks():
+                after = other.get(position, "minecraft:air")
+                appeared.add(after)
+                if name in UNTOUCHED:
+                    fluid_total += 1
+                    fluid_moved += after != name
+                elif name in ESSENTIAL:
+                    essential_total += 1
+                    essential_lost += after != name
+                else:
+                    eligible += 1
+                    changed += after != name
+        foreign = [n for n in appeared if not n.startswith("minecraft:")]
+        # Vanilla itself varies slightly between runs, hence the small tolerance.
+        run.check(f"{dimension}: air and fluids are left in place", fluid_moved <= fluid_total * 0.002,
+                  f"{fluid_moved} of {fluid_total} differ")
+        run.check(f"{dimension}: essential blocks are identical to vanilla", essential_lost == 0,
+                  f"{essential_total} checked, {essential_lost} lost")
+        run.check(f"{dimension}: eligible terrain is randomized", eligible and changed / eligible > 0.9,
+                  f"{changed}/{eligible} changed, {len(appeared)} block types present")
+        run.check(f"{dimension}: only vanilla block ids are saved", not foreign, foreign[:5])
+        placed = Counter()
+        for key, chunk in mod_chunks.items():
+            original = dict(reference[key].blocks())
+            for position, name in chunk.blocks():
+                if (name.endswith("_coral_block") and not name.startswith("minecraft:dead_")
+                        or name == "minecraft:ice") and original.get(position) != name:
+                    placed[name] += 1
+        total_placed = sum(placed.values())
+        # A few positions may legitimately differ because vanilla varies between runs.
+        run.check(f"{dimension}: no live coral or meltable ice is placed", total_placed <= 20, placed.most_common(3))
+
+        missing = []
+        for key, chunk in reference.items():
+            wanted = {(e["x"], e["y"], e["z"], e["id"]) for e in chunk.nbt.get("block_entities", [])}
+            have = {(e["x"], e["y"], e["z"], e["id"]) for e in mod_chunks[key].nbt.get("block_entities", [])}
+            missing += list(wanted - have)
+        count = sum(len(c.nbt.get("block_entities", [])) for c in reference.values())
+        run.check(f"{dimension}: vanilla block entities are preserved", not missing,
+                  f"{count} checked, missing {missing[:3]}")
+
+
+def scenario_determinism(run):
+    first, _ = reference_world(run, "modded", True)
+    second, _ = reference_world(run, "modded-reversed", True, reverse=True)
+    vanilla, _ = reference_world(run, "vanilla", False)
+    vanilla2, _ = reference_world(run, "vanilla-reversed", False, reverse=True)
+    for dimension, box in AREAS.items():
+        total, differing, examples = differences(full_chunks(first, dimension, box),
+                                                 full_chunks(second, dimension, box))
+        _, baseline, _ = differences(full_chunks(vanilla, dimension, box), full_chunks(vanilla2, dimension, box))
+        run.check(f"{dimension}: same seed, other load order, same terrain",
+                  total and differing <= max(baseline * 2, total * 0.0005),
+                  f"{differing}/{total} differ; vanilla alone differs in {baseline}; {examples}")
+        # In per_block mode the replacement depends only on the position, so where
+        # both runs placed a replacement the blocks must be identical.
+        a, b = full_chunks(first, dimension, box), full_chunks(second, dimension, box)
+        compared = mismatched = 0
+        natural = {k: dict(v.blocks()) for k, v in full_chunks(vanilla, dimension, box).items()}
+        for key in a.keys() & b.keys():
+            other = dict(b[key].blocks())
+            for position, name in a[key].blocks():
+                second_name = other.get(position, "minecraft:air")
+                original = natural[key].get(position, "minecraft:air")
+                if name in UNTOUCHED or second_name in UNTOUCHED or original in UNTOUCHED | ESSENTIAL:
+                    continue
+                if name == original or second_name == original:
+                    continue
+                compared += 1
+                mismatched += name != second_name
+        run.check(f"{dimension}: replaced positions are identical in both orders", compared and mismatched <= compared * 0.00001,
+                  f"{mismatched} of {compared} differ")
+
+
+def scenario_persistence(run):
+    source, _ = reference_world(run, "modded", True)
+    before = {d: full_chunks(source, d, box) for d, box in AREAS.items()}
+    server = run.server("restart")
+    server.setup()
+    shutil.copytree(source.dir / "world", server.dir / "world")
+    server.start()
+    quiet(server)
+    unload_all(server)
+    load_areas(server)
+    stats = server.text("randomblocks stats")
+    inspected = server.text("randomblocks inspect 0 -64 0")
+    server.command("save-all flush", timeout=600)
+    server.stop()
+    for dimension in AREAS:
+        check_unchanged(run, "terrain unchanged after restart and reload", before[dimension], server, dimension)
+    run.check("inspect reports the saved processing mark", "chunk was randomized with rules" in inspected, inspected)
+    run.check("no errors after restart", not exceptions(server), exceptions(server)[:3])
+    # Only never-seen chunks at the border of the area may be processed now.
+    run.check("restart statistics", "failed: 0" in stats, stats)
+
+
+def build_pattern(server, x, y, z):
+    """A player-like construction using blocks worldgen would otherwise replace."""
+    server.command(f"fill {x} {y} {z} {x + 7} {y} {z + 7} minecraft:stone")
+    server.command(f"fill {x} {y + 1} {z} {x + 7} {y + 1} {z} minecraft:oak_planks")
+    server.command(f"setblock {x + 2} {y + 1} {z + 2} minecraft:dirt")
+    server.command(f"setblock {x + 3} {y + 1} {z + 3} minecraft:chest")
+    server.command(f"setblock {x + 4} {y + 1} {z + 4} minecraft:diamond_ore")
+    return {(x + i, y, z + j): "minecraft:stone" for i in range(8) for j in range(8)} | {
+        **{(x + i, y + 1, z): "minecraft:oak_planks" for i in range(8)},
+        (x + 2, y + 1, z + 2): "minecraft:dirt",
+        (x + 3, y + 1, z + 3): "minecraft:chest",
+        (x + 4, y + 1, z + 4): "minecraft:diamond_ore",
+    }
+
+
+def wrong_blocks(server, expected):
+    chunks = full_chunks(server)
+    return [(p, name, chunks[(p[0] >> 4, p[2] >> 4)].block(*p)) for p, name in expected.items()
+            if chunks[(p[0] >> 4, p[2] >> 4)].block(*p) != name]
+
+
+def scenario_player_builds(run):
+    server = run.server("builds").setup()
+    server.start()
+    quiet(server)
+    server.forceload(-2, -2, 1, 1)
+    expected = build_pattern(server, 2, 200, 2)
+    below = build_pattern(server, -20, 20, -20)
+    server.command("randomblocks mode block_type")
+    server.command("randomblocks seed set changed")
+    server.command("randomblocks reload")
+    server.command("save-all flush", timeout=600)
+    server.stop()
+    run.check("builds are intact after save", not wrong_blocks(server, expected | below),
+              wrong_blocks(server, expected | below)[:3])
+    server.start()
+    quiet(server)
+    unload_all(server)
+    server.forceload(-2, -2, 1, 1)
+    server.forceload(20, 20, 23, 23)
+    server.command("save-all flush", timeout=600)
+    server.stop()
+    run.check("builds are intact after restart with other rules", not wrong_blocks(server, expected | below),
+              wrong_blocks(server, expected | below)[:3])
+    chunks = full_chunks(server)
+    old_marks = {chunks[(x, z)].mark() for x in range(-2, 2) for z in range(-2, 2)}
+    new_marks = {chunks[(x, z)].mark() for x in range(20, 24) for z in range(20, 24)}
+    run.check("new chunks use the new rules, old chunks keep their mark",
+              len(old_marks) == 1 and len(new_marks) == 1 and old_marks != new_marks, f"{old_marks} {new_marks}")
+
+
+def scenario_existing_world(run):
+    source, _ = reference_world(run, "vanilla", False)
+    box = AREAS[OVERWORLD]
+    before = full_chunks(source, OVERWORLD, box)
+    reload_control(run)
+    server = run.server("existing")
+    server.setup()
+    shutil.copytree(source.dir / "world", server.dir / "world")
+    server.start()
+    quiet(server)
+    unload_all(server)
+    server.forceload(*box)
+    server.forceload(40, 40, 43, 43)
+    server.command("save-all flush", timeout=600)
+    server.stop()
+    check_unchanged(run, "chunks that existed before installation are not modified", before, server, OVERWORLD)
+    run.check("existing chunks get no processing mark",
+              not any(c.mark() for c in full_chunks(server, OVERWORLD, box).values()))
+    fresh = full_chunks(server, OVERWORLD, (40, 40, 43, 43))
+    run.check("terrain generated after installation is randomized",
+              len(fresh) == 16 and all(c.mark() for c in fresh.values()))
+
+
+def scenario_removal(run):
+    source, _ = reference_world(run, "modded", True)
+    before = {d: full_chunks(source, d, box) for d, box in AREAS.items()}
+    server = run.server("removed", mod=False)
+    server.setup()
+    shutil.copytree(source.dir / "world", server.dir / "world")
+    server.start()
+    quiet(server)
+    unload_all(server)
+    load_areas(server)
+    server.command("save-all flush", timeout=600)
+    server.stop()
+    for dimension, box in AREAS.items():
+        check_unchanged(run, "vanilla server reads randomized terrain unchanged", before[dimension], server, dimension)
+    run.check("no errors without the mod", not exceptions(server), exceptions(server)[:3])
+
+
+def scenario_interrupted(run):
+    """Kill and stop the server while chunks are generating, in a mode where double processing would show."""
+    settings = config(mode="block_type")
+    box = (-8, -8, 7, 7)
+    clean = run.server("interrupt-reference").setup(config=settings)
+    clean.start()
+    quiet(clean)
+    clean.forceload(*box)
+    clean.command("save-all flush", timeout=600)
+    clean.stop()
+
+    for how in ("kill", "stop"):
+        server = run.server(f"interrupt-{how}").setup(config=settings)
+        server.start()
+        quiet(server)
+        server.send("forceload add -128 -128 127 127")
+        if how == "kill":
+            time.sleep(2)
+            server.send("save-all")
+            time.sleep(2)
+            server.kill()
+        else:
+            time.sleep(2)
+            server.stop()
+        server.start()
+        quiet(server)
+        server.forceload(*box)
+        stats = server.text("randomblocks stats")
+        server.command("save-all flush", timeout=600)
+        server.stop()
+        chunks = full_chunks(server, OVERWORLD, box)
+        total, differing, examples = differences(full_chunks(clean, OVERWORLD, box), chunks)
+        run.check(f"{how} during generation: all chunks complete", len(chunks) == 256, len(chunks))
+        run.check(f"{how} during generation: terrain matches an uninterrupted world",
+                  total and differing <= total * 0.001, f"{differing}/{total} {examples}")
+        run.check(f"{how} during generation: no failures", "failed: 0" in stats and not exceptions(server),
+                  [stats, exceptions(server)[:3]])
+
+
+def scenario_config_and_commands(run):
+    server = run.server("commands").setup()
+    server.start()
+    path = server.dir / "config" / "randomblockworld.json"
+
+    def expect(command, pattern, name=None):
+        out = server.text(command)
+        run.check(name or command, re.search(pattern, out), out[:200])
+
+    expect("randomblocks help", r"randomblocks status")
+    expect("randomblocks status", r"enabled \(configuration: file\)")
+    expect("randomblocks mode weighted", r"Set mode to 'weighted'")
+    expect("randomblocks status", r"overworld: mode=weighted")
+    expect("randomblocks mode per_chunk minecraft:the_nether", r"for minecraft:the_nether")
+    expect("randomblocks status", r"the_nether: mode=per_chunk", "dimension override applies")
+    expect("randomblocks preset progression_safe", r"Set preset")
+    expect("randomblocks seed set hello", r"Set seed to 'hello'")
+    expect("randomblocks seed", r"configured seed: 'hello'")
+    expect("randomblocks seed clear", r"Set seed to ''")
+    expect("randomblocks disable minecraft:the_end", r"Set enabled to 'false'")
+    expect("randomblocks status", r"the_end: not randomized", "dimension disable applies")
+    expect("randomblocks disable", r"Set enabled")
+    expect("randomblocks status", r"Random Block World: disabled")
+    server.forceload(60, 60, 61, 61)
+    expect("randomblocks inspect 960 -64 960", r"chunk was not randomized", "disabled: new chunk stays vanilla")
+    expect("randomblocks enable", r"Set enabled")
+    expect("randomblocks enable minecraft:the_end", r"Set enabled")
+    expect("randomblocks mode nonsense", r"Unknown mode 'nonsense'")
+    expect("randomblocks preset", r"preset=progression_safe")
+    expect("randomblocks enable minecraft:nowhere", r"(?i)unknown dimension|incorrect|invalid")
+    expect("randomblocks frobnicate", r"(?i)unknown|incorrect")
+    expect("randomblocks inspect 100000 64 100000", r"not loaded")
+    expect("randomblocks validate", r"No problems found")
+    server.forceload(70, 70, 70, 70)
+    expect("randomblocks inspect 1120 -64 1120", r"never replaced: protected by rule minecraft:bedrock",
+           "inspect names the protection rule")
+    server.command("randomblocks mode block_type")
+    expect("randomblocks inspect 1120 -64 1120 minecraft:stone", r"deterministic replacement: minecraft:",
+           "inspect predicts a replacement")
+    expect("randomblocks inspect 1120 -64 1120 minecraft:nope", r"Unknown block")
+    expect("randomblocks stats", r"chunks randomized: \d+")
+
+    valid = path.read_text()
+    broken = valid + ",,,"
+    path.write_text(broken)
+    expect("randomblocks reload", r"Reload rejected", "malformed reload is rejected")
+    expect("randomblocks status", r"enabled \(configuration: file\)", "running configuration is unchanged")
+    run.check("malformed file was not overwritten", path.read_text() == broken)
+    expect("randomblocks mode weighted", r"Nothing changed", "commands refuse to edit a malformed file")
+    expect("randomblocks validate", r"error:")
+    server.stop()
+
+    server.start()
+    expect("randomblocks status", r"configuration: last-good", "restart with malformed file uses last-good")
+    run.check("malformed file still untouched after restart", path.read_text() == broken)
+    server.stop()
+
+    (server.dir / "config" / "randomblockworld.last-good.json").unlink()
+    server.start()
+    expect("randomblocks status", r"disabled \(configuration: disabled\)", "no usable config disables randomization")
+    path.write_text(config(blacklist=["minecraft:not_a_block"], protectedStructures=["mod:none"]))
+    expect("randomblocks reload", r"Configuration reloaded")
+    expect("randomblocks validate", r"unknown ids or tags.*minecraft:not_a_block", "unknown ids are reported")
+    path.write_text(config(whitelist=["minecraft:not_a_block"]))
+    expect("randomblocks reload", r"Configuration reloaded")
+    expect("randomblocks status", r"no block is eligible", "empty pool is reported")
+    server.forceload(80, 80, 80, 80)
+    expect("randomblocks inspect 1280 -64 1280", r"chunk was not randomized", "empty pool leaves terrain vanilla")
+    server.stop()
+
+
+def scenario_client(run):
+    server = run.server("client").setup(properties={"view-distance": "6"})
+    server.start()
+    bots = []
+    try:
+        alice = Bot("Alice", server)
+        bots.append(alice)
+        time.sleep(6)
+        state = alice.state()
+        run.check("unmodded client joins and receives chunks", state["chunksReceived"] > 20 and not alice.kicked(),
+                  f"{state['chunksReceived']} chunks")
+        run.check("non-operator is not offered the command", "randomblocks" not in state["commands"])
+        alice.call("chat", text="/randomblocks disable")
+        time.sleep(1.5)
+        run.check("non-operator cannot run the command",
+                  "overworld: mode=" in server.text("randomblocks status"), alice.messages()[-2:])
+        server.command("op Alice")
+        time.sleep(1)
+        run.check("operator is offered the command", "randomblocks" in alice.state()["commands"])
+
+        server.command("gamemode creative Alice")
+        server.command("tp Alice 8 200 8")
+        time.sleep(3)
+        server.command("fill 4 199 4 12 199 12 minecraft:stone")
+        server.command("tp Alice 8 200 8")
+        server.command("gamemode survival Alice")
+        server.command("give Alice minecraft:cobblestone 16")
+        server.command("give Alice minecraft:diamond_pickaxe 1")
+        time.sleep(2)
+        alice.call("equip", item="cobblestone")
+        alice.call("place", pos=[10, 199, 8])
+        time.sleep(1)
+        placed = server.text("execute if block 10 200 8 minecraft:cobblestone")
+        run.check("client can place a block", "Test passed" in placed, placed)
+        alice.call("equip", item="diamond_pickaxe")
+        alice.call("dig", pos=[7, 199, 8])
+        time.sleep(1)
+        dug = server.text("execute if block 7 199 8 minecraft:air")
+        run.check("client can break a block", "Test passed" in dug, dug)
+
+        bob = Bot("Bob", server)
+        bots.append(bob)
+        time.sleep(3)
+        server.command("tp Bob 8 201 9")
+        time.sleep(3)
+        run.check("block changes are synchronized to other players",
+                  bob.block((10, 200, 8))["name"] == "cobblestone", bob.block((10, 200, 8)))
+
+        # The client's view of randomized terrain matches the server's blocks.
+        positions = [[x, y, z] for x in (-20, 3, 25) for y in (-50, 0, 40) for z in (-18, 5, 21)]
+        server.command("tp Bob 0 100 0")
+        time.sleep(4)
+        seen = bob.call("blocks", positions=positions)
+        mismatches = [(p, name) for p, name in zip(positions, seen)
+                      if "Test passed" not in server.text(
+                          f"execute if block {p[0]} {p[1]} {p[2]} minecraft:{name}")]
+        run.check("client terrain matches server terrain", not mismatches,
+                  f"{len(positions)} positions, mismatches {mismatches[:3]}")
+
+        # Simultaneous exploration, dimensions, rapid teleports and a reload during generation.
+        server.command("gamemode creative Alice")
+        server.command("gamemode creative Bob")
+        for step in range(1, 11):
+            server.command(f"tp Alice {step * 600} 150 0")
+            server.command(f"execute in {NETHER} run tp Bob {-step * 300} 90 {step * 100}")
+            if step == 4:
+                server.command("randomblocks mode per_chunk")
+                server.command("randomblocks reload")
+            if step == 7:
+                server.command("randomblocks mode per_block")
+            time.sleep(1.2)
+        server.command(f"execute in {END} run tp Alice 1500 100 1500")
+        time.sleep(3)
+        run.check("clients survive exploration and rapid teleports", not alice.kicked() and not bob.kicked()
+                  and not alice.ended.is_set() and not bob.ended.is_set(), alice.kicked() + bob.kicked())
+
+        carol = Bot("Carol", server)
+        bots.append(carol)
+        server.command("gamemode creative Carol")
+        server.command("tp Carol -9000 150 -9000")
+        time.sleep(0.3)
+        carol.kill()
+        server.command("tp Alice 12000 150 12000")
+        time.sleep(0.5)
+        alice.quit()
+        time.sleep(3)
+        stats = server.text("randomblocks stats")
+        run.check("server keeps running after disconnects during generation",
+                  "failed: 0" in stats, stats)
+        run.check("no server errors during multiplayer session", not exceptions(server), exceptions(server)[:5])
+        bob.quit()
+        server.command("save-all flush", timeout=900)
+        server.stop()
+        chunks = full_chunks(server)
+        run.check("player-placed block persisted", chunks[(0, 0)].block(10, 200, 8) == "minecraft:cobblestone")
+        run.check("player-broken block persisted", chunks[(0, 0)].block(7, 199, 8) == "minecraft:air")
+        total = sum(len(read_world(server.dir / "world", d)) for d in (OVERWORLD, NETHER, END))
+        run.check("all saved regions parse after multiplayer exploration", total > 0, f"{total} full chunks")
+    finally:
+        for bot in bots:
+            bot.kill()
+        server.stop()
+
+
+def scenario_spawn_survival(run):
+    for preset in ("balanced_chaos", "progression_safe"):
+        for seed in ("8675309", "1", "-424242"):
+            server = run.server(f"spawn-{preset}", properties={"level-seed": seed, "difficulty": "peaceful"})
+            server.setup(config=config(preset=preset))
+            server.start()
+            bot = None
+            try:
+                bot = Bot("Sam", server)
+                time.sleep(20)
+                state = bot.state()
+                run.check(f"{preset}, seed {seed}: player spawns and is unharmed after 20 s",
+                          state["health"] >= 20 and not bot.ended.is_set() and state["position"][1] > -60,
+                          f"health {state['health']} at {[round(v, 1) for v in state['position']]}")
+                bot.quit()
+            finally:
+                if bot:
+                    bot.kill()
+                server.stop()
+
+
+def structure_boxes(chunks, structure):
+    boxes = []
+    for chunk in chunks.values():
+        start = chunk.nbt.get("structures", {}).get("starts", {}).get(structure)
+        if start:
+            boxes += [tuple(child["BB"]) for child in start.get("Children", [])]
+    return boxes
+
+
+def scenario_structures(run):
+    """Protected structures must match vanilla block for block (apart from air)."""
+    targets = [(OVERWORLD, "minecraft:stronghold"), (NETHER, "minecraft:fortress")]
+    vanilla = run.server("structures-vanilla", mod=False).setup()
+    vanilla.start()
+    quiet(vanilla)
+    areas = {}
+    for dimension, structure in targets:
+        x, z = locate(vanilla, dimension, structure)
+        areas[structure] = (dimension, (x >> 4) - 6, (z >> 4) - 6, (x >> 4) + 6, (z >> 4) + 6)
+        vanilla.forceload(*areas[structure][1:], dimension=dimension)
+    vanilla.command("save-all flush", timeout=900)
+    vanilla.stop()
+    modded = run.server("structures-modded").setup()
+    modded.start()
+    quiet(modded)
+    for dimension, *box in areas.values():
+        modded.forceload(*box, dimension=dimension)
+    modded.command("save-all flush", timeout=900)
+    modded.stop()
+
+    for structure, (dimension, *box) in areas.items():
+        reference = full_chunks(vanilla, dimension, box)
+        result = full_chunks(modded, dimension, box)
+        boxes = structure_boxes(reference, structure)
+        checked = differing = outside = outside_changed = 0
+        examples = Counter()
+        for key, chunk in reference.items():
+            other = dict(result[key].blocks())
+            cx, cz = key[0] * 16, key[1] * 16
+            local = [b for b in boxes if b[3] >= cx and b[0] <= cx + 15 and b[5] >= cz and b[2] <= cz + 15]
+            for position, name in chunk.blocks():
+                if name in UNTOUCHED:
+                    continue
+                px, py, pz = position
+                if any(b[0] <= px <= b[3] and b[1] <= py <= b[4] and b[2] <= pz <= b[5] for b in local):
+                    checked += 1
+                    if other.get(position) != name:
+                        differing += 1
+                        examples[(name, other.get(position))] += 1
+                elif name not in ESSENTIAL:
+                    outside += 1
+                    outside_changed += other.get(position) != name
+        run.check(f"{structure}: blocks inside its pieces are preserved",
+                  checked > 500 and differing <= checked * 0.005,
+                  f"{differing}/{checked} differ over {len(boxes)} pieces {examples.most_common(3)}")
+        run.check(f"{structure}: surrounding terrain is still randomized", outside_changed > outside * 0.8,
+                  f"{outside_changed}/{outside}")
+
+
+def scenario_end_portal_and_spawner(run):
+    server = run.server("portal").setup(properties={"difficulty": "normal"})
+    server.start()
+    bot = None
+    try:
+        x, z = locate(server, OVERWORLD, "minecraft:stronghold")
+        cx, cz = x >> 4, z >> 4
+        box = (cx - 8, cz - 8, cx + 8, cz + 8)
+        server.forceload(*box)
+        server.command("save-all flush", timeout=900)
+        frames, spawners = [], []
+        for chunk in full_chunks(server, OVERWORLD, box).values():
+            for position, name in chunk.blocks():
+                if name == "minecraft:end_portal_frame":
+                    frames.append(position)
+            spawners += [(e["x"], e["y"], e["z"]) for e in chunk.nbt.get("block_entities", [])
+                         if e["id"] == "minecraft:mob_spawner"]
+        run.check("stronghold has all twelve End portal frames", len(frames) == 12, len(frames))
+        if len(frames) != 12:
+            return
+        mid = [sum(p[i] for p in frames) // 12 for i in range(3)]
+        near = [s for s in spawners if sum(abs(s[i] - mid[i]) for i in range(3)) < 20]
+        run.check("portal room silverfish spawner is present", near, near)
+
+        bot = Bot("Eve", server)
+        server.command("gamemode creative Eve")
+        server.command(f"tp Eve {mid[0] + 0.5} {mid[1] + 4} {mid[2] + 0.5}")
+        time.sleep(4)
+        server.command("item replace entity Eve weapon.mainhand with minecraft:ender_eye 64")
+        time.sleep(1)
+        # Eyes already placed by generation stay; fill the rest the way a player does.
+        for frame in frames:
+            if bot.block(frame)["properties"].get("eye") in (True, "true"):
+                continue
+            server.command(f"tp Eve {frame[0] + 0.5} {frame[1] + 1} {frame[2] + 0.5}")
+            time.sleep(0.5)
+            bot.call("activate", pos=list(frame))
+            time.sleep(0.4)
+        time.sleep(1)
+        inside = f"execute if block {mid[0]} {frames[0][1]} {mid[2]} minecraft:end_portal"
+        out = server.text(inside)
+        run.check("placing eyes activates the End portal", "Test passed" in out, out)
+
+        if near:
+            server.command("kill @e[type=minecraft:silverfish]")
+            sx, sy, sz = near[0]
+            server.command("effect give Eve minecraft:resistance 120 4")
+            server.command("gamemode survival Eve")
+            server.command("effect give Eve minecraft:fire_resistance 120 0")
+            server.command(f"fill {sx - 3} {sy} {sz - 3} {sx + 3} {sy + 3} {sz + 3} minecraft:air replace minecraft:lava")
+            server.command(f"tp Eve {sx + 0.5} {sy + 2} {sz + 0.5}")
+            spawned = False
+            for _ in range(60):
+                time.sleep(1)
+                if "Test passed" in server.text("execute if entity @e[type=minecraft:silverfish]"):
+                    spawned = True
+                    break
+            run.check("protected spawner still spawns mobs", spawned)
+
+        server.command("kill @e[type=minecraft:silverfish]")
+        server.command("gamemode creative Eve")
+        server.command(f"tp Eve {mid[0] + 0.5} {frames[0][1] + 1} {mid[2] + 0.5}")
+        arrived = False
+        for _ in range(30):
+            time.sleep(1)
+            if "end" in bot.state()["dimension"]:
+                arrived = True
+                break
+        run.check("walking into the portal reaches the End", arrived, bot.state()["dimension"])
+        run.check("no errors during portal and spawner checks", not exceptions(server), exceptions(server)[:3])
+    finally:
+        if bot:
+            bot.quit()
+        server.stop()
+
+
+def scenario_nether_travel(run):
+    server = run.server("nether").setup()
+    server.start()
+    bot = None
+    try:
+        bot = Bot("Nina", server)
+        server.command("gamemode creative Nina")
+        server.command("tp Nina 0 200 0")
+        time.sleep(4)
+        server.command("fill -3 199 -3 6 199 6 minecraft:stone")
+        server.command("fill 0 199 0 3 203 0 minecraft:obsidian")
+        # Lighting the inside of the frame creates the portal through normal game logic.
+        server.command("fill 1 200 0 2 202 0 minecraft:air")
+        server.command("setblock 1 200 0 minecraft:fire")
+        out = server.text("execute if block 1 201 0 minecraft:nether_portal")
+        run.check("a lit obsidian frame becomes a portal", "Test passed" in out, out)
+        server.command("tp Nina 1.5 200 0.5")
+        arrived = False
+        for _ in range(40):
+            time.sleep(1)
+            if "nether" in bot.state()["dimension"]:
+                arrived = True
+                break
+        state = bot.state()
+        run.check("the portal takes the player to the Nether", arrived, state["dimension"])
+        if arrived:
+            time.sleep(4)
+            p = [int(v // 1) for v in bot.state()["position"]]
+            found = server.text(f"execute in {NETHER} if blocks {p[0]} {p[1]} {p[2]} {p[0]} {p[1]} {p[2]} "
+                                f"{p[0]} {p[1]} {p[2]} all")
+            portal = server.text(f"execute in {NETHER} if block {p[0]} {p[1]} {p[2]} minecraft:nether_portal")
+            run.check("an exit portal exists at the destination", "Test passed" in portal, f"{p} {portal} {found}")
+            server.command("tp Nina ~6 ~ ~")
+            time.sleep(11)
+            server.command(f"execute in {NETHER} run tp Nina {p[0] + 0.5} {p[1]} {p[2] + 0.5}")
+            back = False
+            for _ in range(40):
+                time.sleep(1)
+                if "overworld" in bot.state()["dimension"]:
+                    back = True
+                    break
+            run.check("the exit portal leads back to the Overworld", back, bot.state()["dimension"])
+        run.check("no errors during Nether travel", not exceptions(server), exceptions(server)[:3])
+    finally:
+        if bot:
+            bot.quit()
+        server.stop()
+
+
+SCENARIOS = {name[len("scenario_"):]: function for name, function in list(globals().items())
+             if name.startswith("scenario_")}
+
+
+def main():
+    version = sys.argv[1]
+    names = sys.argv[2:] or list(SCENARIOS)
+    run = Run(version)
+    for name in names:
+        run.scenario = name
+        print(f"== {version} {name}", flush=True)
+        started = time.time()
+        try:
+            SCENARIOS[name](run)
+        except Exception:
+            traceback.print_exc()
+            run.check("scenario completed", False, traceback.format_exc(limit=3))
+        print(f"   {time.time() - started:.0f}s", flush=True)
+    passed = sum(r["passed"] for r in run.results)
+    print(f"{version}: {passed}/{len(run.results)} checks passed")
+    out = ROOT / "test-results"
+    out.mkdir(exist_ok=True)
+    suffix = "" if not sys.argv[2:] else "-" + "-".join(sys.argv[2:])
+    (out / f"integration-{version}{suffix}.json").write_text(json.dumps(run.results, indent=1))
+    sys.exit(0 if passed == len(run.results) else 1)
+
+
+if __name__ == "__main__":
+    main()

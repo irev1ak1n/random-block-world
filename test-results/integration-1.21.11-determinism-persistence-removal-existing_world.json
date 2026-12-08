@@ -1,0 +1,98 @@
+[
+ {
+  "scenario": "determinism",
+  "check": "minecraft:overworld: same seed, other load order, same terrain",
+  "passed": true,
+  "detail": "39889/14155776 differ; vanilla alone differs in 59823; [(('minecraft:water', 'minecraft:air'), 138), (('minecraft:air', 'minecraft:diamond_ore'), 82), (('minecraft:air', 'minecraft:blackstone'), 79), (('minecraft:air', 'minecraft:azalea_leaves'), 77)]"
+ },
+ {
+  "scenario": "determinism",
+  "check": "minecraft:the_nether: same seed, other load order, same terrain",
+  "passed": true,
+  "detail": "11880/2359296 differ; vanilla alone differs in 12522; [(('minecraft:air', 'minecraft:lava'), 193), (('minecraft:cave_air', 'minecraft:lava'), 106), (('minecraft:air', 'minecraft:verdant_froglight'), 29), (('minecraft:air', 'minecraft:smooth_stone'), 28)]"
+ },
+ {
+  "scenario": "determinism",
+  "check": "minecraft:the_end: same seed, other load order, same terrain",
+  "passed": true,
+  "detail": "0/2359296 differ; vanilla alone differs in 0; []"
+ },
+ {
+  "scenario": "persistence",
+  "check": "minecraft:overworld: terrain unchanged after restart and reload",
+  "passed": false,
+  "detail": "238/14155776 differ [(('minecraft:air', 'minecraft:water'), 159), (('minecraft:air', 'minecraft:lava'), 77), (('minecraft:horn_coral_block', 'minecraft:dead_horn_coral_block'), 1), (('minecraft:brain_coral_block', 'minecraft:dead_brain_coral_block'), 1)]"
+ },
+ {
+  "scenario": "persistence",
+  "check": "minecraft:the_nether: terrain unchanged after restart and reload",
+  "passed": false,
+  "detail": "106/2359296 differ [(('minecraft:air', 'minecraft:lava'), 55), (('minecraft:cave_air', 'minecraft:lava'), 48), (('minecraft:fire_coral_block', 'minecraft:dead_fire_coral_block'), 2), (('minecraft:tube_coral_block', 'minecraft:dead_tube_coral_block'), 1)]"
+ },
+ {
+  "scenario": "persistence",
+  "check": "minecraft:the_end: terrain unchanged after restart and reload",
+  "passed": true,
+  "detail": "0/2359296 differ []"
+ },
+ {
+  "scenario": "persistence",
+  "check": "inspect reports the saved processing mark",
+  "passed": true,
+  "detail": "0, -64, 0 in minecraft:overworld: minecraft:bedrock\nchunk was randomized with rules 796ca5387fdff86f\nnever replaced: protected by rule minecraft:bedrock\nnever placed: category 'unbreakable' is not allowed in the pool\nnot inside a protected structure\nintensity selects this position: yes\ndeterministic replacement: minecraft:mud_bricks"
+ },
+ {
+  "scenario": "persistence",
+  "check": "no errors after restart",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "persistence",
+  "check": "restart statistics",
+  "passed": true,
+  "detail": "chunks randomized: 0, skipped: 0, failed: 0\nblocks examined: 0, replaced: 0, kept by structures: 0, budget fallbacks: 0\naverage time per chunk: 0.000 ms"
+ },
+ {
+  "scenario": "removal",
+  "check": "minecraft:overworld: vanilla server reads randomized terrain unchanged",
+  "passed": false,
+  "detail": "238/14155776 [(('minecraft:air', 'minecraft:water'), 159), (('minecraft:air', 'minecraft:lava'), 77), (('minecraft:horn_coral_block', 'minecraft:dead_horn_coral_block'), 1), (('minecraft:brain_coral_block', 'minecraft:dead_brain_coral_block'), 1)]"
+ },
+ {
+  "scenario": "removal",
+  "check": "minecraft:the_nether: vanilla server reads randomized terrain unchanged",
+  "passed": false,
+  "detail": "102/2359296 [(('minecraft:air', 'minecraft:lava'), 52), (('minecraft:cave_air', 'minecraft:lava'), 48), (('minecraft:fire_coral_block', 'minecraft:dead_fire_coral_block'), 2)]"
+ },
+ {
+  "scenario": "removal",
+  "check": "minecraft:the_end: vanilla server reads randomized terrain unchanged",
+  "passed": true,
+  "detail": "0/2359296 []"
+ },
+ {
+  "scenario": "removal",
+  "check": "no errors without the mod",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "existing_world",
+  "check": "chunks that existed before installation are not modified",
+  "passed": false,
+  "detail": "311/14155776 [(('minecraft:air', 'minecraft:water'), 253), (('minecraft:air', 'minecraft:lava'), 58)]"
+ },
+ {
+  "scenario": "existing_world",
+  "check": "existing chunks get no processing mark",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "scenario": "existing_world",
+  "check": "terrain generated after installation is randomized",
+  "passed": true,
+  "detail": ""
+ }
+]

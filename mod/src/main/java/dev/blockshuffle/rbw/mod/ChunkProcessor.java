@@ -66,13 +66,13 @@ public final class ChunkProcessor {
             try (McChunkView view = new McChunkView(proto, generation.catalog(),
                     rules.settings().randomizeOrientation())) {
                 result = ChunkRandomizer.randomize(rules, view, boxes);
-            }
-            if (result.replaced() > 0) {
+            } finally {
+                // Also after a failure, so heightmaps never disagree with the blocks written.
                 Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING,
                         Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR,
                         Heightmap.Types.WORLD_SURFACE));
+                chunk.markUnsaved();
             }
-            chunk.markUnsaved();
             long elapsed = System.nanoTime() - start;
             runtime.stats().record(result, elapsed);
             if (generation.loaded().config().debugLogging()) {

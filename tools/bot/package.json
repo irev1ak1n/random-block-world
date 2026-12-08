@@ -1,0 +1,8 @@
+{
+  "name": "rbw-test-client",
+  "private": true,
+  "description": "Headless protocol client used by the integration tests",
+  "dependencies": {
+    "mineflayer": "^4.39.0"
+  }
+}

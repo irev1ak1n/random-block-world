@@ -80,6 +80,11 @@ public final class ConfigStore {
         return new Loaded(ModConfig.disabled(), Source.DISABLED, errors, warnings);
     }
 
+    /** Parses the file as it is on disk without applying or writing anything. */
+    public synchronized ConfigParser.Result check() throws IOException {
+        return ConfigParser.parse(read(file));
+    }
+
     /**
      * Applies a change to the file on disk, keeping the previous text as a
      * backup. Comments are not preserved.

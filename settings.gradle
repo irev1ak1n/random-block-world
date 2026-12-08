@@ -14,5 +14,6 @@ rootProject.name = 'random-block-world'
 include 'core'
 include 'fabric-1.21.10'
 include 'fabric-1.21.11'
+include 'bench'
 project(':fabric-1.21.10').projectDir = file('versions/1.21.10')
 project(':fabric-1.21.11').projectDir = file('versions/1.21.11')
