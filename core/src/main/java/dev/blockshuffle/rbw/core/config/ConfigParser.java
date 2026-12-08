@@ -73,6 +73,9 @@ public final class ConfigParser {
             config = parser.read(parser.migrate(document));
         } catch (Invalid e) {
             parser.errors.add(e.getMessage());
+        } catch (StackOverflowError e) {
+            // Brackets inside strings or comments can slip past the depth check.
+            parser.errors.add("configuration is nested too deeply");
         }
         if (!parser.errors.isEmpty()) {
             config = null;

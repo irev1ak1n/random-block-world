@@ -81,7 +81,7 @@ public final class ChunkProcessor {
                         result.keptByStructure(), elapsed / 1000);
             }
         } catch (RuntimeException e) {
-            // A failed chunk keeps its vanilla blocks rather than taking the server down.
+            // A failed chunk keeps whatever blocks it has rather than taking the server down.
             runtime.stats().recordFailure();
             if (LOGGED_FAILURES.getAndIncrement() < MAX_LOGGED_FAILURES) {
                 RandomBlockWorld.LOGGER.error("could not randomize chunk {}", chunk.getPos(), e);

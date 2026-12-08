@@ -70,6 +70,15 @@ class ConfigTest {
     }
 
     @Test
+    void bracketsInsideStringsCannotHideDeepNesting() {
+        String json = "{\"a\":\"" + "]".repeat(200_000) + "\",\"b\":" + "[".repeat(200_000)
+                + "]".repeat(200_000) + "}";
+        ConfigParser.Result result = ConfigParser.parse(json);
+        assertNull(result.config());
+        assertFalse(result.errors().isEmpty());
+    }
+
+    @Test
     void syntaxErrorsNameThePositionWithoutProgrammerHints() {
         String error = ConfigParser.parse("""
                 {
