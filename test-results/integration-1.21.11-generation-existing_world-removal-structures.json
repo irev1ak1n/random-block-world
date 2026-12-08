@@ -1,0 +1,224 @@
+[
+ {
+  "scenario": "generation",
+  "check": "chunks were randomized without failures",
+  "passed": true,
+  "detail": "chunks randomized: 612, skipped: 0, failed: 0\nblocks examined: 13209172, replaced: 13170393, kept by structures: 0, budget fallbacks: 0\naverage time per chunk: 9.725 ms"
+ },
+ {
+  "scenario": "generation",
+  "check": "no errors in the server log",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:overworld: all requested chunks saved",
+  "passed": true,
+  "detail": "144/144"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:overworld: every full chunk carries the processing mark",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:overworld: air and fluids are left in place",
+  "passed": true,
+  "detail": "17456 of 10128568 differ"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:overworld: essential blocks are identical to vanilla",
+  "passed": true,
+  "detail": "110816 checked, 0 lost"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:overworld: eligible terrain is randomized",
+  "passed": true,
+  "detail": "3904977/3916392 changed, 343 block types present"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:overworld: only vanilla block ids are saved",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:overworld: no live coral or meltable ice is placed",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:overworld: vanilla block entities are preserved",
+  "passed": true,
+  "detail": "10 checked, 0 skipped as differing between vanilla runs, missing []"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_nether: all requested chunks saved",
+  "passed": true,
+  "detail": "36/36"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_nether: every full chunk carries the processing mark",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_nether: air and fluids are left in place",
+  "passed": true,
+  "detail": "2827 of 1500025 differ"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_nether: essential blocks are identical to vanilla",
+  "passed": true,
+  "detail": "55345 checked, 0 lost"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_nether: eligible terrain is randomized",
+  "passed": true,
+  "detail": "801618/803926 changed, 340 block types present"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_nether: only vanilla block ids are saved",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_nether: no live coral or meltable ice is placed",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_nether: vanilla block entities are preserved",
+  "passed": true,
+  "detail": "0 checked, 0 skipped as differing between vanilla runs, missing []"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_end: all requested chunks saved",
+  "passed": true,
+  "detail": "36/36"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_end: every full chunk carries the processing mark",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_end: air and fluids are left in place",
+  "passed": true,
+  "detail": "0 of 1913276 differ"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_end: essential blocks are identical to vanilla",
+  "passed": true,
+  "detail": "10 checked, 0 lost"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_end: eligible terrain is randomized",
+  "passed": true,
+  "detail": "444659/446010 changed, 338 block types present"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_end: only vanilla block ids are saved",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_end: no live coral or meltable ice is placed",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "generation",
+  "check": "minecraft:the_end: vanilla block entities are preserved",
+  "passed": true,
+  "detail": "0 checked, 0 skipped as differing between vanilla runs, missing []"
+ },
+ {
+  "scenario": "existing_world",
+  "check": "minecraft:overworld: chunks that existed before installation are not modified",
+  "passed": true,
+  "detail": "other changes [] (vanilla control: []); 305 air blocks filled by fluid flow (vanilla control: 342) of 14155776"
+ },
+ {
+  "scenario": "existing_world",
+  "check": "existing chunks get no processing mark",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "scenario": "existing_world",
+  "check": "terrain generated after installation is randomized",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "scenario": "removal",
+  "check": "minecraft:overworld: vanilla server reads randomized terrain unchanged",
+  "passed": true,
+  "detail": "other changes [] (vanilla control: []); 270 air blocks filled by fluid flow (vanilla control: 342) of 14155776"
+ },
+ {
+  "scenario": "removal",
+  "check": "minecraft:the_nether: vanilla server reads randomized terrain unchanged",
+  "passed": true,
+  "detail": "other changes [] (vanilla control: [(('minecraft:fire', 'minecraft:lava'), 1)]); 97 air blocks filled by fluid flow (vanilla control: 106) of 2359296"
+ },
+ {
+  "scenario": "removal",
+  "check": "minecraft:the_end: vanilla server reads randomized terrain unchanged",
+  "passed": true,
+  "detail": "other changes [] (vanilla control: []); 0 air blocks filled by fluid flow (vanilla control: 0) of 2359296"
+ },
+ {
+  "scenario": "removal",
+  "check": "no errors without the mod",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "structures",
+  "check": "minecraft:stronghold: blocks inside its pieces are preserved",
+  "passed": true,
+  "detail": "54/20815 differ over 121 pieces [(('minecraft:stone_bricks', 'minecraft:cave_air'), 23), (('minecraft:mossy_stone_bricks', 'minecraft:cave_air'), 10), (('minecraft:iron_bars', 'minecraft:cobblestone'), 6)]"
+ },
+ {
+  "scenario": "structures",
+  "check": "minecraft:stronghold: surrounding terrain is still randomized",
+  "passed": true,
+  "detail": "4387549/4400415"
+ },
+ {
+  "scenario": "structures",
+  "check": "minecraft:fortress: blocks inside its pieces are preserved",
+  "passed": true,
+  "detail": "0/23859 differ over 95 pieces []"
+ },
+ {
+  "scenario": "structures",
+  "check": "minecraft:fortress: surrounding terrain is still randomized",
+  "passed": true,
+  "detail": "2553371/2560886"
+ }
+]

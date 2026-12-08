@@ -1,0 +1,68 @@
+[
+ {
+  "scenario": "existing_world",
+  "check": "minecraft:overworld: chunks that existed before installation are not modified",
+  "passed": true,
+  "detail": "other changes [(('minecraft:grass_block', 'minecraft:dirt'), 1)] (vanilla control: [(('minecraft:grass_block', 'minecraft:dirt'), 1)]); 310 air blocks filled by fluid flow (vanilla control: 312) of 14155776"
+ },
+ {
+  "scenario": "existing_world",
+  "check": "existing chunks get no processing mark",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "scenario": "existing_world",
+  "check": "terrain generated after installation is randomized",
+  "passed": true,
+  "detail": ""
+ },
+ {
+  "scenario": "removal",
+  "check": "minecraft:overworld: vanilla server reads randomized terrain unchanged",
+  "passed": true,
+  "detail": "other changes [] (vanilla control: [(('minecraft:grass_block', 'minecraft:dirt'), 1)]); 259 air blocks filled by fluid flow (vanilla control: 312) of 14155776"
+ },
+ {
+  "scenario": "removal",
+  "check": "minecraft:the_nether: vanilla server reads randomized terrain unchanged",
+  "passed": true,
+  "detail": "other changes [] (vanilla control: [(('minecraft:crimson_roots', 'minecraft:lava'), 3)]); 103 air blocks filled by fluid flow (vanilla control: 100) of 2359296"
+ },
+ {
+  "scenario": "removal",
+  "check": "minecraft:the_end: vanilla server reads randomized terrain unchanged",
+  "passed": true,
+  "detail": "other changes [] (vanilla control: []); 0 air blocks filled by fluid flow (vanilla control: 0) of 2359296"
+ },
+ {
+  "scenario": "removal",
+  "check": "no errors without the mod",
+  "passed": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "structures",
+  "check": "minecraft:stronghold: blocks inside its pieces are preserved",
+  "passed": true,
+  "detail": "0/20814 differ over 121 pieces []"
+ },
+ {
+  "scenario": "structures",
+  "check": "minecraft:stronghold: surrounding terrain is still randomized",
+  "passed": true,
+  "detail": "4387556/4400425"
+ },
+ {
+  "scenario": "structures",
+  "check": "minecraft:fortress: blocks inside its pieces are preserved",
+  "passed": true,
+  "detail": "0/23859 differ over 95 pieces []"
+ },
+ {
+  "scenario": "structures",
+  "check": "minecraft:fortress: surrounding terrain is still randomized",
+  "passed": true,
+  "detail": "2553749/2561274"
+ }
+]

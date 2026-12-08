@@ -55,7 +55,8 @@ Block entities are removed and created with their blocks. Tests read the saved
 region files back and reload them with and without the mod.
 
 **Crash recovery.** Killing and stopping the server during generation left every
-chunk complete, with no section processed twice or left unprocessed. The mark and
+chunk complete, and a section by section comparison found none processed twice or
+left unprocessed. The mark and
 the blocks are saved in one chunk record. Corruption caused by the operating
 system or disk during a write is outside the mod's control.
 

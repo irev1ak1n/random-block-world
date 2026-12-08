@@ -8,10 +8,12 @@ speedrun variants and videos.
 
 | Minecraft | Jar | Needs |
 |---|---|---|
-| 1.21.10 | `random-block-world-mc1.21.10-<version>.jar` | Java 21, Fabric Loader 0.20.1+, Fabric API |
-| 1.21.11 | `random-block-world-mc1.21.11-<version>.jar` | Java 21, Fabric Loader 0.20.1+, Fabric API |
+| 1.21.10 | `random-block-world-mc1.21.10-<version>.jar` | Java 21, Fabric Loader, Fabric API |
+| 1.21.11 | `random-block-world-mc1.21.11-<version>.jar` | Java 21, Fabric Loader, Fabric API |
 
-Built and tested with Fabric API 0.138.4+1.21.10 and 0.141.7+1.21.11.
+Built and tested with Fabric Loader 0.20.1 and Fabric API 0.138.4+1.21.10 and
+0.141.7+1.21.11. The jars accept Fabric Loader 0.17.0 or later, but versions
+other than 0.20.1 are untested.
 
 ## Installation
 
@@ -76,7 +78,8 @@ ready-made files in [`examples/`](examples/).
 - Chunks that were only partly generated before the mod was installed are
   randomized when they are finished.
 - Vanilla generation is not perfectly repeatable between runs (ore and stone
-  blobs, air in some places), and the replacements follow it.
+  blobs, some trees, stronghold brick variants, air in some places), and the
+  replacements follow it. See [TESTING.md](TESTING.md).
 - Vanilla game rules still apply to placed blocks afterwards: random ticks,
   decay, spreading and fluid flow continue to change things.
 - Commands that edit the configuration drop its comments.
