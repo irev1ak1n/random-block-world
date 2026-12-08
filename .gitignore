@@ -11,3 +11,4 @@ run/
 test-servers/
 tools/bot/node_modules/
 __pycache__/
+.jqwik-database

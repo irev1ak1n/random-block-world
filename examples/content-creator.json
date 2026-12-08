@@ -1,0 +1,20 @@
+// Weighted terrain for videos: mostly building blocks, occasional jackpots,
+// and a different style in each dimension.
+{
+  "schemaVersion": 1,
+  "mode": "weighted",
+  "preset": "balanced_chaos",
+  "weights": {
+    "#minecraft:wool": 3,
+    "#minecraft:planks": 2,
+    "minecraft:diamond_block": 0.05,
+    "minecraft:emerald_block": 0.05,
+    "minecraft:netherite_block": 0.01
+  },
+  "categoryWeights": { "lightEmitting": 0.5 },
+  "blacklist": ["#minecraft:shulker_boxes"],
+  "dimensions": {
+    "minecraft:the_nether": { "mode": "per_chunk" },
+    "minecraft:the_end": { "intensity": 35 }
+  }
+}

@@ -1,0 +1,24 @@
+// The file written on first start: balanced chaos, every position random.
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "debugLogging": false,
+  "commandPermissionLevel": 2,
+  "mode": "per_block",
+  "intensity": 100,
+  "seed": "",
+  "preset": "balanced_chaos",
+  "whitelist": [],
+  "blacklist": [],
+  "protectedBlocks": [],
+  "unprotectedBlocks": [],
+  "protectedStructures": [],
+  "unprotectedStructures": [],
+  "weights": {},
+  "customDimensions": false,
+  "dimensions": {
+    "minecraft:overworld": { "enabled": true },
+    "minecraft:the_nether": { "enabled": true },
+    "minecraft:the_end": { "enabled": true }
+  }
+}

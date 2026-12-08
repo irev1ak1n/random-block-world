@@ -1,0 +1,7 @@
+// Maximum chaos: fluids and block entities can be replaced and the pool includes
+// falling, hazardous and unbreakable blocks. Not intended to be survivable.
+{
+  "schemaVersion": 1,
+  "mode": "per_block",
+  "preset": "extreme_chaos"
+}

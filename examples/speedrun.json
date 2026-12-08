@@ -1,0 +1,8 @@
+// Speedrun challenge: one consistent swap per block type, wood and early ores kept.
+// Use a fixed "seed" and world seed so every runner gets the same mapping.
+{
+  "schemaVersion": 1,
+  "mode": "block_type",
+  "preset": "progression_safe",
+  "seed": "season-1"
+}
