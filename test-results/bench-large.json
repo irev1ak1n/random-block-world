@@ -1,0 +1,205 @@
+{
+ "environment": {
+  "python": "3.13.7",
+  "os": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "minecraft": "1.21.11",
+  "jvm": "-Xms4G -Xmx4G"
+ },
+ "runs": [
+  {
+   "variant": "vanilla",
+   "rep": 0,
+   "chunks": 10000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 195.494,
+   "chunksPerSecond": 51.15,
+   "latencyMs": {
+    "mean": 1249.402,
+    "median": 1132.446,
+    "p95": 1618.141,
+    "p99": 4047.623,
+    "max": 41407.028
+   },
+   "cpuSeconds": 449.95,
+   "cpuCoresBusy": 2.3,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2003,
+    "peakSampled": 3625
+   },
+   "gc": {
+    "collections": 90,
+    "millis": 3839
+   },
+   "ticks": {
+    "count": 3909,
+    "meanMs": 0.839,
+    "p95Ms": 1.117,
+    "maxMs": 180.352
+   },
+   "regionMiB": 125.7
+  },
+  {
+   "variant": "disabled",
+   "rep": 0,
+   "chunks": 10000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 232.372,
+   "chunksPerSecond": 43.03,
+   "latencyMs": {
+    "mean": 1478.516,
+    "median": 1337.355,
+    "p95": 2143.036,
+    "p99": 5717.143,
+    "max": 24993.427
+   },
+   "cpuSeconds": 564.28,
+   "cpuCoresBusy": 2.43,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2121,
+    "peakSampled": 3451
+   },
+   "gc": {
+    "collections": 75,
+    "millis": 3940
+   },
+   "ticks": {
+    "count": 4649,
+    "meanMs": 1.172,
+    "p95Ms": 1.344,
+    "maxMs": 167.724
+   },
+   "randomizer": {
+    "chunks": 0,
+    "failed": 0,
+    "msPerChunk": 0,
+    "millionBlocksPerSecondPerThread": 0
+   },
+   "regionMiB": 131.7
+  },
+  {
+   "variant": "per_block",
+   "rep": 0,
+   "chunks": 10000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 404.179,
+   "chunksPerSecond": 24.74,
+   "latencyMs": {
+    "mean": 2571.449,
+    "median": 2135.045,
+    "p95": 4912.136,
+    "p99": 7655.96,
+    "max": 18178.292
+   },
+   "cpuSeconds": 1522.08,
+   "cpuCoresBusy": 3.77,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2691,
+    "peakSampled": 3889
+   },
+   "gc": {
+    "collections": 439,
+    "millis": 29532
+   },
+   "ticks": {
+    "count": 8085,
+    "meanMs": 1.815,
+    "p95Ms": 0.74,
+    "maxMs": 552.074
+   },
+   "randomizer": {
+    "chunks": 10404,
+    "failed": 0,
+    "msPerChunk": 9.799,
+    "millionBlocksPerSecondPerThread": 3.33
+   },
+   "regionMiB": 836.7
+  },
+  {
+   "variant": "block_type",
+   "rep": 0,
+   "chunks": 10000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 253.96,
+   "chunksPerSecond": 39.38,
+   "latencyMs": {
+    "mean": 1623.571,
+    "median": 1465.524,
+    "p95": 2459.794,
+    "p99": 4876.762,
+    "max": 16376.695
+   },
+   "cpuSeconds": 553.38,
+   "cpuCoresBusy": 2.18,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2029,
+    "peakSampled": 3415
+   },
+   "gc": {
+    "collections": 74,
+    "millis": 4131
+   },
+   "ticks": {
+    "count": 5081,
+    "meanMs": 0.694,
+    "p95Ms": 0.691,
+    "maxMs": 184.593
+   },
+   "randomizer": {
+    "chunks": 10404,
+    "failed": 0,
+    "msPerChunk": 3.346,
+    "millionBlocksPerSecondPerThread": 9.76
+   },
+   "regionMiB": 130.1
+  },
+  {
+   "variant": "per_chunk",
+   "rep": 0,
+   "chunks": 10000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 268.61,
+   "chunksPerSecond": 37.23,
+   "latencyMs": {
+    "mean": 1709.354,
+    "median": 1550.279,
+    "p95": 2583.568,
+    "p99": 4764.866,
+    "max": 12565.946
+   },
+   "cpuSeconds": 626.61,
+   "cpuCoresBusy": 2.33,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1938,
+    "peakSampled": 3331
+   },
+   "gc": {
+    "collections": 117,
+    "millis": 4957
+   },
+   "ticks": {
+    "count": 5373,
+    "meanMs": 0.878,
+    "p95Ms": 0.646,
+    "maxMs": 178.108
+   },
+   "randomizer": {
+    "chunks": 10404,
+    "failed": 0,
+    "msPerChunk": 4.472,
+    "millionBlocksPerSecondPerThread": 7.3
+   },
+   "regionMiB": 204.2
+  }
+ ]
+}

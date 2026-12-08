@@ -1,0 +1,660 @@
+{
+ "runs": [
+  {
+   "build": "before",
+   "variant": "per_block",
+   "rep": 0,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 63.605,
+   "chunksPerSecond": 15.72,
+   "latencyMs": {
+    "mean": 4014.223,
+    "median": 3148.839,
+    "p95": 12670.589,
+    "p99": 13351.654,
+    "max": 13404.145
+   },
+   "cpuSeconds": 174.73,
+   "cpuCoresBusy": 2.75,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2454,
+    "peakSampled": 3651
+   },
+   "gc": {
+    "collections": 22,
+    "millis": 1757
+   },
+   "ticks": {
+    "count": 1272,
+    "meanMs": 0.562,
+    "p95Ms": 0.83,
+    "maxMs": 48.682
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 14.347,
+    "millionBlocksPerSecondPerThread": 2.49
+   },
+   "regionMiB": 141.6
+  },
+  {
+   "build": "after",
+   "variant": "per_block",
+   "rep": 0,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 52.878,
+   "chunksPerSecond": 18.91,
+   "latencyMs": {
+    "mean": 3326.622,
+    "median": 2597.559,
+    "p95": 11388.299,
+    "p99": 12885.786,
+    "max": 13120.795
+   },
+   "cpuSeconds": 144.28,
+   "cpuCoresBusy": 2.73,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2156,
+    "peakSampled": 3618
+   },
+   "gc": {
+    "collections": 25,
+    "millis": 1978
+   },
+   "ticks": {
+    "count": 1058,
+    "meanMs": 1.265,
+    "p95Ms": 0.75,
+    "maxMs": 180.024
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 11.443,
+    "millionBlocksPerSecondPerThread": 3.12
+   },
+   "regionMiB": 141.6
+  },
+  {
+   "build": "before",
+   "variant": "block_type",
+   "rep": 0,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 44.347,
+   "chunksPerSecond": 22.55,
+   "latencyMs": {
+    "mean": 2805.713,
+    "median": 2119.533,
+    "p95": 10156.753,
+    "p99": 10987.019,
+    "max": 10990.556
+   },
+   "cpuSeconds": 100.06,
+   "cpuCoresBusy": 2.26,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1298,
+    "peakSampled": 2663
+   },
+   "gc": {
+    "collections": 7,
+    "millis": 330
+   },
+   "ticks": {
+    "count": 888,
+    "meanMs": 0.955,
+    "p95Ms": 0.845,
+    "maxMs": 126.593
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 5.087,
+    "millionBlocksPerSecondPerThread": 7.01
+   },
+   "regionMiB": 31.7
+  },
+  {
+   "build": "after",
+   "variant": "block_type",
+   "rep": 0,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 30.105,
+   "chunksPerSecond": 33.22,
+   "latencyMs": {
+    "mean": 1905.281,
+    "median": 1547.407,
+    "p95": 6923.155,
+    "p99": 7132.32,
+    "max": 7241.075
+   },
+   "cpuSeconds": 62.05,
+   "cpuCoresBusy": 2.06,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1531,
+    "peakSampled": 2709
+   },
+   "gc": {
+    "collections": 7,
+    "millis": 273
+   },
+   "ticks": {
+    "count": 603,
+    "meanMs": 0.511,
+    "p95Ms": 0.651,
+    "maxMs": 30.423
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 3.146,
+    "millionBlocksPerSecondPerThread": 11.35
+   },
+   "regionMiB": 31.8
+  },
+  {
+   "build": "after",
+   "variant": "per_block",
+   "rep": 1,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 41.106,
+   "chunksPerSecond": 24.33,
+   "latencyMs": {
+    "mean": 2590.512,
+    "median": 1939.482,
+    "p95": 12378.778,
+    "p99": 13240.666,
+    "max": 13241.568
+   },
+   "cpuSeconds": 102.95,
+   "cpuCoresBusy": 2.5,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2295,
+    "peakSampled": 3488
+   },
+   "gc": {
+    "collections": 23,
+    "millis": 1170
+   },
+   "ticks": {
+    "count": 821,
+    "meanMs": 0.582,
+    "p95Ms": 0.704,
+    "maxMs": 55.851
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 7.905,
+    "millionBlocksPerSecondPerThread": 4.51
+   },
+   "regionMiB": 141.6
+  },
+  {
+   "build": "before",
+   "variant": "per_block",
+   "rep": 1,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 50.861,
+   "chunksPerSecond": 19.66,
+   "latencyMs": {
+    "mean": 3190.165,
+    "median": 2589.67,
+    "p95": 11969.735,
+    "p99": 12128.343,
+    "max": 12146.18
+   },
+   "cpuSeconds": 137.52,
+   "cpuCoresBusy": 2.7,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2096,
+    "peakSampled": 3499
+   },
+   "gc": {
+    "collections": 25,
+    "millis": 1532
+   },
+   "ticks": {
+    "count": 1018,
+    "meanMs": 0.787,
+    "p95Ms": 0.762,
+    "maxMs": 146.806
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 10.917,
+    "millionBlocksPerSecondPerThread": 3.27
+   },
+   "regionMiB": 141.6
+  },
+  {
+   "build": "after",
+   "variant": "block_type",
+   "rep": 1,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 32.526,
+   "chunksPerSecond": 30.74,
+   "latencyMs": {
+    "mean": 2055.84,
+    "median": 1648.248,
+    "p95": 8157.322,
+    "p99": 8188.504,
+    "max": 8193.143
+   },
+   "cpuSeconds": 68.7,
+   "cpuCoresBusy": 2.11,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1367,
+    "peakSampled": 2688
+   },
+   "gc": {
+    "collections": 7,
+    "millis": 467
+   },
+   "ticks": {
+    "count": 652,
+    "meanMs": 0.439,
+    "p95Ms": 0.622,
+    "maxMs": 39.07
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 3.382,
+    "millionBlocksPerSecondPerThread": 10.55
+   },
+   "regionMiB": 31.7
+  },
+  {
+   "build": "before",
+   "variant": "block_type",
+   "rep": 1,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 30.061,
+   "chunksPerSecond": 33.27,
+   "latencyMs": {
+    "mean": 1890.248,
+    "median": 1564.963,
+    "p95": 6985.338,
+    "p99": 7150.767,
+    "max": 7151.804
+   },
+   "cpuSeconds": 68.84,
+   "cpuCoresBusy": 2.29,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1376,
+    "peakSampled": 2677
+   },
+   "gc": {
+    "collections": 7,
+    "millis": 365
+   },
+   "ticks": {
+    "count": 601,
+    "meanMs": 0.972,
+    "p95Ms": 0.636,
+    "maxMs": 93.948
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 3.209,
+    "millionBlocksPerSecondPerThread": 11.12
+   },
+   "regionMiB": 31.7
+  },
+  {
+   "build": "before",
+   "variant": "per_block",
+   "rep": 2,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 42.533,
+   "chunksPerSecond": 23.51,
+   "latencyMs": {
+    "mean": 2704.779,
+    "median": 2021.975,
+    "p95": 10063.788,
+    "p99": 10634.424,
+    "max": 10636.204
+   },
+   "cpuSeconds": 111.77,
+   "cpuCoresBusy": 2.63,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2415,
+    "peakSampled": 3493
+   },
+   "gc": {
+    "collections": 22,
+    "millis": 1599
+   },
+   "ticks": {
+    "count": 852,
+    "meanMs": 0.635,
+    "p95Ms": 0.725,
+    "maxMs": 118.416
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 8.557,
+    "millionBlocksPerSecondPerThread": 4.17
+   },
+   "regionMiB": 141.6
+  },
+  {
+   "build": "after",
+   "variant": "per_block",
+   "rep": 2,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 41.214,
+   "chunksPerSecond": 24.26,
+   "latencyMs": {
+    "mean": 2585.661,
+    "median": 2027.692,
+    "p95": 11288.608,
+    "p99": 11879.166,
+    "max": 11880.821
+   },
+   "cpuSeconds": 114.55,
+   "cpuCoresBusy": 2.78,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2299,
+    "peakSampled": 3450
+   },
+   "gc": {
+    "collections": 24,
+    "millis": 1418
+   },
+   "ticks": {
+    "count": 825,
+    "meanMs": 0.611,
+    "p95Ms": 0.655,
+    "maxMs": 103.51
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 8.19,
+    "millionBlocksPerSecondPerThread": 4.36
+   },
+   "regionMiB": 141.6
+  },
+  {
+   "build": "before",
+   "variant": "block_type",
+   "rep": 2,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 31.076,
+   "chunksPerSecond": 32.18,
+   "latencyMs": {
+    "mean": 1984.096,
+    "median": 1677.56,
+    "p95": 8002.125,
+    "p99": 8009.369,
+    "max": 8011.623
+   },
+   "cpuSeconds": 68.91,
+   "cpuCoresBusy": 2.22,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1331,
+    "peakSampled": 2681
+   },
+   "gc": {
+    "collections": 7,
+    "millis": 315
+   },
+   "ticks": {
+    "count": 621,
+    "meanMs": 0.519,
+    "p95Ms": 0.717,
+    "maxMs": 49.519
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 3.344,
+    "millionBlocksPerSecondPerThread": 10.67
+   },
+   "regionMiB": 31.8
+  },
+  {
+   "build": "after",
+   "variant": "block_type",
+   "rep": 2,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 28.978,
+   "chunksPerSecond": 34.51,
+   "latencyMs": {
+    "mean": 1824.787,
+    "median": 1481.925,
+    "p95": 6152.177,
+    "p99": 6613.028,
+    "max": 6614.101
+   },
+   "cpuSeconds": 63.28,
+   "cpuCoresBusy": 2.18,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1359,
+    "peakSampled": 2749
+   },
+   "gc": {
+    "collections": 7,
+    "millis": 362
+   },
+   "ticks": {
+    "count": 579,
+    "meanMs": 0.495,
+    "p95Ms": 0.605,
+    "maxMs": 50.539
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 2.99,
+    "millionBlocksPerSecondPerThread": 11.94
+   },
+   "regionMiB": 31.8
+  },
+  {
+   "build": "after",
+   "variant": "per_block",
+   "rep": 3,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 42.228,
+   "chunksPerSecond": 23.68,
+   "latencyMs": {
+    "mean": 2645.429,
+    "median": 2136.597,
+    "p95": 10216.394,
+    "p99": 10686.549,
+    "max": 10688.306
+   },
+   "cpuSeconds": 106.72,
+   "cpuCoresBusy": 2.53,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 2438,
+    "peakSampled": 3406
+   },
+   "gc": {
+    "collections": 23,
+    "millis": 1841
+   },
+   "ticks": {
+    "count": 845,
+    "meanMs": 1.004,
+    "p95Ms": 0.723,
+    "maxMs": 169.165
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 8.505,
+    "millionBlocksPerSecondPerThread": 4.2
+   },
+   "regionMiB": 141.6
+  },
+  {
+   "build": "before",
+   "variant": "per_block",
+   "rep": 3,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 40.148,
+   "chunksPerSecond": 24.91,
+   "latencyMs": {
+    "mean": 2519.035,
+    "median": 1969.249,
+    "p95": 11518.181,
+    "p99": 11527.724,
+    "max": 11529.22
+   },
+   "cpuSeconds": 103.06,
+   "cpuCoresBusy": 2.57,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1970,
+    "peakSampled": 3378
+   },
+   "gc": {
+    "collections": 25,
+    "millis": 1287
+   },
+   "ticks": {
+    "count": 804,
+    "meanMs": 0.576,
+    "p95Ms": 0.697,
+    "maxMs": 46.343
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 7.684,
+    "millionBlocksPerSecondPerThread": 4.64
+   },
+   "regionMiB": 141.6
+  },
+  {
+   "build": "after",
+   "variant": "block_type",
+   "rep": 3,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 29.923,
+   "chunksPerSecond": 33.42,
+   "latencyMs": {
+    "mean": 1889.763,
+    "median": 1565.627,
+    "p95": 6887.097,
+    "p99": 7108.814,
+    "max": 7110.689
+   },
+   "cpuSeconds": 59.05,
+   "cpuCoresBusy": 1.97,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1700,
+    "peakSampled": 2680
+   },
+   "gc": {
+    "collections": 6,
+    "millis": 270
+   },
+   "ticks": {
+    "count": 598,
+    "meanMs": 0.323,
+    "p95Ms": 0.567,
+    "maxMs": 5.864
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 3.076,
+    "millionBlocksPerSecondPerThread": 11.6
+   },
+   "regionMiB": 31.7
+  },
+  {
+   "build": "before",
+   "variant": "block_type",
+   "rep": 3,
+   "chunks": 1000,
+   "inFlight": 64,
+   "failed": 0,
+   "seconds": 33.739,
+   "chunksPerSecond": 29.64,
+   "latencyMs": {
+    "mean": 2132.104,
+    "median": 1715.019,
+    "p95": 8180.826,
+    "p99": 8183.871,
+    "max": 8310.422
+   },
+   "cpuSeconds": 70.33,
+   "cpuCoresBusy": 2.08,
+   "logicalProcessors": 22,
+   "heapMiB": {
+    "meanSampled": 1315,
+    "peakSampled": 2752
+   },
+   "gc": {
+    "collections": 7,
+    "millis": 271
+   },
+   "ticks": {
+    "count": 674,
+    "meanMs": 0.652,
+    "p95Ms": 0.763,
+    "maxMs": 63.83
+   },
+   "randomizer": {
+    "chunks": 1132,
+    "failed": 0,
+    "msPerChunk": 3.706,
+    "millionBlocksPerSecondPerThread": 9.63
+   },
+   "regionMiB": 31.7
+  }
+ ]
+}
