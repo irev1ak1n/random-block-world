@@ -5,8 +5,10 @@ import com.sun.management.OperatingSystemMXBean;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.level.ChunkResult;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -79,18 +81,22 @@ public final class BenchMod implements ModInitializer {
                 slots.acquire();
                 int index = i;
                 long requested = System.nanoTime();
-                level.getChunkSource()
-                        .getChunkFuture(origin + i % side, origin + i / side, ChunkStatus.FULL, true)
+                ChunkPos pos = new ChunkPos(origin + i % side, origin + i / side);
+                // A ticket held until the chunk is finished, as a player's would be.
+                level.getServer().execute(() -> level.getChunkSource()
+                        .addTicketAndLoadWithRadius(TicketType.PLAYER_LOADING, pos, 0)
                         .whenComplete((result, error) -> {
                             latency[index] = System.nanoTime() - requested;
-                            if (error != null || !result.isSuccess()) {
+                            if (error != null || result instanceof ChunkResult<?> chunk && !chunk.isSuccess()) {
                                 synchronized (failed) {
                                     failed[0]++;
                                 }
                             }
+                            level.getServer().execute(() -> level.getChunkSource()
+                                    .removeTicketWithRadius(TicketType.PLAYER_LOADING, pos, 0));
                             slots.release();
                             done.countDown();
-                        });
+                        }));
                 if (System.nanoTime() >= nextSample) {
                     heap.add(usedHeap());
                     nextSample += 200_000_000L;
