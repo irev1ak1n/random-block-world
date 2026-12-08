@@ -1,0 +1,41 @@
+// Shared build logic for one Minecraft version. Expects ext.mcVersion and ext.fabricApiVersion.
+apply plugin: 'java'
+
+base {
+    archivesName = "random-block-world-mc${project.ext.mcVersion}"
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.ext.mcVersion}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.ext.fabricApiVersion}"
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir rootProject.file('core/src/main/java')
+            srcDir rootProject.file('mod/src/main/java')
+        }
+        resources {
+            srcDir rootProject.file('mod/src/main/resources')
+        }
+    }
+}
+
+processResources {
+    def props = [version: project.version, minecraft: project.ext.mcVersion]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+jar {
+    from(rootProject.file('LICENSE'))
+}

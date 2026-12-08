@@ -1,0 +1,23 @@
+plugins {
+    id 'java-library'
+}
+
+// Engine and configuration code with no Minecraft types. The same sources are
+// compiled into every version jar; this project exists to test them quickly.
+dependencies {
+    compileOnly 'com.google.code.gson:gson:2.11.0'
+
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testImplementation platform("org.junit:junit-bom:${rootProject.junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation "net.jqwik:jqwik:${rootProject.jqwik_version}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "randomblockworld",
+  "version": "${version}",
+  "name": "Random Block World",
+  "description": "Randomizes the blocks of newly generated terrain. Server-side; vanilla clients can join.",
+  "authors": ["Illia Reviakin"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.blockshuffle.rbw.mod.RandomBlockWorld"]
+  },
+  "mixins": ["randomblockworld.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "${minecraft}",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
