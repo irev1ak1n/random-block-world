@@ -6,7 +6,7 @@
 
 Each measurement uses a fresh server process and world with the same seed, after
 the same warm-up. Variants are interleaved so slow drift affects them equally.
-Needs bench/build/libs/rbw-bench.jar (built by `gradlew build`).
+Needs bench/build/libs/rbw-bench-1.0.0.jar (built by `gradlew build`).
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ import time
 from mcserver import ROOT, Server
 
 VERSION = "1.21.11"
-BENCH_JAR = ROOT / "bench" / "build" / "libs" / "rbw-bench.jar"
+BENCH_JAR = ROOT / "bench" / "build" / "libs" / "rbw-bench-1.0.0.jar"
 RESULTS = ROOT / "test-results"
 
 VARIANTS = {

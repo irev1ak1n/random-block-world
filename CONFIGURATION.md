@@ -60,6 +60,8 @@ A whitelist replaces the `pool` category filter, but can never admit
 
 - `pointsOfInterest` blocks are never replaced and never placed, whatever you set.
 - `technical`, `multiblock`, `supportDependent` are never placed.
+- Coral blocks count as `supportDependent` (they die without water). Ice and
+  sponge count as `hazards` (they melt or soak up water).
 - `plants` is ignored by the `pool` filter (leaves are a normal building block there).
 
 ## Presets

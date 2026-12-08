@@ -122,7 +122,8 @@ Point-of-interest blocks (beds, workstations, nether portals, bee homes...) are
 excluded both ways because vanilla keeps a separate index of them.
 
 `supportDependent` is deliberately broad: any non-full block that is not a slab,
-stair, fence, gate, wall, pane or block entity.
+stair, fence, gate, wall, pane or block entity. Coral blocks are included too,
+because they die without water; ice and sponge are `hazards` for a similar reason.
 
 Plants whose soil is replaced are replaced too, even if intensity did not select
 them. Both halves of a tall block share one intensity roll.

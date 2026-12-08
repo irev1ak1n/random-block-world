@@ -123,7 +123,11 @@ class Chunk:
 
 def read_world(world_dir, dimension="minecraft:overworld", only_full=True):
     """Return {(x, z): Chunk} for the saved chunks of one dimension."""
-    region_dir = Path(world_dir) / DIMENSION_DIRS[dimension] / "region"
+    if dimension in DIMENSION_DIRS:
+        region_dir = Path(world_dir) / DIMENSION_DIRS[dimension] / "region"
+    else:
+        namespace, path = dimension.split(":")
+        region_dir = Path(world_dir) / "dimensions" / namespace / path / "region"
     chunks = {}
     for region in sorted(region_dir.glob("r.*.mca")):
         data = region.read_bytes()

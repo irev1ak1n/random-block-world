@@ -418,25 +418,30 @@ def scenario_interrupted(run):
         chunks = full_chunks(server, OVERWORLD, box)
         reference = full_chunks(clean, OVERWORLD, box)
         run.check(f"{how} during generation: all chunks complete", len(chunks) == 256, len(chunks))
-        # Mapping a block twice would change most solid blocks of a chunk. Air
-        # positions are ignored because vanilla varies there between runs.
+        # Vanilla itself differs after a hard kill (measured without the mod: up
+        # to 3.2% of a chunk, 0.11% overall, from ore and stone variant blobs).
+        # A section mapped twice or left raw would differ almost everywhere, so
+        # compare section by section. Air is ignored: it varies between runs.
         compared = mismatched = 0
         worst = 0.0
         for key in reference.keys() & chunks.keys():
             other = dict(chunks[key].blocks())
-            here = there = 0
+            sections = {}
             for position, name in reference[key].blocks():
                 now = other.get(position, "minecraft:air")
                 if name in UNTOUCHED or now in UNTOUCHED:
                     continue
-                here += 1
-                there += name != now
-            compared += here
-            mismatched += there
-            worst = max(worst, there / here if here else 0)
-        run.check(f"{how} during generation: no chunk was processed twice or left half done",
-                  compared and mismatched <= compared * 0.001 and worst < 0.05,
-                  f"{mismatched} of {compared} solid positions differ; worst chunk {worst:.2%}")
+                counts = sections.setdefault(position[1] >> 4, [0, 0])
+                counts[0] += 1
+                counts[1] += name != now
+            for here, there in sections.values():
+                compared += here
+                mismatched += there
+                if here >= 256:
+                    worst = max(worst, there / here)
+        run.check(f"{how} during generation: no section was processed twice or left unprocessed",
+                  compared and mismatched <= compared * 0.005 and worst < 0.5,
+                  f"{mismatched} of {compared} solid positions differ; worst section {worst:.2%}")
         run.check(f"{how} during generation: no failures", "failed: 0" in stats and not exceptions(server),
                   [stats, exceptions(server)[:3]])
 
@@ -532,9 +537,8 @@ def scenario_client(run):
         time.sleep(1)
         run.check("operator is offered the command", "randomblocks" in alice.state()["commands"])
 
-        server.command("gamemode creative Alice")
-        server.command("tp Alice 8 200 8")
-        time.sleep(3)
+        # Platform first: the bot does not fly, so teleporting it into open air
+        # would make it fall and die, emptying its inventory.
         server.command("fill 4 199 4 12 199 12 minecraft:stone")
         server.command("tp Alice 8 200 8")
         server.command("gamemode survival Alice")
@@ -562,6 +566,7 @@ def scenario_client(run):
 
         # The client's view of randomized terrain matches the server's blocks.
         positions = [[x, y, z] for x in (-20, 3, 25) for y in (-50, 0, 40) for z in (-18, 5, 21)]
+        server.command("gamemode creative Bob")
         server.command("tp Bob 0 100 0")
         time.sleep(4)
         seen = bob.call("blocks", positions=positions)
@@ -819,6 +824,114 @@ def scenario_nether_travel(run):
         if bot:
             bot.quit()
         server.stop()
+
+
+MOON = "rbwtest:moon"
+
+
+def add_custom_dimension(server):
+    pack = server.dir / "world" / "datapacks" / "rbwtest"
+    (pack / "data" / "rbwtest" / "dimension").mkdir(parents=True)
+    formats = {"1.21.10": 88, "1.21.11": 94}[server.version]
+    (pack / "pack.mcmeta").write_text(json.dumps({"pack": {
+        "description": "test dimension", "min_format": formats, "max_format": formats}}))
+    (pack / "data" / "rbwtest" / "dimension" / "moon.json").write_text(json.dumps({
+        "type": "minecraft:overworld",
+        "generator": {"type": "minecraft:noise", "settings": "minecraft:overworld",
+                      "biome_source": {"type": "minecraft:fixed", "biome": "minecraft:plains"}}}))
+
+
+def replaced_fraction(reference, result, only=None):
+    """Share of vanilla terrain positions holding a different block, and what is there now."""
+    compared = changed = 0
+    now_counts = Counter()
+    for key, chunk in reference.items():
+        other = dict(result[key].blocks())
+        for position, name in chunk.blocks():
+            if name in UNTOUCHED or name in ESSENTIAL or (only and not only(name)):
+                continue
+            now = other.get(position, "minecraft:air")
+            if now in UNTOUCHED:
+                continue
+            compared += 1
+            changed += now != name
+            now_counts[now] += 1
+    return compared, changed, now_counts
+
+
+def scenario_settings(run):
+    """Presets, tags, weights, intensity, dimension overrides and custom dimensions on a real server."""
+    vanilla, _ = reference_world(run, "vanilla", False)
+    box = AREAS[OVERWORLD]
+
+    def generate(name, settings, dimensions=(OVERWORLD,), custom=False):
+        server = run.server(name).setup(config=settings)
+        if custom:
+            add_custom_dimension(server)
+        server.start()
+        quiet(server)
+        for dimension in dimensions:
+            area = (0, 0, 3, 3) if dimension == MOON else AREAS[dimension]
+            server.forceload(*area, dimension=dimension)
+        status = server.text("randomblocks status")
+        server.command("reload")
+        after_reload = server.text("randomblocks status")
+        server.command("save-all flush", timeout=600)
+        server.stop()
+        return server, status, after_reload
+
+    safe, _, _ = generate("preset-safe", config(preset="progression_safe", mode="block_type"))
+    protected = lambda name: name.endswith("_log") or name.endswith("coal_ore") or name.endswith("iron_ore")         or name.endswith("diamond_ore") or name in ("minecraft:obsidian", "minecraft:gravel")
+    reference = full_chunks(vanilla, OVERWORLD, box)
+    result = full_chunks(safe, OVERWORLD, box)
+    # Trees and blobs differ a little between vanilla runs, so a few positions
+    # held something else this time. A protection rule that failed would change
+    # nearly every block of its type.
+    kept = {}
+    for name in sorted({n for c in reference.values() for _, n in c.blocks() if protected(n)}):
+        compared, changed, _ = replaced_fraction(reference, result, lambda other: other == name)
+        if compared >= 500:
+            kept[name.removeprefix("minecraft:")] = round(1 - changed / compared, 3)
+    run.check("progression_safe keeps logs, early ores, obsidian and gravel (tag rules work in game)",
+              len(kept) >= 4 and min(kept.values()) > 0.8, f"share unchanged per type: {kept}")
+
+    weighted, _, after_reload = generate("weighted", config(
+        mode="weighted", whitelist=["gold_block", "diamond_block", "emerald_block"],
+        weights={"gold_block": 70, "diamond_block": 20, "emerald_block": 10}))
+    compared, _, counts = replaced_fraction(reference, full_chunks(weighted, OVERWORLD, box),
+                                            lambda name: name in ("minecraft:stone", "minecraft:deepslate"))
+    total = sum(counts[f"minecraft:{n}_block"] for n in ("gold", "diamond", "emerald"))
+    shares = [counts[f"minecraft:{n}_block"] / max(1, total) for n in ("gold", "diamond", "emerald")]
+    run.check("weighted terrain follows the configured proportions",
+              total > compared * 0.99 and all(abs(a - b) < 0.005 for a, b in zip(shares, (0.7, 0.2, 0.1))),
+              f"{[round(s, 4) for s in shares]} over {total} blocks")
+    run.check("data pack reload keeps the rules working", "overworld: mode=weighted" in after_reload, after_reload)
+
+    partial, _, _ = generate("intensity", config(intensity=25, mode="weighted", whitelist=["gold_block"]))
+    compared, changed, _ = replaced_fraction(reference, full_chunks(partial, OVERWORLD, box),
+                                             lambda name: name in ("minecraft:stone", "minecraft:deepslate"))
+    run.check("intensity 25 replaces about a quarter", compared and abs(changed / compared - 0.25) < 0.01,
+              f"{changed / max(1, compared):.4f} of {compared}")
+
+    mixed = config(mode="weighted", whitelist=["gold_block"], customDimensions=False, dimensions={
+        NETHER: {"whitelist": ["diamond_block"]}, END: {"enabled": False}, MOON: {"whitelist": ["emerald_block"]}})
+    server, status, _ = generate("dimensions", mixed, dimensions=(OVERWORLD, NETHER, END, MOON), custom=True)
+    for dimension, expected in ((OVERWORLD, "gold_block"), (NETHER, "diamond_block"), (MOON, "emerald_block")):
+        area = (0, 0, 3, 3) if dimension == MOON else AREAS[dimension]
+        counts = Counter(n for c in full_chunks(server, dimension, area).values() for _, n in c.blocks())
+        others = [f"minecraft:{b}" for b in ("gold_block", "diamond_block", "emerald_block") if b != expected]
+        run.check(f"{dimension} uses its own settings",
+                  counts[f"minecraft:{expected}"] > 1000 and all(counts[o] < 100 for o in others),
+                  {k: counts[f"minecraft:{k}"] for k in ("gold_block", "diamond_block", "emerald_block")})
+    run.check("disabled dimension is left vanilla",
+              not any(c.mark() for c in full_chunks(server, END, AREAS[END]).values()), status)
+
+    unlisted, status, _ = generate("custom-off", config(), dimensions=(MOON,), custom=True)
+    run.check("unlisted custom dimension is not randomized by default",
+              f"{MOON}: not randomized" in status
+              and not any(c.mark() for c in full_chunks(unlisted, MOON, (0, 0, 3, 3)).values()), status)
+    run.check("no errors during settings checks", not exceptions(server) and not exceptions(unlisted),
+              (exceptions(server) + exceptions(unlisted))[:3])
 
 
 SCENARIOS = {name[len("scenario_"):]: function for name, function in list(globals().items())
