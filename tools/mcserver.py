@@ -88,7 +88,7 @@ class Server:
             shutil.rmtree(self.dir)
         (self.dir / "mods").mkdir(parents=True, exist_ok=True)
         (self.dir / "config").mkdir(exist_ok=True)
-        # Server jar, libraries and mappings are shared between servers of a version.
+        # Only the launcher is cached; it fetches the server and libraries into each new directory.
         shutil.copy(launcher_jar(self.version), self.dir / "server.jar")
         self.set_mods(self.mod)
         (self.dir / "eula.txt").write_text("eula=true\n")

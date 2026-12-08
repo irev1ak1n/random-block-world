@@ -106,11 +106,11 @@ def changes(a, b):
                 flowed += 1
             else:
                 other_changes[(name, now)] += 1
-    return total, flowed, sum(other_changes.values()), other_changes.most_common(4)
+    return total, flowed, other_changes
 
 
 def reload_control(run):
-    """What a vanilla server changes by merely loading its own vanilla world again."""
+    """Per dimension, what a vanilla server changes by merely loading its own vanilla world again."""
     if "control" not in run._worlds:
         source, _ = reference_world(run, "vanilla", False)
         server = run.server("control", mod=False)
@@ -122,20 +122,21 @@ def reload_control(run):
         load_areas(server)
         server.command("save-all flush", timeout=600)
         server.stop()
-        flows = {}
+        control = {}
         for dimension, box in AREAS.items():
-            flows[dimension] = changes(full_chunks(source, dimension, box), full_chunks(server, dimension, box))[1]
-        run._worlds["control"] = flows
+            control[dimension] = changes(full_chunks(source, dimension, box), full_chunks(server, dimension, box))[1:]
+        run._worlds["control"] = control
     return run._worlds["control"]
 
 
 def check_unchanged(run, label, before, server, dimension):
-    """Nothing may change except the amount of fluid flow vanilla itself produces on reload."""
-    total, flowed, other, examples = changes(before, full_chunks(server, dimension, AREAS[dimension]))
-    baseline = reload_control(run)[dimension]
-    run.check(f"{dimension}: {label}", total and other == 0 and flowed <= baseline * 2 + 50,
-              f"{other} other changes {examples}; {flowed} air blocks filled by fluid flow "
-              f"(vanilla control: {baseline}) of {total}")
+    """Nothing may change beyond what vanilla itself does on reload (fluid flow, grass dying)."""
+    total, flowed, other = changes(before, full_chunks(server, dimension, AREAS[dimension]))
+    baseline, vanilla_other = reload_control(run)[dimension]
+    unexplained = {change: n for change, n in other.items() if n > vanilla_other.get(change, 0) * 2}
+    run.check(f"{dimension}: {label}", total and not unexplained and flowed <= baseline * 2 + 50,
+              f"other changes {other.most_common(4)} (vanilla control: {vanilla_other.most_common(4)}); "
+              f"{flowed} air blocks filled by fluid flow (vanilla control: {baseline}) of {total}")
 
 
 def exceptions(server):
@@ -180,6 +181,7 @@ def reference_world(run, name, mod, settings=None, reverse=False):
 def scenario_generation(run):
     modded, stats = reference_world(run, "modded", True)
     vanilla, _ = reference_world(run, "vanilla", False)
+    vanilla2, _ = reference_world(run, "vanilla-reversed", False, reverse=True)
     match = re.search(r"chunks randomized: (\d+), skipped: \d+, failed: (\d+)", stats)
     run.check("chunks were randomized without failures", match and int(match[1]) > 0 and match[2] == "0", stats)
     run.check("no errors in the server log", not exceptions(modded), exceptions(modded)[:3])
@@ -230,14 +232,20 @@ def scenario_generation(run):
         # A few positions may legitimately differ because vanilla varies between runs.
         run.check(f"{dimension}: no live coral or meltable ice is placed", total_placed <= 20, placed.most_common(3))
 
+        # Vanilla does not always grow the same trees, so only block entities that
+        # two vanilla runs agree on can be expected (bee nests are the usual case).
+        repeat = full_chunks(vanilla2, dimension, box)
         missing = []
+        count = unstable = 0
         for key, chunk in reference.items():
-            wanted = {(e["x"], e["y"], e["z"], e["id"]) for e in chunk.nbt.get("block_entities", [])}
-            have = {(e["x"], e["y"], e["z"], e["id"]) for e in mod_chunks[key].nbt.get("block_entities", [])}
-            missing += list(wanted - have)
-        count = sum(len(c.nbt.get("block_entities", [])) for c in reference.values())
+            def entities(c):
+                return {(e["x"], e["y"], e["z"], e["id"]) for e in c.nbt.get("block_entities", [])}
+            wanted = entities(chunk) & entities(repeat[key])
+            unstable += len(entities(chunk)) - len(wanted)
+            count += len(wanted)
+            missing += list(wanted - entities(mod_chunks[key]))
         run.check(f"{dimension}: vanilla block entities are preserved", not missing,
-                  f"{count} checked, missing {missing[:3]}")
+                  f"{count} checked, {unstable} skipped as differing between vanilla runs, missing {missing[:3]}")
 
 
 def scenario_determinism(run):
@@ -651,6 +659,12 @@ def structure_boxes(chunks, structure):
     return boxes
 
 
+# Vanilla picks one of these at random for each stronghold wall block, and the
+# picks shift between runs (measured without the mod: 325 of 20815 positions).
+STRONGHOLD_BRICKS = {"minecraft:stone_bricks", "minecraft:mossy_stone_bricks",
+                     "minecraft:cracked_stone_bricks", "minecraft:infested_stone_bricks"}
+
+
 def scenario_structures(run):
     """Protected structures must match vanilla block for block (apart from air)."""
     targets = [(OVERWORLD, "minecraft:stronghold"), (NETHER, "minecraft:fortress")]
@@ -688,7 +702,8 @@ def scenario_structures(run):
                 px, py, pz = position
                 if any(b[0] <= px <= b[3] and b[1] <= py <= b[4] and b[2] <= pz <= b[5] for b in local):
                     checked += 1
-                    if other.get(position) != name:
+                    now = other.get(position)
+                    if now != name and not {name, now} <= STRONGHOLD_BRICKS:
                         differing += 1
                         examples[(name, other.get(position))] += 1
                 elif name not in ESSENTIAL:
