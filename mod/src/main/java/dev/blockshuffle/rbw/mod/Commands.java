@@ -47,10 +47,7 @@ import java.util.function.Consumer;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
-/**
- * {@code /randomblocks}. Only vanilla argument types are used, so clients
- * without the mod receive a command tree they understand.
- */
+// Only vanilla argument types, so unmodded clients understand the command tree.
 final class Commands {
     private static final SimpleCommandExceptionType NOT_RUNNING =
             new SimpleCommandExceptionType(Component.literal("Random Block World is not running"));
@@ -258,7 +255,7 @@ final class Commands {
 
     private static ConfigStore.Loaded apply(MinecraftServer server, ServerRuntime runtime) {
         ConfigStore.Loaded loaded = RandomBlockWorld.reload(runtime);
-        // The permission level may have changed, so refresh each player's command tree.
+        // The permission level may have changed, which alters each player's command tree.
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             server.getCommands().sendCommands(player);
         }

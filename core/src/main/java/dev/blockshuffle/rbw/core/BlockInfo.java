@@ -4,13 +4,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
-/**
- * Immutable description of one registered block.
- *
- * @param id     registry identifier such as {@code minecraft:stone}
- * @param traits behavioural properties
- * @param tags   block tags without the leading {@code #}
- */
+/** One registered block; tags are stored without the leading {@code #}. */
 public record BlockInfo(String id, Set<Trait> traits, Set<String> tags) {
     public BlockInfo {
         EnumSet<Trait> copy = EnumSet.noneOf(Trait.class);
@@ -23,7 +17,7 @@ public record BlockInfo(String id, Set<Trait> traits, Set<String> tags) {
         return traits.contains(trait);
     }
 
-    /** True if {@code selector} (an id or a {@code #tag}) matches this block. */
+    /** Accepts an id or a {@code #tag}. */
     public boolean matches(String selector) {
         return selector.startsWith("#") ? tags.contains(selector.substring(1)) : id.equals(selector);
     }

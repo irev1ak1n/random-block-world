@@ -6,26 +6,25 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** A small synthetic block catalog and an in-memory chunk. */
 final class Fixtures {
     static final List<BlockInfo> CATALOG = List.of(
-            block("air", Set.of(), Trait.AIR),                                   // 0
-            block("stone", Set.of("minecraft:base_stone_overworld")),            // 1
-            block("dirt", Set.of("minecraft:dirt")),                             // 2
-            block("oak_log", Set.of("minecraft:logs")),                          // 3
-            block("diamond_block", Set.of()),                                    // 4
-            block("gold_block", Set.of()),                                       // 5
-            block("glowstone", Set.of(), Trait.LIGHT_EMITTING),                  // 6
-            block("water", Set.of(), Trait.FLUID),                               // 7
-            block("sand", Set.of(), Trait.FALLING),                              // 8
-            block("spawner", Set.of(), Trait.BLOCK_ENTITY, Trait.TECHNICAL),     // 9
-            block("bedrock", Set.of(), Trait.UNBREAKABLE),                       // 10
-            block("poppy", Set.of(), Trait.PLANT, Trait.NON_FULL, Trait.SUPPORT_DEPENDENT), // 11
-            block("oak_door", Set.of(), Trait.MULTIBLOCK, Trait.NON_FULL),       // 12
-            block("lectern", Set.of(), Trait.BLOCK_ENTITY, Trait.POINT_OF_INTEREST), // 13
-            block("end_portal_frame", Set.of(), Trait.TECHNICAL, Trait.UNBREAKABLE), // 14
-            block("tnt", Set.of(), Trait.HAZARD),                                // 15
-            block("barrier", Set.of(), Trait.TECHNICAL, Trait.UNBREAKABLE));     // 16
+            block("air", Set.of(), Trait.AIR),
+            block("stone", Set.of("minecraft:base_stone_overworld")),
+            block("dirt", Set.of("minecraft:dirt")),
+            block("oak_log", Set.of("minecraft:logs")),
+            block("diamond_block", Set.of()),
+            block("gold_block", Set.of()),
+            block("glowstone", Set.of(), Trait.LIGHT_EMITTING),
+            block("water", Set.of(), Trait.FLUID),
+            block("sand", Set.of(), Trait.FALLING),
+            block("spawner", Set.of(), Trait.BLOCK_ENTITY, Trait.TECHNICAL),
+            block("bedrock", Set.of(), Trait.UNBREAKABLE),
+            block("poppy", Set.of(), Trait.PLANT, Trait.NON_FULL, Trait.SUPPORT_DEPENDENT),
+            block("oak_door", Set.of(), Trait.MULTIBLOCK, Trait.NON_FULL),
+            block("lectern", Set.of(), Trait.BLOCK_ENTITY, Trait.POINT_OF_INTEREST),
+            block("end_portal_frame", Set.of(), Trait.TECHNICAL, Trait.UNBREAKABLE),
+            block("tnt", Set.of(), Trait.HAZARD),
+            block("barrier", Set.of(), Trait.TECHNICAL, Trait.UNBREAKABLE));
 
     static final int AIR = 0;
     static final int STONE = 1;
@@ -65,7 +64,6 @@ final class Fixtures {
         return DimensionPlan.compile(CATALOG, settings, 42L, "minecraft:overworld");
     }
 
-    /** Copy-with builder for the settings record. */
     static final class Settings {
         private DimensionSettings s;
 
@@ -123,7 +121,6 @@ final class Fixtures {
         }
     }
 
-    /** Sixteen-wide column of blocks held in an array. */
     static final class FakeChunk implements ChunkView {
         final int chunkX;
         final int chunkZ;

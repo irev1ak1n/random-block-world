@@ -23,7 +23,7 @@ public final class ChunkRandomizer {
                 .toArray(Box[]::new);
         int budget = plan.settings().maxExpensivePerChunk();
         boolean replacesAir = !plan.settings().keptTraits().contains(Trait.AIR);
-        // Columns replaced in the layer below, so plants never outlive their soil.
+        // Plants must not outlive replaced soil, so the layer below is remembered.
         boolean[] replacedBelow = new boolean[256];
 
         int examined = 0;
@@ -56,7 +56,7 @@ public final class ChunkRandomizer {
                         continue;
                     }
                     if (!(supportReplaced && plan.isSupportDependent(original))) {
-                        // Both halves of a tall block share the lower half's roll.
+                        // Both halves of a tall block share one roll, or it could be split.
                         int rollY = chunk.isUpperHalf(x, y, z) ? y - 1 : y;
                         if (!plan.selects(worldX, rollY, worldZ)) {
                             continue;

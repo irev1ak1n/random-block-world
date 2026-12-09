@@ -35,10 +35,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Immutable snapshot of the block registry, indexed by raw registry id. Built on
- * the server thread after tags are bound and then only read.
- */
+/** Indexed by raw registry id; built on the server thread after tags bind, then only read. */
 public final class BlockCatalog {
     private static final Set<Block> TECHNICAL = Set.of(
             Blocks.BARRIER, Blocks.STRUCTURE_VOID, Blocks.STRUCTURE_BLOCK, Blocks.JIGSAW, Blocks.COMMAND_BLOCK,
@@ -84,10 +81,9 @@ public final class BlockCatalog {
         return new BlockCatalog(infos, states, tall);
     }
 
-    /** A state that stays valid wherever it is put. */
     private static BlockState safeState(Block block) {
         BlockState state = block.defaultBlockState();
-        // Leaves placed by worldgen without a trunk would otherwise decay.
+        // Generated leaves with no trunk would otherwise decay.
         if (state.hasProperty(BlockStateProperties.PERSISTENT)) {
             state = state.setValue(BlockStateProperties.PERSISTENT, true);
         }
@@ -150,15 +146,14 @@ public final class BlockCatalog {
         }
         if (!air && !liquid && !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) {
             traits.add(Trait.NON_FULL);
-            // Only shapes known to stand on their own are exempt; everything
-            // else is assumed to need a supporting neighbour.
+            // Unknown shapes are assumed to need a supporting neighbour.
             if (!(block instanceof SlabBlock || block instanceof StairBlock || block instanceof FenceBlock
                     || block instanceof FenceGateBlock || block instanceof WallBlock
                     || block instanceof IronBarsBlock || state.hasBlockEntity())) {
                 traits.add(Trait.SUPPORT_DEPENDENT);
             }
         }
-        // Live coral turns into dead coral unless it touches water.
+        // Live coral dies unless it touches water.
         if (block instanceof CoralBlock) {
             traits.add(Trait.SUPPORT_DEPENDENT);
         }
@@ -182,7 +177,6 @@ public final class BlockCatalog {
         return tall[id] && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER;
     }
 
-    /** The state to place for a block, picking an orientation from {@code variantHash} if requested. */
     public BlockState stateFor(int id, boolean randomizeOrientation, long variantHash) {
         BlockState[] options = states[id];
         if (!randomizeOrientation || options.length == 1) {

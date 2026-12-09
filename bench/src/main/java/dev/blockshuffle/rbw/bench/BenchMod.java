@@ -27,7 +27,7 @@ import java.util.concurrent.Semaphore;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
-/** {@code /rbwbench <count> <inFlight> <originChunk>} generates a square of fresh chunks and reports timings. */
+/** {@code /rbwbench <count> <inFlight> <originChunk>} times the generation of fresh chunks. */
 public final class BenchMod implements ModInitializer {
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("rbwbench");
 
@@ -82,7 +82,7 @@ public final class BenchMod implements ModInitializer {
                 int index = i;
                 long requested = System.nanoTime();
                 ChunkPos pos = new ChunkPos(origin + i % side, origin + i / side);
-                // A ticket held until the chunk is finished, as a player's would be.
+                // Without a held ticket the request expires before the chunk finishes.
                 level.getServer().execute(() -> level.getChunkSource()
                         .addTicketAndLoadWithRadius(TicketType.PLAYER_LOADING, pos, 0)
                         .whenComplete((result, error) -> {

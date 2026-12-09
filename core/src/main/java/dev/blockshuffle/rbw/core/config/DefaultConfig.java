@@ -1,6 +1,6 @@
 package dev.blockshuffle.rbw.core.config;
 
-/** Text written on first start. */
+/** Written on first start. */
 public final class DefaultConfig {
     public static final String TEXT = """
             // Random Block World. See CONFIGURATION.md. Changes apply to newly generated chunks only.

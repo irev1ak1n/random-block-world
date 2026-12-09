@@ -80,7 +80,7 @@ class EngineTest {
         }
     }
 
-    /** Guards the seed derivation: changing it would put seams into existing worlds. */
+    // Changing the seed derivation would put seams into existing worlds.
     @Test
     void hashingIsStable() {
         assertEquals(0L, Hashing.mix(0));
@@ -99,7 +99,7 @@ class EngineTest {
                 equal++;
             }
         }
-        // 7 pool blocks: chance agreement is about 1 in 7.
+        // 7 pool blocks, so chance agreement is about 1 in 7.
         assertTrue(equal < 450, "equal=" + equal);
         p.choose(STONE, Integer.MIN_VALUE, -2048, Integer.MAX_VALUE);
         p.selects(-30_000_000, -64, 30_000_000);
@@ -207,7 +207,7 @@ class EngineTest {
     void whitelistCannotOverrideHardExclusions() {
         DimensionPlan p = plan(settings().whitelist("minecraft:stone", "minecraft:barrier", "minecraft:oak_door",
                 "minecraft:poppy", "minecraft:lectern", "minecraft:water").build());
-        // water is only blocked by category, which a whitelist replaces
+        // water is blocked only by category, which a whitelist replaces
         assertEquals(2, p.pool().size());
         assertTrue(p.pool().probabilityOf(Fixtures.WATER) > 0);
         assertTrue(p.pool().probabilityOf(STONE) > 0);

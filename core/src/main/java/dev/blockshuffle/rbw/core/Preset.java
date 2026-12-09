@@ -7,17 +7,14 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Protection presets. A preset supplies the starting rules; explicit settings in
- * the configuration file add to or override them.
- */
+/** Starting rules that explicit settings in the file add to or override. */
 public enum Preset {
     PROGRESSION_SAFE,
     BALANCED_CHAOS,
     EXTREME_CHAOS,
     CUSTOM;
 
-    /** Blocks whose loss would break portals, dungeons or the world floor. */
+    /** Losing these would break portals, dungeons or the world floor. */
     public static final List<String> ESSENTIAL_BLOCKS = List.of(
             "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:end_gateway",
             "minecraft:nether_portal", "minecraft:spawner", "minecraft:trial_spawner",
@@ -45,7 +42,7 @@ public enum Preset {
         }
         List<String> blocks = new ArrayList<>(ESSENTIAL_BLOCKS);
         if (this == PROGRESSION_SAFE) {
-            // Keeps wood and the early-game ore chain where vanilla put them.
+            // Wood and early ores stay put so the first tools remain reachable.
             blocks.addAll(List.of("#minecraft:logs", "#minecraft:coal_ores", "#minecraft:iron_ores",
                     "#minecraft:diamond_ores", "minecraft:obsidian", "minecraft:gravel"));
         }
@@ -65,7 +62,6 @@ public enum Preset {
         };
     }
 
-    /** Traits of existing blocks that stay untouched. */
     public Set<Trait> keptTraits() {
         return switch (this) {
             case EXTREME_CHAOS -> EnumSet.of(Trait.AIR);
@@ -74,7 +70,6 @@ public enum Preset {
         };
     }
 
-    /** Traits a block may have and still appear as a replacement. */
     public Set<Trait> poolTraits() {
         return switch (this) {
             case PROGRESSION_SAFE -> EnumSet.of(Trait.TICKING);
@@ -84,7 +79,7 @@ public enum Preset {
         };
     }
 
-    /** Cap on light-emitting, ticking, falling, redstone, fluid and block-entity replacements; -1 is unlimited. */
+    /** -1 means unlimited. */
     public int maxExpensivePerChunk() {
         return switch (this) {
             case PROGRESSION_SAFE -> 1024;

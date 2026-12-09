@@ -22,7 +22,7 @@ public abstract class ChunkStatusTasksMixin {
     private static void randomblockworld$randomize(WorldGenContext context, ChunkStep step,
                                                    StaticCache2D<GenerationChunkHolder> cache, ChunkAccess chunk,
                                                    CallbackInfoReturnable<CompletableFuture<ChunkAccess>> info) {
-        // The loading pyramid runs the same task for saved chunks.
+        // The loading pyramid runs this same task for saved chunks.
         if (step == ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.INITIALIZE_LIGHT)) {
             ChunkProcessor.process(context.level(), cache, chunk);
         }

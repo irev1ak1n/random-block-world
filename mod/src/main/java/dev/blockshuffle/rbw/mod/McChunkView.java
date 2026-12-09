@@ -15,10 +15,7 @@ import net.minecraft.world.level.chunk.ProtoChunk;
 
 import java.util.BitSet;
 
-/**
- * Direct section access to one proto chunk. Writes bypass neighbour updates,
- * block callbacks, physics and fluid ticks. Used by a single thread.
- */
+// Writes go straight to sections, skipping neighbour updates, callbacks, physics and fluid ticks.
 final class McChunkView implements ChunkView, AutoCloseable {
     private final ProtoChunk chunk;
     private final BlockCatalog catalog;
@@ -26,11 +23,10 @@ final class McChunkView implements ChunkView, AutoCloseable {
     private final LevelChunkSection[] sections;
     private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 
-    // Terrain alternates between a few blocks, and a registry lookup per
-    // position was the largest cost of the pass.
+    // A registry lookup per position was the largest cost of the pass.
     private final Block[] cachedBlocks = new Block[256];
     private final int[] cachedIds = new int[256];
-    /** Replaced positions in sections that have queued shape updates, or null. */
+    // Null for sections without queued shape updates.
     private final BitSet[] replaced;
 
     private int lastId;
@@ -55,7 +51,7 @@ final class McChunkView implements ChunkView, AutoCloseable {
         }
     }
 
-    /** A queued shape update must not run against a new block. */
+    // A queued shape update must not run against a new block.
     private void dropQueuedUpdates() {
         ShortList[] postProcessing = chunk.getPostProcessing();
         for (int i = 0; i < replaced.length; i++) {
@@ -110,7 +106,7 @@ final class McChunkView implements ChunkView, AutoCloseable {
 
     @Override
     public boolean isUpperHalf(int localX, int y, int localZ) {
-        // The randomizer asks only about the position it has just read.
+        // Valid only for the position just read, which is all the randomizer asks about.
         return catalog.isUpperHalf(lastId, lastState);
     }
 
@@ -125,7 +121,7 @@ final class McChunkView implements ChunkView, AutoCloseable {
             if (replaced[index] == null) {
                 replaced[index] = new BitSet(4096);
             }
-            // The same packing as ProtoChunk.packOffsetCoordinates.
+            // Same packing as ProtoChunk.packOffsetCoordinates.
             replaced[index].set(localX | (y & 15) << 4 | localZ << 8);
         }
         if (!previous.hasBlockEntity() && !state.hasBlockEntity()) {

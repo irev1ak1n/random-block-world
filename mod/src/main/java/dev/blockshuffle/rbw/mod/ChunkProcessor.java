@@ -18,11 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Entry point from world generation. Runs on a chunk worker, once per newly
- * generated chunk, after every neighbour has finished placing features into it
- * and before any light is computed from it.
- */
+/** Runs on a chunk worker after neighbours have placed their features and before lighting. */
 public final class ChunkProcessor {
     private static final int MAX_LOGGED_FAILURES = 10;
     private static final AtomicInteger LOGGED_FAILURES = new AtomicInteger();
@@ -35,8 +31,7 @@ public final class ChunkProcessor {
         if (runtime == null) {
             return;
         }
-        // Only chunks still being generated for the first time. Full chunks,
-        // upgraded old worlds and already processed chunks are left alone.
+        // Full, upgraded and already processed chunks must never change.
         if (!(chunk instanceof ProtoChunk proto) || chunk instanceof ImposterProtoChunk
                 || chunk.getPersistedStatus().isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
             return;
@@ -59,15 +54,14 @@ public final class ChunkProcessor {
                     (x, z) -> cache.contains(x, z)
                             ? cache.get(x, z).getChunkIfPresentUnchecked(ChunkStatus.STRUCTURE_STARTS)
                             : null);
-            // Mark first: if the server stops between here and the status
-            // change, the saved chunk carries the mark and is not redone.
+            // Marked before writing so a chunk saved mid-pass is never processed twice.
             target.setAttached(RandomBlockWorld.PROCESSED, rules.fingerprint());
             ChunkRandomizer.Result result;
             try (McChunkView view = new McChunkView(proto, generation.catalog(),
                     rules.settings().randomizeOrientation())) {
                 result = ChunkRandomizer.randomize(rules, view, boxes);
             } finally {
-                // Also after a failure, so heightmaps never disagree with the blocks written.
+                // In finally so heightmaps match the blocks even after a failure.
                 Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING,
                         Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR,
                         Heightmap.Types.WORLD_SURFACE));
@@ -81,7 +75,7 @@ public final class ChunkProcessor {
                         result.keptByStructure(), elapsed / 1000);
             }
         } catch (RuntimeException e) {
-            // A failed chunk keeps whatever blocks it has rather than taking the server down.
+            // One bad chunk must not take the server down.
             runtime.stats().recordFailure();
             if (LOGGED_FAILURES.getAndIncrement() < MAX_LOGGED_FAILURES) {
                 RandomBlockWorld.LOGGER.error("could not randomize chunk {}", chunk.getPos(), e);

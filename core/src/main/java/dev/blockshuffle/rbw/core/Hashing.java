@@ -1,10 +1,6 @@
 package dev.blockshuffle.rbw.core;
 
-/**
- * Stateless 64-bit hashing used for every random decision. Results depend only
- * on the inputs, never on call order, so generation is independent of chunk
- * scheduling.
- */
+/** Results depend only on inputs, so generation is independent of chunk scheduling. */
 public final class Hashing {
     private static final long GOLDEN = 0x9E3779B97F4A7C15L;
     private static final long FNV_OFFSET = 0xCBF29CE484222325L;
@@ -28,7 +24,7 @@ public final class Hashing {
         return combine(combine(combine(seed, x), y), z);
     }
 
-    /** FNV-1a over UTF-16 code units, finalized. Stable across JVMs. */
+    /** FNV-1a, stable across JVMs. */
     public static long string(String text) {
         long hash = FNV_OFFSET;
         for (int i = 0; i < text.length(); i++) {
@@ -39,12 +35,12 @@ public final class Hashing {
         return mix(hash);
     }
 
-    /** Maps a hash uniformly onto [0, bound). */
+    /** Range [0, bound). */
     public static int bounded(long hash, int bound) {
         return (int) Math.unsignedMultiplyHigh(hash, bound);
     }
 
-    /** Maps a hash uniformly onto [0, 1). */
+    /** Range [0, 1). */
     public static double unit(long hash) {
         return (hash >>> 11) * 0x1.0p-53;
     }

@@ -7,7 +7,6 @@ run/
 .idea/
 *.iml
 
-# local test servers, bot dependencies and benchmark scratch data
 test-servers/
 tools/bot/node_modules/
 __pycache__/

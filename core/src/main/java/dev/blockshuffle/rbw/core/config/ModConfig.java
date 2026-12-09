@@ -6,7 +6,7 @@ import dev.blockshuffle.rbw.core.Preset;
 import java.util.Map;
 import java.util.Set;
 
-/** One immutable, validated configuration. Replaced as a whole on reload. */
+/** Immutable; a reload replaces it as a whole. */
 public record ModConfig(
         boolean enabled,
         boolean debugLogging,
@@ -22,12 +22,12 @@ public record ModConfig(
         dimensions = Map.copyOf(dimensions);
     }
 
-    /** Used when no valid configuration is available: nothing is randomized. */
+    /** Fallback when no valid configuration exists; randomizes nothing. */
     public static ModConfig disabled() {
         return new ModConfig(false, false, 2, false, DimensionSettings.of(Preset.BALANCED_CHAOS), Map.of());
     }
 
-    /** Settings that apply to newly generated chunks of a dimension, or null if it is not randomized. */
+    /** Returns null if the dimension is not randomized. */
     public DimensionSettings activeSettings(String dimension) {
         if (!enabled) {
             return null;

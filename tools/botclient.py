@@ -1,4 +1,3 @@
-"""Python handle for tools/bot/client.js."""
 import json
 import queue
 import subprocess

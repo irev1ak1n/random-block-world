@@ -1,9 +1,4 @@
-"""Set up and drive real Fabric dedicated servers for tests and benchmarks.
-
-Servers live under test-servers/ (ignored by git). Downloads are cached in
-test-servers/cache. Running a server requires accepting the Minecraft EULA:
-set ACCEPT_MINECRAFT_EULA=true to confirm that you do.
-"""
+"""Real Fabric test servers; set ACCEPT_MINECRAFT_EULA=true if you accept the EULA."""
 import os
 import queue
 import re
@@ -79,7 +74,6 @@ class Server:
         self._queue = queue.Queue()
         self._marker = 0
 
-    # -- setup ---------------------------------------------------------------
 
     def setup(self, clean=True, config=None):
         if os.environ.get("ACCEPT_MINECRAFT_EULA") != "true":
@@ -88,7 +82,7 @@ class Server:
             shutil.rmtree(self.dir)
         (self.dir / "mods").mkdir(parents=True, exist_ok=True)
         (self.dir / "config").mkdir(exist_ok=True)
-        # Only the launcher is cached; it fetches the server and libraries into each new directory.
+        # only the launcher is cached; it downloads the rest into each new directory
         shutil.copy(launcher_jar(self.version), self.dir / "server.jar")
         self.set_mods(self.mod)
         (self.dir / "eula.txt").write_text("eula=true\n")
@@ -125,7 +119,6 @@ class Server:
         for jar in self.extra_mods:
             shutil.copy(jar, mods)
 
-    # -- lifecycle -----------------------------------------------------------
 
     def start(self, timeout=420):
         command = [java_executable(), f"-Xms{self.memory}", f"-Xmx{self.memory}", *self.jvm_args,
@@ -165,7 +158,6 @@ class Server:
         self.process.stdin.flush()
 
     def command(self, command, timeout=120):
-        """Run a console command and return the log lines it produced."""
         self._marker += 1
         marker = f"__marker{self._marker}__"
         start = len(self.lines)
@@ -186,7 +178,7 @@ class Server:
         if self.process and self.process.poll() is None:
             self.send("stop")
             self.process.wait(timeout)
-        # Let the reader thread drain.
+        # let the reader thread drain
         time.sleep(0.5)
 
     def kill(self):
@@ -198,10 +190,8 @@ class Server:
     def log_text(self):
         return "\n".join(self.lines)
 
-    # -- helpers -------------------------------------------------------------
 
     def forceload(self, x1, z1, x2, z2, dimension="minecraft:overworld", timeout=600):
-        """Force-load a rectangle of chunks and wait until all are fully loaded."""
         chunks = [(x, z) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1)]
         for i in range(x1, x2 + 1, 16):
             for j in range(z1, z2 + 1, 16):

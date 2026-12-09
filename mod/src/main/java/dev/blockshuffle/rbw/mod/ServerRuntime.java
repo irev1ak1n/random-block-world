@@ -9,11 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * State belonging to one running server. Configuration and compiled plans live
- * in an immutable generation that is swapped atomically, so a chunk worker sees
- * either the old rules or the new ones and never a mixture.
- */
+/** Rules are swapped atomically, so a chunk worker never sees a mix of old and new. */
 public final class ServerRuntime {
     private final Stats stats = new Stats();
     private volatile Generation generation;
@@ -22,7 +18,6 @@ public final class ServerRuntime {
         this.generation = new Generation(loaded, BlockCatalog.snapshot());
     }
 
-    /** One consistent set of configuration, registry snapshot and plans. */
     public static final class Generation {
         private final ConfigStore.Loaded loaded;
         private final BlockCatalog catalog;
@@ -41,7 +36,7 @@ public final class ServerRuntime {
             return catalog;
         }
 
-        /** The plan for a level, or empty if the dimension is not randomized. */
+        /** Empty if the dimension is not randomized. */
         public Optional<Plan> plan(ServerLevel level) {
             String dimension = Compat.dimensionId(level);
             return plans.computeIfAbsent(dimension, id -> compile(id, level.getSeed()));
@@ -62,7 +57,7 @@ public final class ServerRuntime {
         }
     }
 
-    /** @param rules null if the settings could not be compiled, in which case {@code problem} says why */
+    /** {@code rules} is null if compiling failed, and {@code problem} says why. */
     public record Plan(DimensionPlan rules, String problem) {
     }
 
@@ -78,7 +73,7 @@ public final class ServerRuntime {
         generation = new Generation(loaded, generation.catalog);
     }
 
-    /** Rebuilds the registry snapshot after data packs changed tags. */
+    // Data pack reloads can change tags.
     synchronized void refreshCatalog() {
         generation = new Generation(generation.loaded, BlockCatalog.snapshot());
     }

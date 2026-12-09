@@ -2,8 +2,7 @@ plugins {
     id 'java-library'
 }
 
-// Engine and configuration code with no Minecraft types. The same sources are
-// compiled into every version jar; this project exists to test them quickly.
+// version jars compile these sources directly; this project only tests them
 dependencies {
     compileOnly 'com.google.code.gson:gson:2.11.0'
 

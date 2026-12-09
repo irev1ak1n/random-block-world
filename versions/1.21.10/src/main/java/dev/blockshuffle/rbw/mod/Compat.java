@@ -7,7 +7,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 
-/** The few places where Minecraft 1.21.10 differs from other supported versions. */
+// Everything that differs between supported Minecraft versions lives here.
 final class Compat {
     private Compat() {
     }

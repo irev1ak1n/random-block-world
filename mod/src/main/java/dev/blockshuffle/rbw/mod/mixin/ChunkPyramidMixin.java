@@ -10,12 +10,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 
 import java.util.function.UnaryOperator;
 
-/**
- * Vanilla lets INITIALIZE_LIGHT run while neighbouring chunks may still be
- * placing features into this one. Require them to be done, and keep structure
- * starts in reach for structure protection. Only the generation pyramid is
- * changed; loading saved chunks is untouched.
- */
+/** Vanilla lights chunks before neighbours finish features; the loading pyramid stays untouched. */
 @Mixin(ChunkPyramid.class)
 public abstract class ChunkPyramidMixin {
     @ModifyArg(

@@ -17,12 +17,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
 
-/** Turns the pieces of protected structures that reach into a chunk into boxes. */
 final class StructureProtection {
     private StructureProtection() {
     }
 
-    /** Looks up the chunk holding a structure start, or null if it is unavailable. */
+    // Returns null if the chunk holding a structure start is unavailable.
     interface StartChunks extends BiFunction<Integer, Integer, ChunkAccess> {
     }
 

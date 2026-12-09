@@ -1,10 +1,4 @@
-"""Integration and gameplay checks against real dedicated servers.
-
-    python tools/integration.py 1.21.11 [scenario ...]
-
-World contents are verified by reading the saved region files, and gameplay by a
-headless vanilla-protocol client. Results go to test-results/.
-"""
+"""Usage: python tools/integration.py <version> [scenario ...]"""
 import json
 import re
 import shutil
@@ -26,7 +20,6 @@ ESSENTIAL = {"minecraft:bedrock", "minecraft:spawner", "minecraft:trial_spawner"
 OVERWORLD = "minecraft:overworld"
 NETHER = "minecraft:the_nether"
 END = "minecraft:the_end"
-# One rectangle of chunks per dimension used by the shared reference worlds.
 AREAS = {OVERWORLD: (-6, -6, 5, 5), NETHER: (-3, -3, 2, 2), END: (-3, -3, 2, 2)}
 
 
@@ -50,7 +43,7 @@ class Run:
 
 
 def quiet(server):
-    """Stop natural block changes so saved worlds can be compared exactly."""
+    # natural block changes would break exact world comparisons
     for rule in ("random_tick_speed 0", "randomTickSpeed 0", "spawn_mobs false", "doMobSpawning false",
                  "fire_spread_radius_around_player 0", "doFireTick false"):
         server.command(f"gamerule {rule}")
@@ -75,7 +68,6 @@ def full_chunks(server, dimension=OVERWORLD, box=None):
 
 
 def differences(a, b):
-    """Count differing positions between two {(x,z): Chunk} maps over shared chunks."""
     total = differing = 0
     examples = Counter()
     for key in a.keys() & b.keys():
@@ -92,7 +84,6 @@ FLUIDS = {"minecraft:water", "minecraft:lava"}
 
 
 def changes(a, b):
-    """Split differences between two chunk maps into vanilla fluid flow (air filled by a fluid) and the rest."""
     total = flowed = 0
     other_changes = Counter()
     for key in a.keys() & b.keys():
@@ -110,7 +101,6 @@ def changes(a, b):
 
 
 def reload_control(run):
-    """Per dimension, what a vanilla server changes by merely loading its own vanilla world again."""
     if "control" not in run._worlds:
         source, _ = reference_world(run, "vanilla", False)
         server = run.server("control", mod=False)
@@ -130,7 +120,6 @@ def reload_control(run):
 
 
 def check_unchanged(run, label, before, server, dimension):
-    """Nothing may change beyond what vanilla itself does on reload (fluid flow, grass dying)."""
     total, flowed, other = changes(before, full_chunks(server, dimension, AREAS[dimension]))
     baseline, vanilla_other = reload_control(run)[dimension]
     unexplained = {change: n for change, n in other.items() if n > vanilla_other.get(change, 0) * 2}
@@ -153,7 +142,6 @@ def locate(server, dimension, structure):
 
 
 def reference_world(run, name, mod, settings=None, reverse=False):
-    """Generate the standard areas once and return the stopped server."""
     key = (name, mod)
     if key not in run._worlds:
         server = run.server(name, mod=mod).setup(config=settings)
@@ -161,7 +149,7 @@ def reference_world(run, name, mod, settings=None, reverse=False):
         quiet(server)
         areas = AREAS
         if reverse:
-            # Same chunks, requested one at a time from the far corner, other dimensions first.
+            # a different load order exposes order dependence
             for dimension, (x1, z1, x2, z2) in reversed(list(areas.items())):
                 for x in range(x2, x1 - 1, -1):
                     for z in range(z2, z1 - 1, -1):
@@ -176,7 +164,6 @@ def reference_world(run, name, mod, settings=None, reverse=False):
     return run._worlds[key]
 
 
-# ---------------------------------------------------------------------------
 
 def scenario_generation(run):
     modded, stats = reference_world(run, "modded", True)
@@ -213,7 +200,7 @@ def scenario_generation(run):
                     eligible += 1
                     changed += after != name
         foreign = [n for n in appeared if not n.startswith("minecraft:")]
-        # Vanilla itself varies slightly between runs, hence the small tolerance.
+        # vanilla varies slightly between runs
         run.check(f"{dimension}: air and fluids are left in place", fluid_moved <= fluid_total * 0.002,
                   f"{fluid_moved} of {fluid_total} differ")
         run.check(f"{dimension}: essential blocks are identical to vanilla", essential_lost == 0,
@@ -229,11 +216,10 @@ def scenario_generation(run):
                         or name == "minecraft:ice") and original.get(position) != name:
                     placed[name] += 1
         total_placed = sum(placed.values())
-        # A few positions may legitimately differ because vanilla varies between runs.
+        # vanilla varies between runs, so a few positions may differ
         run.check(f"{dimension}: no live coral or meltable ice is placed", total_placed <= 20, placed.most_common(3))
 
-        # Vanilla does not always grow the same trees, so only block entities that
-        # two vanilla runs agree on can be expected (bee nests are the usual case).
+        # vanilla trees differ between runs, so expect only what two vanilla runs share
         repeat = full_chunks(vanilla2, dimension, box)
         missing = []
         count = unstable = 0
@@ -260,8 +246,7 @@ def scenario_determinism(run):
         run.check(f"{dimension}: same seed, other load order, same terrain",
                   total and differing <= max(baseline * 2, total * 0.0005),
                   f"{differing}/{total} differ; vanilla alone differs in {baseline}; {examples}")
-        # In per_block mode the replacement depends only on the position, so where
-        # both runs placed a replacement the blocks must be identical.
+        # per_block depends only on position, so positions replaced in both runs must match
         a, b = full_chunks(first, dimension, box), full_chunks(second, dimension, box)
         compared = mismatched = 0
         natural = {k: dict(v.blocks()) for k, v in full_chunks(vanilla, dimension, box).items()}
@@ -298,12 +283,12 @@ def scenario_persistence(run):
         check_unchanged(run, "terrain unchanged after restart and reload", before[dimension], server, dimension)
     run.check("inspect reports the saved processing mark", "chunk was randomized with rules" in inspected, inspected)
     run.check("no errors after restart", not exceptions(server), exceptions(server)[:3])
-    # Only never-seen chunks at the border of the area may be processed now.
+    # only unseen chunks at the area border may be processed now
     run.check("restart statistics", "failed: 0" in stats, stats)
 
 
 def build_pattern(server, x, y, z):
-    """A player-like construction using blocks worldgen would otherwise replace."""
+    # built from blocks the mod would replace if it processed the chunk again
     server.command(f"fill {x} {y} {z} {x + 7} {y} {z + 7} minecraft:stone")
     server.command(f"fill {x} {y + 1} {z} {x + 7} {y + 1} {z} minecraft:oak_planks")
     server.command(f"setblock {x + 2} {y + 1} {z + 2} minecraft:dirt")
@@ -394,7 +379,7 @@ def scenario_removal(run):
 
 
 def scenario_interrupted(run):
-    """Kill and stop the server while chunks are generating, in a mode where double processing would show."""
+    # block_type mode makes double processing visible
     settings = config(mode="block_type")
     box = (-8, -8, 7, 7)
     clean = run.server("interrupt-reference").setup(config=settings)
@@ -426,10 +411,7 @@ def scenario_interrupted(run):
         chunks = full_chunks(server, OVERWORLD, box)
         reference = full_chunks(clean, OVERWORLD, box)
         run.check(f"{how} during generation: all chunks complete", len(chunks) == 256, len(chunks))
-        # Vanilla itself differs after a hard kill (measured without the mod: up
-        # to 3.2% of a chunk, 0.11% overall, from ore and stone variant blobs).
-        # A section mapped twice or left raw would differ almost everywhere, so
-        # compare section by section. Air is ignored: it varies between runs.
+        # a hard kill changes vanilla terrain too, so compare per section and ignore air
         compared = mismatched = 0
         worst = 0.0
         for key in reference.keys() & chunks.keys():
@@ -545,8 +527,7 @@ def scenario_client(run):
         time.sleep(1)
         run.check("operator is offered the command", "randomblocks" in alice.state()["commands"])
 
-        # Platform first: the bot does not fly, so teleporting it into open air
-        # would make it fall and die, emptying its inventory.
+        # the bot cannot fly, and falling would kill it and empty its inventory
         server.command("fill 4 199 4 12 199 12 minecraft:stone")
         server.command("tp Alice 8 200 8")
         server.command("gamemode survival Alice")
@@ -572,7 +553,6 @@ def scenario_client(run):
         run.check("block changes are synchronized to other players",
                   bob.block((10, 200, 8))["name"] == "cobblestone", bob.block((10, 200, 8)))
 
-        # The client's view of randomized terrain matches the server's blocks.
         positions = [[x, y, z] for x in (-20, 3, 25) for y in (-50, 0, 40) for z in (-18, 5, 21)]
         server.command("gamemode creative Bob")
         server.command("tp Bob 0 100 0")
@@ -584,7 +564,6 @@ def scenario_client(run):
         run.check("client terrain matches server terrain", not mismatches,
                   f"{len(positions)} positions, mismatches {mismatches[:3]}")
 
-        # Simultaneous exploration, dimensions, rapid teleports and a reload during generation.
         server.command("gamemode creative Alice")
         server.command("gamemode creative Bob")
         for step in range(1, 11):
@@ -659,14 +638,12 @@ def structure_boxes(chunks, structure):
     return boxes
 
 
-# Vanilla picks one of these at random for each stronghold wall block, and the
-# picks shift between runs (measured without the mod: 325 of 20815 positions).
+# vanilla picks wall variants at random, and the picks shift between runs
 STRONGHOLD_BRICKS = {"minecraft:stone_bricks", "minecraft:mossy_stone_bricks",
                      "minecraft:cracked_stone_bricks", "minecraft:infested_stone_bricks"}
 
 
 def scenario_structures(run):
-    """Protected structures must match vanilla block for block (apart from air)."""
     targets = [(OVERWORLD, "minecraft:stronghold"), (NETHER, "minecraft:fortress")]
     vanilla = run.server("structures-vanilla", mod=False).setup()
     vanilla.start()
@@ -746,7 +723,6 @@ def scenario_end_portal_and_spawner(run):
         time.sleep(4)
         server.command("item replace entity Eve weapon.mainhand with minecraft:ender_eye 64")
         time.sleep(1)
-        # Eyes already placed by generation stay; fill the rest the way a player does.
         for frame in frames:
             if bot.block(frame)["properties"].get("eye") in (True, "true"):
                 continue
@@ -803,7 +779,6 @@ def scenario_nether_travel(run):
         time.sleep(4)
         server.command("fill -3 199 -3 6 199 6 minecraft:stone")
         server.command("fill 0 199 0 3 203 0 minecraft:obsidian")
-        # Lighting the inside of the frame creates the portal through normal game logic.
         server.command("fill 1 200 0 2 202 0 minecraft:air")
         server.command("setblock 1 200 0 minecraft:fire")
         out = server.text("execute if block 1 201 0 minecraft:nether_portal")
@@ -857,7 +832,6 @@ def add_custom_dimension(server):
 
 
 def replaced_fraction(reference, result, only=None):
-    """Share of vanilla terrain positions holding a different block, and what is there now."""
     compared = changed = 0
     now_counts = Counter()
     for key, chunk in reference.items():
@@ -875,7 +849,6 @@ def replaced_fraction(reference, result, only=None):
 
 
 def scenario_settings(run):
-    """Presets, tags, weights, intensity, dimension overrides and custom dimensions on a real server."""
     vanilla, _ = reference_world(run, "vanilla", False)
     box = AREAS[OVERWORLD]
 
@@ -899,9 +872,7 @@ def scenario_settings(run):
     protected = lambda name: name.endswith("_log") or name.endswith("coal_ore") or name.endswith("iron_ore")         or name.endswith("diamond_ore") or name in ("minecraft:obsidian", "minecraft:gravel")
     reference = full_chunks(vanilla, OVERWORLD, box)
     result = full_chunks(safe, OVERWORLD, box)
-    # Trees and blobs differ a little between vanilla runs, so a few positions
-    # held something else this time. A protection rule that failed would change
-    # nearly every block of its type.
+    # vanilla variation moves a few positions, while a broken rule would change nearly all
     kept = {}
     for name in sorted({n for c in reference.values() for _, n in c.blocks() if protected(n)}):
         compared, changed, _ = replaced_fraction(reference, result, lambda other: other == name)

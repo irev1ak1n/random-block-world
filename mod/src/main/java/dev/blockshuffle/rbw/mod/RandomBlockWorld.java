@@ -16,7 +16,7 @@ public final class RandomBlockWorld implements ModInitializer {
     public static final String MOD_ID = "randomblockworld";
     public static final Logger LOGGER = LoggerFactory.getLogger("RandomBlockWorld");
 
-    /** Saved with each randomized chunk: the fingerprint of the rules that made it. */
+    // Holds the fingerprint of the rules that randomized the chunk.
     static AttachmentType<String> PROCESSED;
 
     private static ConfigStore store;
@@ -30,7 +30,7 @@ public final class RandomBlockWorld implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) ->
                 Commands.register(dispatcher));
 
-        // Tags are bound and no chunk has been generated yet.
+        // Tags are bound by now and no chunk has been generated yet.
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             requireGenerationHook();
             ConfigStore.Loaded loaded = store.load();
@@ -46,10 +46,7 @@ public final class RandomBlockWorld implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> runtime = null);
     }
 
-    /**
-     * Randomization is only safe once all neighbours have placed their features.
-     * Refuse to run if another mod removed that ordering.
-     */
+    // Another mod may have removed the neighbour dependency that randomization relies on.
     private static void requireGenerationHook() {
         var step = ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.INITIALIZE_LIGHT);
         var direct = step.directDependencies();

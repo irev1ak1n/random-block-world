@@ -2,7 +2,7 @@ package dev.blockshuffle.rbw.core;
 
 import java.util.concurrent.atomic.LongAdder;
 
-/** Contention-free counters updated by chunk workers. */
+/** Updated concurrently by chunk workers. */
 public final class Stats {
     private final LongAdder chunks = new LongAdder();
     private final LongAdder examined = new LongAdder();

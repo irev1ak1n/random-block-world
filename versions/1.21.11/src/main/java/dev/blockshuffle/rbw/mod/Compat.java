@@ -8,7 +8,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 
-/** The few places where Minecraft 1.21.11 differs from other supported versions. */
+// Everything that differs between supported Minecraft versions lives here.
 final class Compat {
     private Compat() {
     }

@@ -1,4 +1,4 @@
-// Test-only mod that drives chunk generation and measures it. Never shipped.
+// test-only mod, never shipped
 plugins {
     id 'net.fabricmc.fabric-loom-remap'
 }

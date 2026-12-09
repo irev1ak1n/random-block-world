@@ -1,6 +1,6 @@
 package dev.blockshuffle.rbw.core;
 
-/** Immutable O(1) weighted sampling over integer values (Walker/Vose alias method). */
+/** Constant-time weighted sampling (Walker/Vose alias method). */
 public final class WeightedTable {
     private final int[] values;
     private final double[] threshold;
@@ -71,7 +71,7 @@ public final class WeightedTable {
         return values.clone();
     }
 
-    /** Configured probability of the entry holding {@code value}, or 0. */
+    /** Returns 0 for a value not in the table. */
     public double probabilityOf(int value) {
         for (int i = 0; i < values.length; i++) {
             if (values[i] == value) {

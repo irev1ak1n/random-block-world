@@ -23,10 +23,7 @@ import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Parses and validates configuration text. Any error rejects the whole file so
- * that a partially understood configuration never shapes terrain.
- */
+/** Any error rejects the whole file, so a half-understood config never shapes terrain. */
 public final class ConfigParser {
     public static final int SCHEMA_VERSION = 1;
 
@@ -35,7 +32,7 @@ public final class ConfigParser {
     private static final int MAX_DIMENSIONS = 64;
     private static final int MAX_SEED_LENGTH = 256;
     private static final double MAX_WEIGHT = 1_000_000;
-    /** More blocks than a chunk of the tallest supported world holds. */
+    // More blocks than a chunk of the tallest supported world holds.
     private static final int MAX_EXPENSIVE = 16 * 16 * 4096;
 
     private static final Pattern IDENTIFIER = Pattern.compile("[a-z0-9_.-]+:[a-z0-9_./-]+");
@@ -47,9 +44,9 @@ public final class ConfigParser {
             "commandPermissionLevel", "customDimensions", "dimensions");
     private static final Set<String> MERGED_OBJECTS = Set.of("weights", "categoryWeights", "replace", "pool");
 
-    /** Upgrades a document from schema version {@code i} to {@code i + 1}. */
+    // Entry i upgrades schema version i to i + 1.
     private static final List<UnaryOperator<JsonObject>> MIGRATIONS = List.of(
-            // 0 -> 1: files written without a schemaVersion use the version 1 layout.
+            // files without a schemaVersion already use the version 1 layout
             document -> document);
 
     private final List<String> errors = new ArrayList<>();
@@ -58,7 +55,7 @@ public final class ConfigParser {
     private ConfigParser() {
     }
 
-    /** @param config null exactly when {@code errors} is not empty */
+    /** {@code config} is null exactly when {@code errors} is not empty. */
     public record Result(ModConfig config, List<String> errors, List<String> warnings) {
         public boolean ok() {
             return config != null;
@@ -87,7 +84,7 @@ public final class ConfigParser {
         if (text.length() > MAX_TEXT_LENGTH) {
             throw new Invalid("configuration is larger than " + MAX_TEXT_LENGTH + " characters");
         }
-        // Reject deep nesting before the recursive JSON parser can overflow the stack.
+        // Gson's recursive parser can overflow the stack on deep nesting.
         int depth = 0;
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
@@ -105,7 +102,7 @@ public final class ConfigParser {
             return root.getAsJsonObject();
         } catch (JsonParseException e) {
             String message = String.valueOf(e.getCause() != null ? e.getCause().getMessage() : e.getMessage());
-            // Gson's own text is aimed at programmers; administrators need the position.
+            // Gson's message is aimed at programmers; administrators need the position.
             Matcher position = POSITION.matcher(message);
             throw new Invalid("not valid JSON" + (position.find() ? " " + position.group() : ""));
         }
@@ -171,7 +168,7 @@ public final class ConfigParser {
                     warnings.add("unknown key '" + path + "." + key + "' is ignored");
                 } else if (MERGED_OBJECTS.contains(key) && setting.getValue().isJsonObject()
                         && merged.has(key) && merged.get(key).isJsonObject()) {
-                    // Dimension entries add to the global object and win on conflicts.
+                    // Dimension entries extend the global object and win on conflicts.
                     JsonObject combined = setting.getValue().getAsJsonObject().deepCopy();
                     for (var global : merged.getAsJsonObject(key).entrySet()) {
                         if (!combined.has(global.getKey())) {
@@ -345,7 +342,6 @@ public final class ConfigParser {
         return List.copyOf(result);
     }
 
-    /** Normalizes an id (or tag selector) by adding the default namespace. */
     private String identifier(String raw, boolean tagsAllowed, String path) {
         boolean tag = tagsAllowed && raw.startsWith("#");
         String body = tag ? raw.substring(1) : raw;

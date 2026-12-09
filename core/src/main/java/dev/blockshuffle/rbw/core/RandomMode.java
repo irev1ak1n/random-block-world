@@ -4,13 +4,12 @@ import java.util.Locale;
 import java.util.Optional;
 
 public enum RandomMode {
-    /** Every position draws uniformly and independently. Weights only decide whether a block is excluded. */
+    /** Uniform; weights only decide whether a block is excluded. */
     PER_BLOCK,
-    /** Every position draws independently using the configured weights. */
     WEIGHTED,
-    /** Each original block type maps to one replacement per dimension. */
+    /** One replacement per original block type in each dimension. */
     BLOCK_TYPE,
-    /** Each original block type maps to one replacement per chunk. */
+    /** One replacement per original block type in each chunk. */
     PER_CHUNK;
 
     public String id() {

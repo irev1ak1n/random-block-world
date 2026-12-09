@@ -1,4 +1,4 @@
-"""Minimal reader for Minecraft region files, independent of the mod's code."""
+"""Region file reader kept independent of the mod's code."""
 import gzip
 import struct
 import zlib
@@ -111,18 +111,15 @@ class Chunk:
         return section[((y & 15) << 8) | ((z & 15) << 4) | (x & 15)]
 
     def blocks(self):
-        """Yield (position, name) for every stored block."""
         for section_y, names in self.sections.items():
             for index, name in enumerate(names):
                 yield (self.x * 16 + (index & 15), section_y * 16 + (index >> 8), self.z * 16 + ((index >> 4) & 15)), name
 
     def mark(self):
-        """The mod's per-chunk processing mark, if present."""
         return self.nbt.get("fabric:attachments", {}).get("randomblockworld:processed")
 
 
 def read_world(world_dir, dimension="minecraft:overworld", only_full=True):
-    """Return {(x, z): Chunk} for the saved chunks of one dimension."""
     if dimension in DIMENSION_DIRS:
         region_dir = Path(world_dir) / DIMENSION_DIRS[dimension] / "region"
     else:

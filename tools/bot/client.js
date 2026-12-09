@@ -1,5 +1,4 @@
-// Headless protocol client driven by JSON lines on stdin. It knows nothing about
-// the mod: it speaks the vanilla protocol, like an unmodded game client.
+// speaks only the vanilla protocol, driven by JSON lines on stdin
 'use strict'
 const mineflayer = require('mineflayer')
 const readline = require('readline')

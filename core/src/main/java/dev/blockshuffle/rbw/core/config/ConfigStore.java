@@ -14,10 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Owns the configuration file. The administrator's file is only ever written
- * when it does not exist yet or when a command edits a file that is valid.
- */
+/** Writes the administrator's file only when it is missing or a command edits a valid one. */
 public final class ConfigStore {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -35,7 +32,6 @@ public final class ConfigStore {
         FILE, LAST_GOOD, DISABLED
     }
 
-    /** The configuration to run with, and what was wrong with the file if anything. */
     public record Loaded(ModConfig config, Source source, List<String> errors, List<String> warnings) {
     }
 
@@ -80,17 +76,12 @@ public final class ConfigStore {
         return new Loaded(ModConfig.disabled(), Source.DISABLED, errors, warnings);
     }
 
-    /** Parses the file as it is on disk without applying or writing anything. */
+    /** Reads the file without applying or writing anything. */
     public synchronized ConfigParser.Result check() throws IOException {
         return ConfigParser.parse(read(file));
     }
 
-    /**
-     * Applies a change to the file on disk, keeping the previous text as a
-     * backup. Comments are not preserved.
-     *
-     * @throws IOException if the current file or the edited result is invalid
-     */
+    /** Keeps a backup but drops comments; throws if the file or the edited result is invalid. */
     public synchronized void edit(Consumer<JsonObject> change) throws IOException {
         String text = read(file);
         ConfigParser.Result current = ConfigParser.parse(text);
@@ -114,7 +105,7 @@ public final class ConfigStore {
             throw new IOException("file is too large");
         }
         String text = Files.readString(path, StandardCharsets.UTF_8);
-        // Editors on Windows often prepend a byte order mark.
+        // Windows editors often prepend a byte order mark.
         return text.startsWith("\uFEFF") ? text.substring(1) : text;
     }
 

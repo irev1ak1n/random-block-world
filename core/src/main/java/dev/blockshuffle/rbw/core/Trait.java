@@ -2,7 +2,7 @@ package dev.blockshuffle.rbw.core;
 
 import java.util.Optional;
 
-/** Behavioural properties of a block, derived from the registry at server start. */
+/** Derived from the registry at server start. */
 public enum Trait {
     AIR("air"),
     FLUID("fluids"),

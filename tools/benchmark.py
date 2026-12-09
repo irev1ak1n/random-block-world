@@ -1,13 +1,4 @@
-"""Compare chunk generation with and without the mod on real servers.
-
-    python tools/benchmark.py --label baseline --chunks 100 1000 --reps 3
-    python tools/benchmark.py --label baseline --chunks 10000 --reps 1
-    python tools/benchmark.py --label concurrency --chunks 1000 --in-flight 1 16 256
-
-Each measurement uses a fresh server process and world with the same seed, after
-the same warm-up. Variants are interleaved so slow drift affects them equally.
-Needs bench/build/libs/rbw-bench-1.0.0.jar (built by `gradlew build`).
-"""
+"""Needs the bench jar from `gradlew build`; fresh server and world per measurement."""
 import argparse
 import json
 import platform
@@ -22,8 +13,8 @@ BENCH_JAR = ROOT / "bench" / "build" / "libs" / "rbw-bench-1.0.0.jar"
 RESULTS = ROOT / "test-results"
 
 VARIANTS = {
-    "vanilla": None,  # Fabric + Fabric API + the benchmark driver only
-    "disabled": {"enabled": False},  # mod installed but off: cost of the pipeline change alone
+    "vanilla": None,
+    "disabled": {"enabled": False},  # isolates the cost of the pipeline change
     "per_block": {"mode": "per_block"},
     "block_type": {"mode": "block_type"},
     "per_chunk": {"mode": "per_chunk"},

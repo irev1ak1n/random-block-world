@@ -9,12 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/**
- * Fully resolved, immutable settings for one dimension.
- *
- * @param intensity percentage of eligible blocks that are replaced, 0 to 100
- * @param weights   selector to weight, in configuration order
- */
+/** Intensity is a percentage from 0 to 100; weights keep configuration order. */
 public record DimensionSettings(
         boolean enabled,
         RandomMode mode,
@@ -57,7 +52,7 @@ public record DimensionSettings(
                 preset.keptTraits(), preset.poolTraits(), preset.maxExpensivePerChunk(), true);
     }
 
-    /** Short stable identifier of everything that influences generated terrain. */
+    /** Changes whenever a setting that affects terrain changes. */
     public String fingerprint() {
         String canonical = enabled + "|" + mode + "|" + intensity + "|" + seed + "|" + whitelist + "|" + blacklist
                 + "|" + protectedBlocks + "|" + protectedStructures + "|" + weights + "|"

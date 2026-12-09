@@ -4,11 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Precompiled, immutable replacement rules for one dimension of one world. All
- * per-block questions are answered from arrays indexed by the block's position
- * in the catalog, so chunk workers share it without locking.
- */
+/** Immutable and array-backed so chunk workers can share it without locking. */
 public final class DimensionPlan {
     private static final long INTENSITY_SALT = Hashing.string("rbw:intensity");
     private static final long CHOICE_SALT = Hashing.string("rbw:choice");
@@ -64,10 +60,7 @@ public final class DimensionPlan {
         }
     }
 
-    /**
-     * @param catalog all registered blocks; list index is the block's runtime id
-     * @throws EmptyPoolException if no block is eligible as a replacement
-     */
+    /** A catalog index is the runtime id; throws {@link EmptyPoolException} if nothing is eligible. */
     public static DimensionPlan compile(List<BlockInfo> catalog, DimensionSettings settings, long worldSeed,
                                         String dimension) {
         record Entry(int index, String id, double weight, boolean expensive) {
@@ -90,7 +83,7 @@ public final class DimensionPlan {
         if (entries.isEmpty()) {
             throw new EmptyPoolException("no block is eligible as a replacement in " + dimension);
         }
-        // Order by id so results do not depend on registry numbering.
+        // Sorting by id keeps results independent of registry numbering.
         entries.sort(Comparator.comparing(Entry::id));
 
         WeightedTable pool = new WeightedTable(
@@ -110,14 +103,13 @@ public final class DimensionPlan {
                 Hashing.string(dimension));
     }
 
-    /** Whether an existing block may be replaced. */
     public static boolean isReplaceable(BlockInfo block, DimensionSettings settings) {
         return keepReason(block, settings) == null;
     }
 
-    /** Why a block is never replaced, or null if it may be. */
+    /** Returns null if the block may be replaced. */
     public static String keepReason(BlockInfo block, DimensionSettings settings) {
-        // Replacing these would leave the point-of-interest index stale.
+        // Replacing these would leave vanilla's point-of-interest index stale.
         if (block.has(Trait.POINT_OF_INTEREST)) {
             return "point of interest block";
         }
@@ -138,7 +130,7 @@ public final class DimensionPlan {
         return poolRejection(block, settings) == null;
     }
 
-    /** Why a block never appears as a replacement, or null if it may. */
+    /** Returns null if the block may appear. */
     public static String poolRejection(BlockInfo block, DimensionSettings settings) {
         // No setting makes these safe at arbitrary positions.
         for (Trait trait : NEVER_IN_POOL) {
@@ -152,7 +144,7 @@ public final class DimensionPlan {
             }
         }
         if (!settings.whitelist().isEmpty()) {
-            // An explicit whitelist replaces the category filter.
+            // A whitelist replaces the category filter instead of adding to it.
             for (String selector : settings.whitelist()) {
                 if (block.matches(selector)) {
                     return null;
@@ -168,7 +160,7 @@ public final class DimensionPlan {
         return null;
     }
 
-    /** First matching weight selector (exact ids before tags), times category weights. */
+    /** Exact ids win over tags; category weights multiply the result. */
     public static double weightOf(BlockInfo block, DimensionSettings settings) {
         Double weight = settings.weights().get(block.id());
         if (weight == null) {
@@ -217,13 +209,11 @@ public final class DimensionPlan {
         return expensive[block];
     }
 
-    /** True if the configured intensity selects this position. */
     public boolean selects(int x, int y, int z) {
         return intensityThreshold >= SCALE
                 || Hashing.bounded(Hashing.position(intensitySeed, x, y, z), SCALE) < intensityThreshold;
     }
 
-    /** Replacement for a block of type {@code original} at the given world position. */
     public int choose(int original, int x, int y, int z) {
         return switch (settings.mode()) {
             case PER_BLOCK, WEIGHTED -> pool.sample(Hashing.position(choiceSeed, x, y, z));
@@ -233,7 +223,7 @@ public final class DimensionPlan {
         };
     }
 
-    /** Fallback once a chunk's expensive-block budget is spent; -1 if there is none. */
+    /** Used once the expensive-block budget is spent; -1 if there is no fallback. */
     public int chooseInert(int original, int x, int y, int z) {
         if (inertPool == null) {
             return -1;

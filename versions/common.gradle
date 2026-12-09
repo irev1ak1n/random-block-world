@@ -1,4 +1,4 @@
-// Shared build logic for one Minecraft version. Expects ext.mcVersion and ext.fabricApiVersion.
+// expects ext.mcVersion and ext.fabricApiVersion
 apply plugin: 'java'
 
 base {
