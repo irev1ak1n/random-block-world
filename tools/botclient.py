@@ -7,6 +7,11 @@ from pathlib import Path
 
 BOT = Path(__file__).resolve().parent / "bot" / "client.js"
 
+# releases mineflayer lacks under their own name, mapped to one with the same network protocol
+SAME_PROTOCOL = {"1.20.3": "1.20.4", "1.20.5": "1.20.6", "1.21": "1.21.1", "1.21.2": "1.21.3",
+                 "1.21.7": "1.21.8", "1.21.10": "1.21.9", "26.1.1": "26.1", "26.1.2": "26.1"}
+UNSUPPORTED = {"26.2", "26.3", "26.4"}
+
 
 class Bot:
     def __init__(self, name, server, timeout=90):
@@ -16,7 +21,8 @@ class Bot:
         self._next = 0
         self._spawned = threading.Event()
         self.ended = threading.Event()
-        self.process = subprocess.Popen(["node", str(BOT), name, server.version, str(server.port)],
+        client_version = SAME_PROTOCOL.get(server.version, server.version)
+        self.process = subprocess.Popen(["node", str(BOT), name, client_version, str(server.port)],
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                         text=True, encoding="utf-8", errors="replace")
         threading.Thread(target=self._pump, daemon=True).start()

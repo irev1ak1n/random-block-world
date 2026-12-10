@@ -1,4 +1,5 @@
 """Real Fabric test servers; set ACCEPT_MINECRAFT_EULA=true if you accept the EULA."""
+import json
 import os
 import queue
 import re
@@ -15,19 +16,31 @@ CACHE = SERVERS / "cache"
 
 LOADER = "0.20.1"
 INSTALLER = "1.1.2"
-FABRIC_API = {"1.21.10": "0.138.4+1.21.10", "1.21.11": "0.141.7+1.21.11"}
+VERSIONS = json.loads((ROOT / "versions.json").read_text())
 MOD_VERSION = "1.0.0"
+# what the launcher fetches on first start
+RUNTIME_DIRS = ("libraries", "versions", ".fabric")
 
 
-def java_executable():
-    home = os.environ.get("JAVA_HOME")
-    if not home:
-        candidates = sorted(path for path in (Path.home() / ".jdks").glob("*21*")
-                            if (path / "bin").is_dir())
-        home = str(candidates[0]) if candidates else None
-    if home:
-        return str(Path(home) / "bin" / ("java.exe" if os.name == "nt" else "java"))
-    return "java"
+def java_executable(major):
+    binary = Path("bin") / ("java.exe" if os.name == "nt" else "java")
+    for name in (f"JAVA_HOME_{major}_X64", f"JAVA_HOME_{major}", "JAVA_HOME"):
+        home = os.environ.get(name)
+        if home and java_major(Path(home)) == major:
+            return str(Path(home) / binary)
+    for folder in (ROOT / ".jdks", Path.home() / ".jdks"):
+        for home in sorted(folder.glob("*")):
+            if java_major(home) == major:
+                return str(home / binary)
+    raise SystemExit(f"no Java {major} found; set JAVA_HOME_{major}")
+
+
+def java_major(home):
+    release = home / "release"
+    if not release.exists():
+        return None
+    match = re.search(r'JAVA_VERSION="(\d+)', release.read_text(errors="replace"))
+    return int(match[1]) if match else None
 
 
 def download(url, name):
@@ -44,7 +57,8 @@ def download(url, name):
 
 
 def mod_jar(version):
-    return ROOT / "versions" / version / "build" / "libs" / f"random-block-world-mc{version}-{MOD_VERSION}.jar"
+    name = f"random-block-world-mc{version}-{MOD_VERSION}.jar"
+    return ROOT / "versions" / "build" / version / "build" / "libs" / name
 
 
 def launcher_jar(version):
@@ -53,13 +67,22 @@ def launcher_jar(version):
 
 
 def fabric_api_jar(version):
-    api = FABRIC_API[version]
+    api = VERSIONS[version]["fabricApi"]
     url = f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{api}/fabric-api-{api}.jar"
     return download(url, f"fabric-api-{api}.jar")
 
 
+def link_tree(source, target):
+    def link(src, dst):
+        try:
+            os.link(src, dst)
+        except OSError:
+            shutil.copy2(src, dst)
+    shutil.copytree(source, target, copy_function=link, dirs_exist_ok=True)
+
+
 class Server:
-    def __init__(self, name, version, port=25599, mod=True, extra_mods=(), properties=None, memory="3G",
+    def __init__(self, name, version, port=25599, mod=True, extra_mods=(), properties=None, memory=None,
                  jvm_args=()):
         self.version = version
         self.dir = SERVERS / name
@@ -67,7 +90,7 @@ class Server:
         self.mod = mod
         self.extra_mods = list(extra_mods)
         self.properties = properties or {}
-        self.memory = memory
+        self.memory = memory or os.environ.get("RBW_MEMORY", "2G")
         self.jvm_args = list(jvm_args)
         self.process = None
         self.lines = []
@@ -82,7 +105,10 @@ class Server:
             shutil.rmtree(self.dir)
         (self.dir / "mods").mkdir(parents=True, exist_ok=True)
         (self.dir / "config").mkdir(exist_ok=True)
-        # only the launcher is cached; it downloads the rest into each new directory
+        for name in RUNTIME_DIRS:
+            cached = CACHE / f"runtime-{self.version}" / name
+            if cached.exists():
+                link_tree(cached, self.dir / name)
         shutil.copy(launcher_jar(self.version), self.dir / "server.jar")
         self.set_mods(self.mod)
         (self.dir / "eula.txt").write_text("eula=true\n")
@@ -121,7 +147,7 @@ class Server:
 
 
     def start(self, timeout=420):
-        command = [java_executable(), f"-Xms{self.memory}", f"-Xmx{self.memory}", *self.jvm_args,
+        command = [java_executable(VERSIONS[self.version]["java"]), f"-Xms{self.memory}", f"-Xmx{self.memory}", *self.jvm_args,
                    "-jar", "server.jar", "nogui"]
         self.lines = []
         self._queue = queue.Queue()
@@ -129,7 +155,19 @@ class Server:
                                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
         threading.Thread(target=self._pump, args=(self.process,), daemon=True).start()
         self.wait_for(r"Done \([\d.,]+s\)!", timeout)
+        self._cache_runtime()
         return self
+
+    def _cache_runtime(self):
+        cache = CACHE / f"runtime-{self.version}"
+        if cache.exists():
+            return
+        partial = CACHE / f"runtime-{self.version}.part"
+        shutil.rmtree(partial, ignore_errors=True)
+        for name in RUNTIME_DIRS:
+            if (self.dir / name).exists():
+                link_tree(self.dir / name, partial / name)
+        partial.rename(cache)
 
     def _pump(self, process):
         for line in process.stdout:
@@ -176,7 +214,10 @@ class Server:
 
     def stop(self, timeout=240):
         if self.process and self.process.poll() is None:
-            self.send("stop")
+            try:
+                self.send("stop")
+            except OSError:
+                pass  # already shutting down after a crash
             self.process.wait(timeout)
         # let the reader thread drain
         time.sleep(0.5)

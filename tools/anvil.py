@@ -75,12 +75,19 @@ def parse_nbt(data):
     return reader.payload(tag)
 
 
+def _block_name(entry):
+    # 26.4 writes a bare string for default states, wrapped as {"": name} inside a mixed list
+    if isinstance(entry, str):
+        return entry
+    return entry.get("Name") or entry.get("id") or entry[""]
+
+
 class Chunk:
     def __init__(self, nbt):
         self.nbt = nbt
         self.x = nbt["xPos"]
         self.z = nbt["zPos"]
-        self.status = nbt["Status"]
+        self.status = nbt.get("Status") or nbt["status"]
         self.sections = {}
         for section in nbt.get("sections", []):
             states = section.get("block_states")
@@ -89,7 +96,7 @@ class Chunk:
 
     @staticmethod
     def _decode(states):
-        palette = [entry["Name"] for entry in states["palette"]]
+        palette = [_block_name(entry) for entry in states["palette"]]
         data = states.get("data")
         if not data:
             return [palette[0]] * 4096
@@ -120,11 +127,11 @@ class Chunk:
 
 
 def read_world(world_dir, dimension="minecraft:overworld", only_full=True):
-    if dimension in DIMENSION_DIRS:
+    namespace, path = dimension.split(":")
+    region_dir = Path(world_dir) / "dimensions" / namespace / path / "region"
+    # before 26.1 the three vanilla dimensions had their own folders
+    if not region_dir.exists() and dimension in DIMENSION_DIRS:
         region_dir = Path(world_dir) / DIMENSION_DIRS[dimension] / "region"
-    else:
-        namespace, path = dimension.split(":")
-        region_dir = Path(world_dir) / "dimensions" / namespace / path / "region"
     chunks = {}
     for region in sorted(region_dir.glob("r.*.mca")):
         data = region.read_bytes()

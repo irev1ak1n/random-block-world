@@ -1,5 +1,6 @@
 """Usage: python tools/integration.py <version> [scenario ...]"""
 import json
+import os
 import re
 import shutil
 import sys
@@ -9,8 +10,8 @@ from collections import Counter
 from pathlib import Path
 
 from anvil import read_world
-from botclient import Bot
-from mcserver import ROOT, Server
+from botclient import UNSUPPORTED, Bot
+from mcserver import ROOT, VERSIONS, Server
 
 AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air"}
 UNTOUCHED = AIR | {"minecraft:water", "minecraft:lava", "minecraft:bubble_column"}
@@ -38,7 +39,13 @@ class Run:
         self.results.append({"scenario": self.scenario, "check": name, "passed": bool(passed), "detail": str(detail)})
         print(f"  [{'PASS' if passed else 'FAIL'}] {name}" + (f"  ({detail})" if detail else ""), flush=True)
 
+    def skip(self, reason):
+        self.results.append({"scenario": self.scenario, "check": "scenario", "skipped": True, "detail": reason})
+        print(f"  [SKIP] {reason}", flush=True)
+
     def server(self, name, **options):
+        # one port per version, so versions can be tested side by side
+        options.setdefault("port", 25600 + list(VERSIONS).index(self.version))
         return Server(f"it-{self.version}-{name}", self.version, **options)
 
 
@@ -130,7 +137,8 @@ def check_unchanged(run, label, before, server, dimension):
 
 def exceptions(server):
     pattern = re.compile(r"Exception|/ERROR\]|mismatch|could not randomize")
-    return [line for line in server.lines if pattern.search(line)]
+    # Minecraft's hardware report can fail a Windows call at startup, with or without mods
+    return [line for line in server.lines if pattern.search(line) and "oshi." not in line]
 
 
 def locate(server, dimension, structure):
@@ -819,12 +827,19 @@ def scenario_nether_travel(run):
 MOON = "rbwtest:moon"
 
 
+PACK_FORMATS = {"1.20": 15, "1.20.1": 15, "1.20.2": 18, "1.20.3": 26, "1.20.4": 26, "1.20.5": 41,
+                "1.20.6": 41, "1.21": 48, "1.21.1": 48, "1.21.2": 57, "1.21.3": 57, "1.21.4": 61,
+                "1.21.5": 71, "1.21.6": 80, "1.21.7": 81, "1.21.8": 81}
+
+
 def add_custom_dimension(server):
     pack = server.dir / "world" / "datapacks" / "rbwtest"
     (pack / "data" / "rbwtest" / "dimension").mkdir(parents=True)
-    formats = {"1.21.10": 88, "1.21.11": 94}[server.version]
-    (pack / "pack.mcmeta").write_text(json.dumps({"pack": {
-        "description": "test dimension", "min_format": formats, "max_format": formats}}))
+    if server.version in PACK_FORMATS:
+        formats = {"pack_format": PACK_FORMATS[server.version]}
+    else:
+        formats = {"min_format": 88, "max_format": 1000}
+    (pack / "pack.mcmeta").write_text(json.dumps({"pack": {"description": "test dimension", **formats}}))
     (pack / "data" / "rbwtest" / "dimension" / "moon.json").write_text(json.dumps({
         "type": "minecraft:overworld",
         "generator": {"type": "minecraft:noise", "settings": "minecraft:overworld",
@@ -922,6 +937,7 @@ def scenario_settings(run):
 
 SCENARIOS = {name[len("scenario_"):]: function for name, function in list(globals().items())
              if name.startswith("scenario_")}
+NEEDS_CLIENT = {"client", "spawn_survival", "end_portal_and_spawner", "nether_travel"}
 
 
 def main():
@@ -933,18 +949,23 @@ def main():
         print(f"== {version} {name}", flush=True)
         started = time.time()
         try:
-            SCENARIOS[name](run)
+            if name in NEEDS_CLIENT and version in UNSUPPORTED:
+                run.skip("no mineflayer support for this version")
+            else:
+                SCENARIOS[name](run)
         except Exception:
             traceback.print_exc()
             run.check("scenario completed", False, traceback.format_exc(limit=3))
         print(f"   {time.time() - started:.0f}s", flush=True)
-    passed = sum(r["passed"] for r in run.results)
-    print(f"{version}: {passed}/{len(run.results)} checks passed")
+    checks = [r for r in run.results if not r.get("skipped")]
+    passed = sum(r["passed"] for r in checks)
+    skipped = len(run.results) - len(checks)
+    print(f"{version}: {passed}/{len(checks)} checks passed, {skipped} scenarios skipped")
     out = ROOT / "test-results"
     out.mkdir(exist_ok=True)
     suffix = "" if not sys.argv[2:] else "-" + "-".join(sys.argv[2:])
     (out / f"integration-{version}{suffix}.json").write_text(json.dumps(run.results, indent=1))
-    sys.exit(0 if passed == len(run.results) else 1)
+    sys.exit(0 if passed == len(checks) else 1)
 
 
 if __name__ == "__main__":
