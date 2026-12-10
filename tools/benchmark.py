@@ -6,10 +6,10 @@ import re
 import shutil
 import time
 
-from mcserver import ROOT, Server
+from mcserver import MOD_VERSION, ROOT, Server
 
 VERSION = "1.21.11"
-BENCH_JAR = ROOT / "bench" / "build" / "libs" / "rbw-bench-1.0.0.jar"
+BENCH_JAR = ROOT / "bench" / "build" / "libs" / f"rbw-bench-{MOD_VERSION}.jar"
 RESULTS = ROOT / "test-results"
 
 VARIANTS = {

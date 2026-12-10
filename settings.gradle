@@ -33,4 +33,7 @@ wanted.each { mc ->
     project(":mc${mc}").projectDir = dir
     project(":mc${mc}").buildFileName = '../../minecraft.gradle'
 }
+if (wanted.contains('1.21.11')) {
+    include 'bench'
+}
 gradle.ext.versionTable = table
