@@ -46,6 +46,8 @@ public final class BlockCatalog {
             "magma_block", "tnt", "cactus", "campfire", "soul_campfire", "fire", "soul_fire",
             "sweet_berry_bush", "wither_rose", "powder_snow", "lava", "lava_cauldron", "pointed_dripstone",
             "cobweb",
+            // Shatters under whoever steps on it.
+            "brittle_ice",
             // Melts into new water next to a light source.
             "ice",
             // Soaks up the water around it.
