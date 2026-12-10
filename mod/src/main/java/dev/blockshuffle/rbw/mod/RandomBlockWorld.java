@@ -28,7 +28,7 @@ public final class RandomBlockWorld implements ModInitializer {
             requireGenerationHook();
             ConfigStore.Loaded loaded = store.load();
             log(loaded);
-            runtime = new ServerRuntime(loaded);
+            runtime = new ServerRuntime(loaded, server.getWorldData().enabledFeatures());
         });
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
             ServerRuntime current = runtime;

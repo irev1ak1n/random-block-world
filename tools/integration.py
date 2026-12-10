@@ -322,6 +322,10 @@ def scenario_persistence(run):
     quiet(server)
     unload_all(server)
     load_areas(server)
+    # commands reject blocks the world has not enabled
+    names = sorted({n for chunks in before.values() for c in chunks.values() for _, n in c.blocks()})
+    disabled = [n for n in names if "Unknown block type" in server.text(f"execute if block 0 0 0 {n}")]
+    run.check("only blocks enabled in this world are placed", not disabled, disabled[:5])
     stats = server.text("randomblocks stats")
     inspected = server.text("randomblocks inspect 0 -64 0")
     server.command("save-all flush", timeout=600)

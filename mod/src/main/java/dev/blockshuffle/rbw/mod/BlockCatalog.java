@@ -6,6 +6,7 @@ import dev.blockshuffle.rbw.core.Trait;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -63,7 +64,7 @@ public final class BlockCatalog {
         this.tall = tall;
     }
 
-    public static BlockCatalog snapshot() {
+    public static BlockCatalog snapshot(FeatureFlagSet features) {
         int size = BuiltInRegistries.BLOCK.size();
         List<BlockInfo> infos = new ArrayList<>(size);
         BlockState[][] states = new BlockState[size][];
@@ -75,7 +76,12 @@ public final class BlockCatalog {
                     .map(tag -> tag.location().toString())
                     .collect(Collectors.toSet());
             String name = BuiltInRegistries.BLOCK.getKey(block).toString();
-            infos.add(new BlockInfo(name, traits(block, state, name), tags));
+            Set<Trait> traits = traits(block, state, name);
+            // Experimental blocks this world has not switched on.
+            if (!block.isEnabled(features)) {
+                traits.add(Trait.TECHNICAL);
+            }
+            infos.add(new BlockInfo(name, traits, tags));
             states[id] = variants(state);
             tall[id] = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
         }

@@ -1,5 +1,6 @@
 package dev.blockshuffle.rbw.mod;
 
+import net.minecraft.world.flag.FeatureFlagSet;
 import dev.blockshuffle.rbw.core.DimensionPlan;
 import dev.blockshuffle.rbw.core.DimensionSettings;
 import dev.blockshuffle.rbw.core.Stats;
@@ -12,10 +13,12 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Rules are swapped atomically, so a chunk worker never sees a mix of old and new. */
 public final class ServerRuntime {
     private final Stats stats = new Stats();
+    private final FeatureFlagSet features;
     private volatile Generation generation;
 
-    ServerRuntime(ConfigStore.Loaded loaded) {
-        this.generation = new Generation(loaded, BlockCatalog.snapshot());
+    ServerRuntime(ConfigStore.Loaded loaded, FeatureFlagSet features) {
+        this.features = features;
+        this.generation = new Generation(loaded, BlockCatalog.snapshot(features));
     }
 
     public static final class Generation {
@@ -75,6 +78,6 @@ public final class ServerRuntime {
 
     // Data pack reloads can change tags.
     synchronized void refreshCatalog() {
-        generation = new Generation(generation.loaded, BlockCatalog.snapshot());
+        generation = new Generation(generation.loaded, BlockCatalog.snapshot(features));
     }
 }
