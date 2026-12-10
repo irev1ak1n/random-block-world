@@ -60,11 +60,10 @@ final class Commands {
     }
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> root = literal("randomblocks").requires(source -> {
+        LiteralArgumentBuilder<CommandSourceStack> root = literal("randomblocks").requires(Compat.requires(() -> {
             ServerRuntime runtime = RandomBlockWorld.runtime();
-            int level = runtime == null ? 2 : runtime.generation().loaded().config().commandPermissionLevel();
-            return Compat.hasPermission(source, level);
-        });
+            return runtime == null ? 2 : runtime.generation().loaded().config().commandPermissionLevel();
+        }));
 
         root.executes(Commands::help);
         root.then(literal("help").executes(Commands::help));
@@ -82,7 +81,7 @@ final class Commands {
 
         root.then(literal("seed")
                 .executes(Commands::showSeed)
-                .then(literal("set").then(argument("value", StringArgumentType.string())
+                .then(literal("set").then(argument("value", Args.string())
                         .executes(c -> set(c, "seed", StringArgumentType.getString(c, "value"), null))
                         .then(argument("dimension", DimensionArgument.dimension())
                                 .executes(c -> set(c, "seed", StringArgumentType.getString(c, "value"),
@@ -93,9 +92,9 @@ final class Commands {
                 .executes(c -> inspect(c, BlockPos.containing(c.getSource().getPosition()), null))
                 .then(argument("pos", BlockPosArgument.blockPos())
                         .executes(c -> inspect(c, BlockPosArgument.getBlockPos(c, "pos"), null))
-                        .then(argument("original", StringArgumentType.greedyString())
-                                .suggests((c, builder) -> suggest(
-                                        BuiltInRegistries.BLOCK.keySet().stream().map(Object::toString), builder))
+                        .then(argument("original", Args.greedyString())
+                                .suggests(Args.suggestions(builder -> suggest(
+                                        BuiltInRegistries.BLOCK.keySet().stream().map(Object::toString), builder)))
                                 .executes(c -> inspect(c, BlockPosArgument.getBlockPos(c, "pos"),
                                         StringArgumentType.getString(c, "original"))))));
 
@@ -119,8 +118,8 @@ final class Commands {
     private static LiteralArgumentBuilder<CommandSourceStack> setting(String name, String key, List<String> values) {
         return literal(name)
                 .executes(Commands::status)
-                .then(argument("value", StringArgumentType.word())
-                        .suggests((c, builder) -> suggest(values.stream(), builder))
+                .then(argument("value", Args.word())
+                        .suggests(Args.suggestions(builder -> suggest(values.stream(), builder)))
                         .executes(c -> setChoice(c, key, values, null))
                         .then(argument("dimension", DimensionArgument.dimension())
                                 .executes(c -> setChoice(c, key, values, dimension(c)))));

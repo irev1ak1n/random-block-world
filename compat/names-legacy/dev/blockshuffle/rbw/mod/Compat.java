@@ -3,6 +3,8 @@ package dev.blockshuffle.rbw.mod;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import java.util.function.IntSupplier;
+import java.util.function.Predicate;
 
 final class Compat {
     private Compat() {
@@ -16,7 +18,7 @@ final class Compat {
         return level.dimension().location().toString();
     }
 
-    static boolean hasPermission(CommandSourceStack source, int level) {
-        return source.hasPermission(level);
+    static Predicate<CommandSourceStack> requires(IntSupplier level) {
+        return source -> source.hasPermission(level.getAsInt());
     }
 }
