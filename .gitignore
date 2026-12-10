@@ -11,3 +11,7 @@ test-servers/
 tools/bot/node_modules/
 __pycache__/
 .jqwik-database
+
+# local JDKs used to run Gradle and the test servers
+.jdks/
+versions/build/

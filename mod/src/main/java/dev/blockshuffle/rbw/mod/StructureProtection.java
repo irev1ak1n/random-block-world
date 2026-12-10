@@ -3,7 +3,6 @@ package dev.blockshuffle.rbw.mod;
 import dev.blockshuffle.rbw.core.Box;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -15,14 +14,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
 
 final class StructureProtection {
     private StructureProtection() {
-    }
-
-    // Returns null if the chunk holding a structure start is unavailable.
-    interface StartChunks extends BiFunction<Integer, Integer, ChunkAccess> {
     }
 
     static boolean isProtected(Registry<Structure> registry, Structure structure, List<String> selectors) {
@@ -41,11 +35,12 @@ final class StructureProtection {
         return false;
     }
 
-    static List<Box> boxes(ServerLevel level, ChunkAccess chunk, List<String> selectors, StartChunks chunks) {
+    static List<Box> boxes(ServerLevel level, ChunkAccess chunk, List<String> selectors,
+                           ChunkProcessor.StartChunks chunks) {
         if (selectors.isEmpty() || chunk.getAllReferences().isEmpty()) {
             return List.of();
         }
-        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        Registry<Structure> registry = ChunkCompat.structures(level.registryAccess());
         List<Box> boxes = new ArrayList<>();
         for (Map.Entry<Structure, LongSet> reference : chunk.getAllReferences().entrySet()) {
             Structure structure = reference.getKey();
@@ -53,18 +48,18 @@ final class StructureProtection {
                 continue;
             }
             for (long packed : reference.getValue()) {
-                ChunkAccess origin = chunks.apply(ChunkPos.getX(packed), ChunkPos.getZ(packed));
+                ChunkAccess origin = chunks.get(ChunkPos.getX(packed), ChunkPos.getZ(packed));
                 if (origin == null) {
                     throw new IllegalStateException("structure start chunk is not available");
                 }
                 StructureStart start = origin.getStartForStructure(structure);
-                if (start == null || !start.isValid()) {
+                if (!UpgradeCompat.isUsable(start)) {
                     continue;
                 }
                 for (StructurePiece piece : start.getPieces()) {
                     BoundingBox box = piece.getBoundingBox();
                     Box converted = new Box(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
-                    if (converted.intersectsChunk(chunk.getPos().x, chunk.getPos().z)) {
+                    if (converted.intersectsChunk(PosCompat.x(chunk.getPos()), PosCompat.z(chunk.getPos()))) {
                         boxes.add(converted);
                     }
                 }

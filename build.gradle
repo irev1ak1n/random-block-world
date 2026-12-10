@@ -1,3 +1,8 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' apply false
+    id 'net.fabricmc.fabric-loom-remap' apply false
+}
+
 subprojects {
     group = rootProject.maven_group
     version = rootProject.mod_version
@@ -8,7 +13,6 @@ subprojects {
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
-        options.release = 21
         options.compilerArgs << '-Xlint:deprecation'
     }
 

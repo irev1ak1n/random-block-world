@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 pluginManagement {
     repositories {
         maven { url = 'https://maven.fabricmc.net/' }
@@ -5,15 +7,30 @@ pluginManagement {
         gradlePluginPortal()
     }
     plugins {
+        id 'net.fabricmc.fabric-loom' version "${loom_version}"
         id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
     }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
 rootProject.name = 'random-block-world'
 
 include 'core'
-include 'fabric-1.21.10'
-include 'fabric-1.21.11'
-include 'bench'
-project(':fabric-1.21.10').projectDir = file('versions/1.21.10')
-project(':fabric-1.21.11').projectDir = file('versions/1.21.11')
+
+def table = new JsonSlurper().parse(file('versions.json'))
+// -Pmc=1.20.1,26.4 configures only those versions, which avoids setting up all of Minecraft
+def wanted = providers.gradleProperty('mc').map { it.split(',') as List }.getOrElse(table.keySet() as List)
+wanted.each { mc ->
+    if (!table.containsKey(mc)) {
+        throw new GradleException("unknown Minecraft version ${mc}; see versions.json")
+    }
+    def dir = file("versions/build/${mc}")
+    dir.mkdirs()
+    include "mc${mc}"
+    project(":mc${mc}").projectDir = dir
+    project(":mc${mc}").buildFileName = '../../minecraft.gradle'
+}
+gradle.ext.versionTable = table

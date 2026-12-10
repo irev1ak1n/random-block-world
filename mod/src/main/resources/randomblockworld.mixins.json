@@ -2,11 +2,8 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.blockshuffle.rbw.mod.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": [
-    "ChunkPyramidMixin",
-    "ChunkStatusTasksMixin"
-  ],
+  "compatibilityLevel": "JAVA_${java}",
+  "mixins": [${mixins}],
   "injectors": {
     "defaultRequire": 1
   }

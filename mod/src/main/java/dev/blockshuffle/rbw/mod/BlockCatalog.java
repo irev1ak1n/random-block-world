@@ -1,6 +1,7 @@
 package dev.blockshuffle.rbw.mod;
 
 import dev.blockshuffle.rbw.core.BlockInfo;
+import dev.blockshuffle.rbw.core.Hashing;
 import dev.blockshuffle.rbw.core.Trait;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -8,21 +9,18 @@ import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.CoralBlock;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.InfestedBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,21 +35,21 @@ import java.util.stream.Collectors;
 
 /** Indexed by raw registry id; built on the server thread after tags bind, then only read. */
 public final class BlockCatalog {
-    private static final Set<Block> TECHNICAL = Set.of(
-            Blocks.BARRIER, Blocks.STRUCTURE_VOID, Blocks.STRUCTURE_BLOCK, Blocks.JIGSAW, Blocks.COMMAND_BLOCK,
-            Blocks.CHAIN_COMMAND_BLOCK, Blocks.REPEATING_COMMAND_BLOCK, Blocks.LIGHT, Blocks.MOVING_PISTON,
-            Blocks.PISTON_HEAD, Blocks.END_PORTAL, Blocks.END_PORTAL_FRAME, Blocks.END_GATEWAY,
-            Blocks.NETHER_PORTAL, Blocks.SPAWNER, Blocks.TRIAL_SPAWNER, Blocks.VAULT, Blocks.FROSTED_ICE,
-            Blocks.TEST_BLOCK, Blocks.TEST_INSTANCE_BLOCK);
+    // Matched by id because some of these do not exist in older versions.
+    private static final Set<String> TECHNICAL = Set.of(
+            "barrier", "structure_void", "structure_block", "jigsaw", "command_block", "chain_command_block",
+            "repeating_command_block", "light", "moving_piston", "piston_head", "end_portal",
+            "end_portal_frame", "end_gateway", "nether_portal", "spawner", "trial_spawner", "vault",
+            "frosted_ice", "test_block", "test_instance_block");
 
-    private static final Set<Block> HAZARDS = Set.of(
-            Blocks.MAGMA_BLOCK, Blocks.TNT, Blocks.CACTUS, Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE, Blocks.FIRE,
-            Blocks.SOUL_FIRE, Blocks.SWEET_BERRY_BUSH, Blocks.WITHER_ROSE, Blocks.POWDER_SNOW, Blocks.LAVA,
-            Blocks.LAVA_CAULDRON, Blocks.POINTED_DRIPSTONE, Blocks.COBWEB,
+    private static final Set<String> HAZARDS = Set.of(
+            "magma_block", "tnt", "cactus", "campfire", "soul_campfire", "fire", "soul_fire",
+            "sweet_berry_bush", "wither_rose", "powder_snow", "lava", "lava_cauldron", "pointed_dripstone",
+            "cobweb",
             // Melts into new water next to a light source.
-            Blocks.ICE,
+            "ice",
             // Soaks up the water around it.
-            Blocks.SPONGE);
+            "sponge");
 
     private final List<BlockInfo> infos;
     private final BlockState[][] states;
@@ -71,10 +69,11 @@ public final class BlockCatalog {
         for (int id = 0; id < size; id++) {
             Block block = BuiltInRegistries.BLOCK.byId(id);
             BlockState state = safeState(block);
-            Set<String> tags = state.getTags()
+            Set<String> tags = BuiltInRegistries.BLOCK.wrapAsHolder(block).tags()
                     .map(tag -> tag.location().toString())
                     .collect(Collectors.toSet());
-            infos.add(new BlockInfo(BuiltInRegistries.BLOCK.getKey(block).toString(), traits(block, state), tags));
+            String name = BuiltInRegistries.BLOCK.getKey(block).toString();
+            infos.add(new BlockInfo(name, traits(block, state, name), tags));
             states[id] = variants(state);
             tall[id] = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
         }
@@ -107,7 +106,8 @@ public final class BlockCatalog {
         return new BlockState[]{state};
     }
 
-    private static Set<Trait> traits(Block block, BlockState state) {
+    private static Set<Trait> traits(Block block, BlockState state, String name) {
+        String vanillaName = name.startsWith("minecraft:") ? name.substring("minecraft:".length()) : "";
         Set<Trait> traits = EnumSet.noneOf(Trait.class);
         boolean air = state.isAir();
         boolean liquid = block instanceof LiquidBlock || block == Blocks.BUBBLE_COLUMN;
@@ -126,13 +126,13 @@ public final class BlockCatalog {
             traits.add(Trait.MULTIBLOCK);
         }
         if (state.isSignalSource() || block instanceof PistonBaseBlock || block instanceof RedstoneLampBlock
-                || block instanceof CopperBulbBlock || block instanceof NoteBlock) {
+                || block instanceof NoteBlock || vanillaName.endsWith("copper_bulb")) {
             traits.add(Trait.REDSTONE);
         }
         if (state.hasBlockEntity()) {
             traits.add(Trait.BLOCK_ENTITY);
         }
-        if (TECHNICAL.contains(block)) {
+        if (TECHNICAL.contains(vanillaName)) {
             traits.add(Trait.TECHNICAL);
         }
         if (!air && !liquid && block.defaultDestroyTime() < 0) {
@@ -141,7 +141,7 @@ public final class BlockCatalog {
         if (state.getLightEmission() > 0) {
             traits.add(Trait.LIGHT_EMITTING);
         }
-        if (block instanceof VegetationBlock || block instanceof LeavesBlock) {
+        if (Plants.isPlant(block)) {
             traits.add(Trait.PLANT);
         }
         if (!air && !liquid && !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) {
@@ -157,7 +157,7 @@ public final class BlockCatalog {
         if (block instanceof CoralBlock) {
             traits.add(Trait.SUPPORT_DEPENDENT);
         }
-        if (HAZARDS.contains(block) || block instanceof InfestedBlock) {
+        if (HAZARDS.contains(vanillaName) || block instanceof InfestedBlock) {
             traits.add(Trait.HAZARD);
         }
         if (state.isRandomlyTicking()) {
@@ -182,6 +182,6 @@ public final class BlockCatalog {
         if (!randomizeOrientation || options.length == 1) {
             return options[0];
         }
-        return options[(int) Math.unsignedMultiplyHigh(variantHash, options.length)];
+        return options[Hashing.bounded(variantHash, options.length)];
     }
 }

@@ -1,8 +1,0 @@
-plugins {
-    id 'net.fabricmc.fabric-loom-remap'
-}
-
-ext.mcVersion = '1.21.11'
-ext.fabricApiVersion = rootProject.fabric_api_1_21_11
-
-apply from: rootProject.file('versions/common.gradle')

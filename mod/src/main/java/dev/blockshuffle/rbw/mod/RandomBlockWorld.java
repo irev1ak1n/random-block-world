@@ -1,14 +1,10 @@
 package dev.blockshuffle.rbw.mod;
 
-import com.mojang.serialization.Codec;
 import dev.blockshuffle.rbw.core.config.ConfigStore;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.world.level.chunk.status.ChunkPyramid;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,16 +12,13 @@ public final class RandomBlockWorld implements ModInitializer {
     public static final String MOD_ID = "randomblockworld";
     public static final Logger LOGGER = LoggerFactory.getLogger("RandomBlockWorld");
 
-    // Holds the fingerprint of the rules that randomized the chunk.
-    static AttachmentType<String> PROCESSED;
-
     private static ConfigStore store;
     private static volatile ServerRuntime runtime;
 
     @Override
     public void onInitialize() {
         store = new ConfigStore(FabricLoader.getInstance().getConfigDir());
-        PROCESSED = Compat.persistentAttachment(MOD_ID, "processed", Codec.STRING);
+        ChunkMarks.init();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) ->
                 Commands.register(dispatcher));
@@ -48,10 +41,7 @@ public final class RandomBlockWorld implements ModInitializer {
 
     // Another mod may have removed the neighbour dependency that randomization relies on.
     private static void requireGenerationHook() {
-        var step = ChunkPyramid.GENERATION_PYRAMID.getStepTo(ChunkStatus.INITIALIZE_LIGHT);
-        var direct = step.directDependencies();
-        if (direct.size() < 2 || !direct.get(1).isOrAfter(ChunkStatus.FEATURES)
-                || step.accumulatedDependencies().getRadiusOf(ChunkStatus.STRUCTURE_STARTS) < 8) {
+        if (!Pipeline.isOrdered()) {
             throw new IllegalStateException("Random Block World could not order its generation step; "
                     + "another mod probably replaces the chunk generation pipeline");
         }

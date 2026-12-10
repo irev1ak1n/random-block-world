@@ -63,27 +63,27 @@ final class McChunkView implements ChunkView, AutoCloseable {
     }
 
     private LevelChunkSection section(int y) {
-        return sections[SectionPos.blockToSectionCoord(y) - chunk.getMinSectionY()];
+        return sections[SectionPos.blockToSectionCoord(y) - ChunkCompat.minSectionY(chunk)];
     }
 
     @Override
     public int chunkX() {
-        return chunk.getPos().x;
+        return PosCompat.x(chunk.getPos());
     }
 
     @Override
     public int chunkZ() {
-        return chunk.getPos().z;
+        return PosCompat.z(chunk.getPos());
     }
 
     @Override
     public int minY() {
-        return chunk.getMinY();
+        return ChunkCompat.minY(chunk);
     }
 
     @Override
     public int maxY() {
-        return chunk.getMinY() + chunk.getHeight();
+        return ChunkCompat.minY(chunk) + chunk.getHeight();
     }
 
     @Override
@@ -115,7 +115,7 @@ final class McChunkView implements ChunkView, AutoCloseable {
         BlockState state = catalog.stateFor(block, randomizeOrientation, variantHash);
         BlockState previous = section(y).setBlockState(localX, y & 15, localZ, state, false);
 
-        int index = SectionPos.blockToSectionCoord(y) - chunk.getMinSectionY();
+        int index = SectionPos.blockToSectionCoord(y) - ChunkCompat.minSectionY(chunk);
         ShortList pending = chunk.getPostProcessing()[index];
         if (pending != null && !pending.isEmpty()) {
             if (replaced[index] == null) {
@@ -127,7 +127,7 @@ final class McChunkView implements ChunkView, AutoCloseable {
         if (!previous.hasBlockEntity() && !state.hasBlockEntity()) {
             return;
         }
-        cursor.set((chunk.getPos().x << 4) + localX, y, (chunk.getPos().z << 4) + localZ);
+        cursor.set((chunkX() << 4) + localX, y, (chunkZ() << 4) + localZ);
         if (previous.hasBlockEntity()) {
             chunk.removeBlockEntity(cursor);
         }

@@ -3,14 +3,10 @@ package dev.blockshuffle.rbw.mod;
 import dev.blockshuffle.rbw.core.Box;
 import dev.blockshuffle.rbw.core.ChunkRandomizer;
 import dev.blockshuffle.rbw.core.DimensionPlan;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
-import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.EnumSet;
@@ -26,19 +22,22 @@ public final class ChunkProcessor {
     private ChunkProcessor() {
     }
 
-    public static void process(ServerLevel level, StaticCache2D<GenerationChunkHolder> cache, ChunkAccess chunk) {
+    /** Neighbouring chunks that hold structure starts; returns null for one that is out of reach. */
+    public interface StartChunks {
+        ChunkAccess get(int chunkX, int chunkZ);
+    }
+
+    public static void process(ServerLevel level, StartChunks starts, ChunkAccess chunk) {
         ServerRuntime runtime = RandomBlockWorld.runtime();
         if (runtime == null) {
             return;
         }
         // Full, upgraded and already processed chunks must never change.
         if (!(chunk instanceof ProtoChunk proto) || chunk instanceof ImposterProtoChunk
-                || chunk.getPersistedStatus().isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
+                || Pipeline.isPastGeneration(chunk)) {
             return;
         }
-        AttachmentTarget target = (AttachmentTarget) proto;
-        if (proto.isUpgrading() || proto.getBelowZeroRetrogen() != null
-                || target.hasAttached(RandomBlockWorld.PROCESSED)) {
+        if (UpgradeCompat.isFromOlderWorld(proto) || ChunkMarks.get(proto) != null) {
             runtime.stats().recordSkipped();
             return;
         }
@@ -50,12 +49,9 @@ public final class ChunkProcessor {
             }
             DimensionPlan rules = plan.get().rules();
             long start = System.nanoTime();
-            List<Box> boxes = StructureProtection.boxes(level, chunk, rules.settings().protectedStructures(),
-                    (x, z) -> cache.contains(x, z)
-                            ? cache.get(x, z).getChunkIfPresentUnchecked(ChunkStatus.STRUCTURE_STARTS)
-                            : null);
+            List<Box> boxes = StructureProtection.boxes(level, chunk, rules.settings().protectedStructures(), starts);
             // Marked before writing so a chunk saved mid-pass is never processed twice.
-            target.setAttached(RandomBlockWorld.PROCESSED, rules.fingerprint());
+            ChunkMarks.set(proto, rules.fingerprint());
             ChunkRandomizer.Result result;
             try (McChunkView view = new McChunkView(proto, generation.catalog(),
                     rules.settings().randomizeOrientation())) {
@@ -65,7 +61,7 @@ public final class ChunkProcessor {
                 Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING,
                         Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR,
                         Heightmap.Types.WORLD_SURFACE));
-                chunk.markUnsaved();
+                ChunkCompat.markUnsaved(chunk);
             }
             long elapsed = System.nanoTime() - start;
             runtime.stats().record(result, elapsed);

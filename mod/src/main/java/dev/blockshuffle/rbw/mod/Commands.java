@@ -8,6 +8,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.blockshuffle.rbw.core.BlockInfo;
 import dev.blockshuffle.rbw.core.DimensionPlan;
 import dev.blockshuffle.rbw.core.DimensionSettings;
@@ -17,21 +19,17 @@ import dev.blockshuffle.rbw.core.Stats;
 import dev.blockshuffle.rbw.core.config.ConfigParser;
 import dev.blockshuffle.rbw.core.config.ConfigStore;
 import dev.blockshuffle.rbw.core.config.ModConfig;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 import java.io.IOException;
@@ -42,7 +40,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
@@ -94,12 +94,19 @@ final class Commands {
                 .then(argument("pos", BlockPosArgument.blockPos())
                         .executes(c -> inspect(c, BlockPosArgument.getBlockPos(c, "pos"), null))
                         .then(argument("original", StringArgumentType.greedyString())
-                                .suggests((c, builder) -> SharedSuggestionProvider.suggest(
+                                .suggests((c, builder) -> suggest(
                                         BuiltInRegistries.BLOCK.keySet().stream().map(Object::toString), builder))
                                 .executes(c -> inspect(c, BlockPosArgument.getBlockPos(c, "pos"),
                                         StringArgumentType.getString(c, "original"))))));
 
         dispatcher.register(root);
+    }
+
+    private static CompletableFuture<Suggestions> suggest(Stream<String> values, SuggestionsBuilder builder) {
+        String typed = builder.getRemaining().toLowerCase(Locale.ROOT);
+        values.filter(value -> value.startsWith(typed) || value.substring(value.indexOf(':') + 1).startsWith(typed))
+                .forEach(builder::suggest);
+        return builder.buildFuture();
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> toggle(String name, boolean value) {
@@ -113,7 +120,7 @@ final class Commands {
         return literal(name)
                 .executes(Commands::status)
                 .then(argument("value", StringArgumentType.word())
-                        .suggests((c, builder) -> SharedSuggestionProvider.suggest(values, builder))
+                        .suggests((c, builder) -> suggest(values.stream(), builder))
                         .executes(c -> setChoice(c, key, values, null))
                         .then(argument("dimension", DimensionArgument.dimension())
                                 .executes(c -> setChoice(c, key, values, dimension(c)))));
@@ -300,7 +307,7 @@ final class Commands {
         }
 
         MinecraftServer server = context.getSource().getServer();
-        Registry<Structure> structures = server.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        Registry<Structure> structures = ChunkCompat.structures(server.registryAccess());
         Set<String> blockSelectors = new HashSet<>();
         for (BlockInfo block : generation.catalog().infos()) {
             blockSelectors.add(block.id());
@@ -329,6 +336,9 @@ final class Commands {
             blocks.addAll(settings.weights().keySet());
             blocks.stream().filter(s -> !blockSelectors.contains(s)).forEach(unknown::add);
             settings.protectedStructures().stream().filter(s -> !structureSelectors.contains(s)).forEach(unknown::add);
+            // Presets name some blocks and structures that older versions lack.
+            unknown.removeIf(id -> settings.preset().protectedBlocks().contains(id)
+                    || settings.preset().protectedStructures().contains(id));
             if (!unknown.isEmpty()) {
                 problems++;
                 fail(context, name + ": unknown ids or tags (ignored): "
@@ -368,7 +378,7 @@ final class Commands {
         int current = BuiltInRegistries.BLOCK.getId(level.getBlockState(pos).getBlock());
         BlockInfo block = catalog.infos().get(current);
         ChunkAccess chunk = level.getChunk(pos);
-        String mark = ((AttachmentTarget) chunk).getAttached(RandomBlockWorld.PROCESSED);
+        String mark = ChunkMarks.get(chunk);
 
         say(context, pos.toShortString() + " in " + Compat.dimensionId(level) + ": " + block.id());
         say(context, mark == null ? "chunk was not randomized" : "chunk was randomized with rules " + mark);
@@ -388,9 +398,8 @@ final class Commands {
         String pool = DimensionPlan.poolRejection(block, settings);
         say(context, pool == null ? "this block can appear as a replacement" : "never placed: " + pool);
 
-        Registry<Structure> structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         boolean inStructure = StructureProtection.boxes(level, chunk, settings.protectedStructures(),
-                        (x, z) -> level.getChunk(x, z, ChunkStatus.STRUCTURE_STARTS))
+                        (x, z) -> Pipeline.structureStarts(level, x, z))
                 .stream().anyMatch(box -> box.contains(pos.getX(), pos.getY(), pos.getZ()));
         say(context, inStructure ? "inside a protected structure" : "not inside a protected structure");
 
