@@ -75,6 +75,15 @@ def full_chunks(server, dimension=OVERWORLD, box=None):
     return chunks
 
 
+def two_solid_blocks(a, b):
+    count = 0
+    for key in a.keys() & b.keys():
+        other = dict(b[key].blocks())
+        count += sum(1 for position, name in a[key].blocks()
+                     if name not in UNTOUCHED and other.get(position, "minecraft:air") not in UNTOUCHED | {name})
+    return count
+
+
 def differences(a, b):
     total = differing = 0
     examples = Counter()
@@ -101,7 +110,8 @@ def changes(a, b):
             now = after.get(position, "minecraft:air")
             if now == name:
                 continue
-            if name in AIR and now in FLUIDS:
+            # water meeting blue ice sets into brittle ice, with or without the mod
+            if name in AIR and now in FLUIDS | {"minecraft:brittle_ice"}:
                 flowed += 1
             else:
                 other_changes[(name, now)] += 1
@@ -214,9 +224,16 @@ def scenario_generation(run):
                     eligible += 1
                     changed += after != name
         foreign = [n for n in appeared if not n.startswith("minecraft:")]
-        # vanilla varies slightly between runs
-        run.check(f"{dimension}: air and fluids are left in place", fluid_moved <= fluid_total * 0.002,
-                  f"{fluid_moved} of {fluid_total} differ")
+        # trees and fungi move between vanilla runs, so measure against a second vanilla world
+        repeat = full_chunks(vanilla2, dimension, box)
+        vanilla_moved = 0
+        for key, chunk in reference.items():
+            again = dict(repeat[key].blocks())
+            vanilla_moved += sum(1 for position, name in chunk.blocks()
+                                 if name in UNTOUCHED and again.get(position, "minecraft:air") != name)
+        run.check(f"{dimension}: air and fluids are left in place",
+                  fluid_moved <= max(fluid_total * 0.002, vanilla_moved * 1.5),
+                  f"{fluid_moved} of {fluid_total} differ; two vanilla worlds differ in {vanilla_moved}")
         run.check(f"{dimension}: essential blocks are identical to vanilla", essential_lost == 0,
                   f"{essential_total} checked, {essential_lost} lost")
         run.check(f"{dimension}: eligible terrain is randomized", eligible and changed / eligible > 0.9,
@@ -227,14 +244,13 @@ def scenario_generation(run):
             original = dict(reference[key].blocks())
             for position, name in chunk.blocks():
                 if (name.endswith("_coral_block") and not name.startswith("minecraft:dead_")
-                        or name == "minecraft:ice") and original.get(position) != name:
+                        or name in ("minecraft:ice", "minecraft:brittle_ice")) and original.get(position) != name:
                     placed[name] += 1
         total_placed = sum(placed.values())
         # vanilla varies between runs, so a few positions may differ
-        run.check(f"{dimension}: no live coral or meltable ice is placed", total_placed <= 20, placed.most_common(3))
+        run.check(f"{dimension}: no live coral, meltable or brittle ice is placed", total_placed <= 20, placed.most_common(3))
 
         # vanilla trees differ between runs, so expect only what two vanilla runs share
-        repeat = full_chunks(vanilla2, dimension, box)
         missing = []
         count = unstable = 0
         for key, chunk in reference.items():
@@ -243,7 +259,11 @@ def scenario_generation(run):
             wanted = entities(chunk) & entities(repeat[key])
             unstable += len(entities(chunk)) - len(wanted)
             count += len(wanted)
-            missing += list(wanted - entities(mod_chunks[key]))
+            found = entities(mod_chunks[key])
+            # a bee nest follows its tree, which can grow a block or two away
+            missing += [e for e in wanted - found
+                        if not (e[3] == "minecraft:beehive"
+                                and any(f[3] == e[3] and max(abs(f[i] - e[i]) for i in range(3)) <= 2 for f in found))]
         run.check(f"{dimension}: vanilla block entities are preserved", not missing,
                   f"{count} checked, {unstable} skipped as differing between vanilla runs, missing {missing[:3]}")
 
@@ -257,9 +277,13 @@ def scenario_determinism(run):
         total, differing, examples = differences(full_chunks(first, dimension, box),
                                                  full_chunks(second, dimension, box))
         _, baseline, _ = differences(full_chunks(vanilla, dimension, box), full_chunks(vanilla2, dimension, box))
+        solid = two_solid_blocks(full_chunks(first, dimension, box), full_chunks(second, dimension, box))
+        # Feature order moves whole trees and fungi, so open space may differ: two vanilla Nether runs
+        # differed in 11k to 65k blocks. Two different solid blocks at one position would be our fault.
         run.check(f"{dimension}: same seed, other load order, same terrain",
-                  total and differing <= max(baseline * 2, total * 0.0005),
-                  f"{differing}/{total} differ; vanilla alone differs in {baseline}; {examples}")
+                  total and solid <= total * 0.00001 and differing <= total * 0.05,
+                  f"{differing}/{total} differ, {solid} between two solid blocks; "
+                  f"vanilla alone differs in {baseline}; {examples}")
         # per_block depends only on position, so positions replaced in both runs must match
         a, b = full_chunks(first, dimension, box), full_chunks(second, dimension, box)
         compared = mismatched = 0
@@ -893,14 +917,15 @@ def scenario_settings(run):
     protected = lambda name: name.endswith("_log") or name.endswith("coal_ore") or name.endswith("iron_ore")         or name.endswith("diamond_ore") or name in ("minecraft:obsidian", "minecraft:gravel")
     reference = full_chunks(vanilla, OVERWORLD, box)
     result = full_chunks(safe, OVERWORLD, box)
-    # vanilla variation moves a few positions, while a broken rule would change nearly all
-    kept = {}
-    for name in sorted({n for c in reference.values() for _, n in c.blocks() if protected(n)}):
-        compared, changed, _ = replaced_fraction(reference, result, lambda other: other == name)
-        if compared >= 500:
-            kept[name.removeprefix("minecraft:")] = round(1 - changed / compared, 3)
+    # Trees move between runs, so compare how much of each block survives, not where. A broken rule
+    # would leave almost none, and a protected block leaking into the pool would multiply it.
+    before = Counter(n for c in reference.values() for _, n in c.blocks() if protected(n))
+    after = Counter(n for c in result.values() for _, n in c.blocks() if protected(n))
+    kept = {n.removeprefix("minecraft:"): round(after[n] / count, 3) for n, count in sorted(before.items())
+            if count >= 500}
     run.check("progression_safe keeps logs, early ores, obsidian and gravel (tag rules work in game)",
-              len(kept) >= 4 and min(kept.values()) > 0.8, f"share unchanged per type: {kept}")
+              len(kept) >= 4 and 0.8 < min(kept.values()) and max(kept.values()) < 1.25,
+              f"amount compared with vanilla: {kept}")
 
     weighted, _, after_reload = generate("weighted", config(
         mode="weighted", whitelist=["gold_block", "diamond_block", "emerald_block"],
