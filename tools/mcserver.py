@@ -62,13 +62,13 @@ def built_jar(version):
 
 
 def mod_jar(version):
-    """The packaged release jar, so that tests run what would ship."""
+    """Tests only ever load the packaged release jar."""
     manifest = ROOT / "dist" / "manifest.json"
     if manifest.exists():
         for name, versions in json.loads(manifest.read_text()).items():
             if version in versions:
                 return manifest.parent / name
-    return built_jar(version)
+    raise SystemExit("run `gradlew build` and `python tools/package.py` first")
 
 
 def launcher_jar(version):

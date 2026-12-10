@@ -1,4 +1,5 @@
 """Usage: python tools/integration.py <version> [scenario ...]"""
+import hashlib
 import json
 import os
 import re
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from anvil import read_world
 from botclient import UNSUPPORTED, Bot
-from mcserver import ROOT, VERSIONS, Server
+from mcserver import ROOT, VERSIONS, Server, mod_jar
 
 AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air"}
 UNTOUCHED = AIR | {"minecraft:water", "minecraft:lava", "minecraft:bubble_column"}
@@ -138,7 +139,9 @@ def check_unchanged(run, label, before, server, dimension):
 def exceptions(server):
     pattern = re.compile(r"Exception|/ERROR\]|mismatch|could not randomize")
     # Minecraft's hardware report can fail a Windows call at startup, with or without mods
-    return [line for line in server.lines if pattern.search(line) and "oshi." not in line]
+    # verbose mixin logging names methods after the exceptions they return
+    return [line for line in server.lines
+            if pattern.search(line) and "oshi." not in line and ".mixins.json:" not in line]
 
 
 def locate(server, dimension, structure):
@@ -940,12 +943,32 @@ SCENARIOS = {name[len("scenario_"):]: function for name, function in list(global
 NEEDS_CLIENT = {"client", "spawn_survival", "end_portal_and_spawner", "nether_travel"}
 
 
+def tested_jar(version):
+    jar = mod_jar(version)
+    return {"minecraft": version, "jar": jar.name, "sha256": hashlib.sha256(jar.read_bytes()).hexdigest()}
+
+
 def main():
-    version = sys.argv[1]
-    names = sys.argv[2:] or list(SCENARIOS)
+    arguments = [a for a in sys.argv[1:] if a != "--resume"]
+    version = arguments[0]
+    names = arguments[1:] or list(SCENARIOS)
+    out = ROOT / "test-results" / f"integration-{version}.json"
+    out.parent.mkdir(exist_ok=True)
+    report = {**tested_jar(version), "results": []}
+    if out.exists():
+        previous = json.loads(out.read_text())
+        # results are only carried over while they describe the same jar
+        if isinstance(previous, dict) and previous.get("sha256") == report["sha256"]:
+            report = previous
+    if "--resume" in sys.argv:
+        failed = {r["scenario"] for r in report["results"] if not r.get("passed") and not r.get("skipped")}
+        done = {r["scenario"] for r in report["results"]} - failed
+        names = [n for n in names if n not in done]
+
     run = Run(version)
     for name in names:
         run.scenario = name
+        run.results = []
         print(f"== {version} {name}", flush=True)
         started = time.time()
         try:
@@ -957,14 +980,13 @@ def main():
             traceback.print_exc()
             run.check("scenario completed", False, traceback.format_exc(limit=3))
         print(f"   {time.time() - started:.0f}s", flush=True)
-    checks = [r for r in run.results if not r.get("skipped")]
+        report["results"] = [r for r in report["results"] if r["scenario"] != name] + run.results
+        out.write_text(json.dumps(report, indent=1))
+
+    checks = [r for r in report["results"] if not r.get("skipped")]
     passed = sum(r["passed"] for r in checks)
-    skipped = len(run.results) - len(checks)
-    print(f"{version}: {passed}/{len(checks)} checks passed, {skipped} scenarios skipped")
-    out = ROOT / "test-results"
-    out.mkdir(exist_ok=True)
-    suffix = "" if not sys.argv[2:] else "-" + "-".join(sys.argv[2:])
-    (out / f"integration-{version}{suffix}.json").write_text(json.dumps(run.results, indent=1))
+    skipped = len(report["results"]) - len(checks)
+    print(f"{version}: {passed}/{len(checks)} checks passed, {skipped} scenarios skipped, jar {report['jar']}")
     sys.exit(0 if passed == len(checks) else 1)
 
 
