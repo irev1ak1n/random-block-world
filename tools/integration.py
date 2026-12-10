@@ -53,7 +53,9 @@ class Run:
 def quiet(server):
     # natural block changes would break exact world comparisons
     for rule in ("random_tick_speed 0", "randomTickSpeed 0", "spawn_mobs false", "doMobSpawning false",
-                 "fire_spread_radius_around_player 0", "doFireTick false"):
+                 "fire_spread_radius_around_player 0", "doFireTick false",
+                 # sheep already in the world would still eat grass
+                 "mob_griefing false", "mobGriefing false"):
         server.command(f"gamerule {rule}")
 
 
