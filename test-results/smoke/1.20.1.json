@@ -1,0 +1,23 @@
+{
+ "minecraft": "1.20.1",
+ "jar": "random-block-world-1.1.0+mc1.20.1+1.20.4.jar",
+ "sha256": "d5e255ef7d104a746eb16bc80ffc9ea610a192f91fab58008311774ea25b9b26",
+ "passed": true,
+ "checks": {
+  "metadata lists this version": true,
+  "loader reports the mod": true,
+  "every declared mixin was applied": true,
+  "no chunk failed": true,
+  "configuration validates": true,
+  "chunks marked in all three dimensions": true,
+  "no errors in the log": true
+ },
+ "mixins": [
+  "ChunkStatusMixin"
+ ],
+ "markedChunks": [
+  529,
+  49,
+  49
+ ]
+}
