@@ -35,6 +35,7 @@ class Run:
         self.results = []
         self.scenario = ""
         self._worlds = {}
+        self._servers = []
 
     def check(self, name, passed, detail=""):
         self.results.append({"scenario": self.scenario, "check": name, "passed": bool(passed), "detail": str(detail)})
@@ -47,7 +48,13 @@ class Run:
     def server(self, name, **options):
         # one port per version, so versions can be tested side by side
         options.setdefault("port", 25600 + list(VERSIONS).index(self.version))
-        return Server(f"it-{self.version}-{name}", self.version, **options)
+        server = Server(f"it-{self.version}-{name}", self.version, **options)
+        self._servers.append(server)
+        return server
+
+    def kill_servers(self):
+        for server in self._servers:
+            server.kill()
 
 
 def quiet(server):
@@ -1009,6 +1016,9 @@ def main():
         except Exception:
             traceback.print_exc()
             run.check("scenario completed", False, traceback.format_exc(limit=3))
+        finally:
+            # a failed scenario would otherwise keep its files locked for the next one
+            run.kill_servers()
         print(f"   {time.time() - started:.0f}s", flush=True)
         report["results"] = [r for r in report["results"] if r["scenario"] != name] + run.results
         out.write_text(json.dumps(report, indent=1))
