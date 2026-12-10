@@ -246,11 +246,11 @@ def scenario_generation(run):
             original = dict(reference[key].blocks())
             for position, name in chunk.blocks():
                 if (name.endswith("_coral_block") and not name.startswith("minecraft:dead_")
-                        or name in ("minecraft:ice", "minecraft:brittle_ice")) and original.get(position) != name:
+                        or name in ("minecraft:ice", "minecraft:brittle_ice", "minecraft:chorus_flower")) and original.get(position) != name:
                     placed[name] += 1
         total_placed = sum(placed.values())
         # vanilla varies between runs, so a few positions may differ
-        run.check(f"{dimension}: no live coral, meltable or brittle ice is placed", total_placed <= 20, placed.most_common(3))
+        run.check(f"{dimension}: no live coral, chorus flower, meltable or brittle ice is placed", total_placed <= 20, placed.most_common(3))
 
         # vanilla trees differ between runs, so expect only what two vanilla runs share
         missing = []

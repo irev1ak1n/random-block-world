@@ -155,8 +155,8 @@ public final class BlockCatalog {
                 traits.add(Trait.SUPPORT_DEPENDENT);
             }
         }
-        // Live coral dies unless it touches water.
-        if (block instanceof CoralBlock) {
+        // Full cubes, but coral dies without water and chorus flowers pop off without support.
+        if (block instanceof CoralBlock || block == Blocks.CHORUS_FLOWER) {
             traits.add(Trait.SUPPORT_DEPENDENT);
         }
         if (HAZARDS.contains(vanillaName) || block instanceof InfestedBlock) {
