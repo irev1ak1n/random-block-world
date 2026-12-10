@@ -136,12 +136,15 @@ def check_unchanged(run, label, before, server, dimension):
               f"{flowed} air blocks filled by fluid flow (vanilla control: {baseline}) of {total}")
 
 
+# Minecraft's hardware report can fail to read Windows performance counters, with or without mods
+HARDWARE_REPORT = ("oshi.", "registry Perflib", "com.sun.jna.platform.win32.Win32Exception")
+
+
 def exceptions(server):
     pattern = re.compile(r"Exception|/ERROR\]|mismatch|could not randomize")
-    # Minecraft's hardware report can fail a Windows call at startup, with or without mods
     # verbose mixin logging names methods after the exceptions they return
-    return [line for line in server.lines
-            if pattern.search(line) and "oshi." not in line and ".mixins.json:" not in line]
+    return [line for line in server.lines if pattern.search(line) and ".mixins.json:" not in line
+            and not any(known in line for known in HARDWARE_REPORT)]
 
 
 def locate(server, dimension, structure):
