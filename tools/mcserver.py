@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SERVERS = ROOT / "test-servers"
 CACHE = SERVERS / "cache"
 
-LOADER = "0.20.1"
+LOADER = os.environ.get("RBW_LOADER", "0.20.1")
 INSTALLER = "1.1.2"
 VERSIONS = json.loads((ROOT / "versions.json").read_text())
 MOD_VERSION = re.search(r"^mod_version=(\S+)", (ROOT / "gradle.properties").read_text(), re.M)[1]
