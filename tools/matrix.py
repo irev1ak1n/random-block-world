@@ -4,6 +4,8 @@ Runs the integration scenarios for several versions side by side. Safe to rerun:
 skipped while the release jar is unchanged.
 """
 import argparse
+import os
+import signal
 import subprocess
 import sys
 import time
@@ -14,14 +16,25 @@ from mcserver import ROOT, VERSIONS
 LOGS = ROOT / "test-servers" / "logs"
 
 
+def kill_tree(process):
+    # Killing only the suite leaves its Minecraft servers holding memory and ports.
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
+    else:
+        os.killpg(process.pid, signal.SIGKILL)
+    process.wait()
+
+
 def run(version, timeout):
     started = time.time()
     log = LOGS / f"integration-{version}.log"
     with open(log, "a", encoding="utf-8") as out:
+        suite = subprocess.Popen([sys.executable, "-u", str(ROOT / "tools" / "integration.py"), version, "--resume"],
+                                 stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
         try:
-            code = subprocess.run([sys.executable, "-u", str(ROOT / "tools" / "integration.py"), version, "--resume"],
-                                  stdout=out, stderr=subprocess.STDOUT, timeout=timeout).returncode
+            code = suite.wait(timeout)
         except subprocess.TimeoutExpired:
+            kill_tree(suite)
             code = "timeout"
     print(f"{version}: exit {code} after {(time.time() - started) / 60:.0f} min, log {log}", flush=True)
     return code == 0
