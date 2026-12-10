@@ -17,7 +17,7 @@ CACHE = SERVERS / "cache"
 LOADER = "0.20.1"
 INSTALLER = "1.1.2"
 VERSIONS = json.loads((ROOT / "versions.json").read_text())
-MOD_VERSION = "1.0.0"
+MOD_VERSION = re.search(r"^mod_version=(\S+)", (ROOT / "gradle.properties").read_text(), re.M)[1]
 # what the launcher fetches on first start
 RUNTIME_DIRS = ("libraries", "versions", ".fabric")
 
@@ -56,9 +56,19 @@ def download(url, name):
     return target
 
 
-def mod_jar(version):
+def built_jar(version):
     name = f"random-block-world-mc{version}-{MOD_VERSION}.jar"
     return ROOT / "versions" / "build" / version / "build" / "libs" / name
+
+
+def mod_jar(version):
+    """The packaged release jar, so that tests run what would ship."""
+    manifest = ROOT / "dist" / "manifest.json"
+    if manifest.exists():
+        for name, versions in json.loads(manifest.read_text()).items():
+            if version in versions:
+                return manifest.parent / name
+    return built_jar(version)
 
 
 def launcher_jar(version):
