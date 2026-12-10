@@ -1,5 +1,6 @@
 package dev.blockshuffle.rbw.core;
 
+import java.math.BigInteger;
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.ForAll;
@@ -69,5 +70,12 @@ class PropertyTest {
         for (int value : values) {
             assertEquals(table.probabilityOf(value), counts[value] / (double) samples, 0.01);
         }
+    }
+
+    @Property
+    void boundedMatchesTheExactUnsignedProduct(@ForAll long hash, @ForAll @IntRange(min = 1) int bound) {
+        BigInteger unsigned = BigInteger.valueOf(hash).add(hash < 0 ? BigInteger.ONE.shiftLeft(64) : BigInteger.ZERO);
+        assertEquals(unsigned.multiply(BigInteger.valueOf(bound)).shiftRight(64).intValueExact(),
+                Hashing.bounded(hash, bound));
     }
 }

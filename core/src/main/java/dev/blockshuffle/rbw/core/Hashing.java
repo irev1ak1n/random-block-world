@@ -37,7 +37,8 @@ public final class Hashing {
 
     /** Range [0, bound). */
     public static int bounded(long hash, int bound) {
-        return (int) Math.unsignedMultiplyHigh(hash, bound);
+        // Math.unsignedMultiplyHigh needs Java 18, and Minecraft 1.20 runs on 17.
+        return (int) (Math.multiplyHigh(hash, bound) + ((hash >> 63) & bound));
     }
 
     /** Range [0, 1). */

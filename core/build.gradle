@@ -3,6 +3,10 @@ plugins {
 }
 
 // version jars compile these sources directly; this project only tests them
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
 dependencies {
     compileOnly 'com.google.code.gson:gson:2.11.0'
 

@@ -350,7 +350,8 @@ class EngineTest {
                 sequential.put(pos[0] + "," + pos[1], chunk.blocks);
             }
             Collections.shuffle(positions, new Random(3));
-            try (var pool = Executors.newFixedThreadPool(8)) {
+            var pool = Executors.newFixedThreadPool(8);
+            try {
                 List<Future<FakeChunk>> futures = new ArrayList<>();
                 for (int[] pos : positions) {
                     futures.add(pool.submit(() -> {
@@ -363,6 +364,8 @@ class EngineTest {
                     FakeChunk chunk = future.get();
                     assertArrayEquals(sequential.get(chunk.chunkX + "," + chunk.chunkZ), chunk.blocks, mode.id());
                 }
+            } finally {
+                pool.shutdown();
             }
         }
     }
