@@ -1,0 +1,74 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      accept_eula:
+        description: "Start real servers (you accept https://aka.ms/MinecraftEULA)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # Gradle runs on the last one listed
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build --continue
+      - run: python3 tools/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: dist/
+
+  versions:
+    if: ${{ inputs.accept_eula }}
+    needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "matrix=$(jq -c keys_unsorted versions.json)" >> "$GITHUB_OUTPUT"
+
+  server:
+    if: ${{ inputs.accept_eula }}
+    needs: versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ${{ fromJson(needs.versions.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - uses: actions/download-artifact@v4
+        with:
+          name: jars
+          path: dist/
+      - run: python3 tools/smoke.py ${{ matrix.minecraft }}
+        env:
+          ACCEPT_MINECRAFT_EULA: "true"
