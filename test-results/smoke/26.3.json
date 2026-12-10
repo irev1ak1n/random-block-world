@@ -1,7 +1,7 @@
 {
  "minecraft": "26.3",
  "jar": "random-block-world-1.1.0+mc26.3.jar",
- "sha256": "bc0e7fe321cf55a8a90abd87674e8f82dd1ca6b1fea3d4f593b1ea31240afb67",
+ "sha256": "188a57d24b7c5624070a63a1c477d41f5a29db5a8ed69e2421fec346dfcdc95c",
  "passed": true,
  "checks": {
   "metadata lists this version": true,

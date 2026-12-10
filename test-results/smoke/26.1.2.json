@@ -1,7 +1,7 @@
 {
  "minecraft": "26.1.2",
  "jar": "random-block-world-1.1.0+mc26.1-26.2.jar",
- "sha256": "695131db26198147ff73cf47e7c4a7f6897224a36336daa4ddcd776fcffe220c",
+ "sha256": "df637920cc004c7e3b8dde4d5b606e6068a9451896e500d4a022a98176bc7a9b",
  "passed": true,
  "checks": {
   "metadata lists this version": true,
