@@ -1,7 +1,7 @@
 {
  "minecraft": "1.21.11",
  "jar": "random-block-world-1.1.0+mc1.21.11.jar",
- "sha256": "c96795efde1ae0918778efe940b6ffb16ab40f8f9460cc634ad00333780856a1",
+ "sha256": "1da870e90e210bcc138e245bb00cbbd37aadcae04bd65f6c3808ad12b22c0274",
  "passed": true,
  "checks": {
   "metadata lists this version": true,

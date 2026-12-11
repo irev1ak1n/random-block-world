@@ -532,18 +532,6 @@
    "detail": "System chat: 1280, -64, 1280 in minecraft:overworld: minecraft:bedrock\nSystem chat: chunk was not randomized\nSystem chat: this dimension is currently not randomized"
   },
   {
-   "scenario": "client",
-   "check": "scenario",
-   "skipped": true,
-   "detail": "no mineflayer support for this version"
-  },
-  {
-   "scenario": "spawn_survival",
-   "check": "scenario",
-   "skipped": true,
-   "detail": "no mineflayer support for this version"
-  },
-  {
    "scenario": "structures",
    "check": "minecraft:stronghold: blocks inside its pieces are preserved",
    "passed": true,
@@ -566,18 +554,6 @@
    "check": "minecraft:fortress: surrounding terrain is still randomized",
    "passed": true,
    "detail": "2554940/2562066"
-  },
-  {
-   "scenario": "end_portal_and_spawner",
-   "check": "scenario",
-   "skipped": true,
-   "detail": "no mineflayer support for this version"
-  },
-  {
-   "scenario": "nether_travel",
-   "check": "scenario",
-   "skipped": true,
-   "detail": "no mineflayer support for this version"
   },
   {
    "scenario": "persistence",
@@ -680,6 +656,198 @@
    "check": "no errors during settings checks",
    "passed": true,
    "detail": "[]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "balanced_chaos, seed 8675309: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20.0 at [12.5, 64.0, 78.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "balanced_chaos, seed 1: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20.0 at [167.5, 75.0, 165.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "balanced_chaos, seed -424242: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20.0 at [7.5, 72.0, 5.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "progression_safe, seed 8675309: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20.0 at [19.5, 64.0, 70.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "progression_safe, seed 1: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20.0 at [152.5, 70.0, 166.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "progression_safe, seed -424242: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20.0 at [-8.5, 72.0, 6.5]"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "stronghold has all twelve End portal frames",
+   "passed": true,
+   "detail": "12"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "portal room silverfish spawner is present",
+   "passed": true,
+   "detail": "[(1411, -18, 822)]"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "placing eyes activates the End portal",
+   "passed": true,
+   "detail": "System chat: Test passed"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "protected spawner still spawns mobs",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "walking into the portal reaches the End",
+   "passed": true,
+   "detail": "minecraft:the_end"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "no errors during portal and spawner checks",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "a lit obsidian frame becomes a portal",
+   "passed": true,
+   "detail": "System chat: Test passed"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "the portal takes the player to the Nether",
+   "passed": true,
+   "detail": "minecraft:the_nether"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "an exit portal exists at the destination",
+   "passed": true,
+   "detail": "[6, 71, 12] System chat: Test passed System chat: Test passed. Count: 1"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "the exit portal leads back to the Overworld",
+   "passed": true,
+   "detail": "minecraft:overworld"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "no errors during Nether travel",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "client",
+   "check": "unmodded client joins and receives chunks",
+   "passed": true,
+   "detail": "49 chunks"
+  },
+  {
+   "scenario": "client",
+   "check": "non-operator is not offered the command",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "client",
+   "check": "non-operator cannot run the command",
+   "passed": true,
+   "detail": "['{\"color\":\"red\",\"extra\":[{\"translate\":\"command.unknown.command\"}],\"text\":\"\"}', '{\"color\":\"red\",\"extra\":[{\"color\":\"gray\",\"click_event\":{\"action\":\"suggest_command\",\"command\":\"/randomblocks disable\"},\"extra\":[{\"underlined\":true,\"color\":\"red\",\"text\":\"randomblocks disable\"},{\"italic\":true,\"color\":\"red\",\"translate\":\"command.context.here\"}],\"text\":\"\"}],\"text\":\"\"}']"
+  },
+  {
+   "scenario": "client",
+   "check": "operator is offered the command",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "client",
+   "check": "client can place a block",
+   "passed": true,
+   "detail": "System chat: Test passed"
+  },
+  {
+   "scenario": "client",
+   "check": "client can break a block",
+   "passed": true,
+   "detail": "System chat: Test passed"
+  },
+  {
+   "scenario": "client",
+   "check": "block changes are synchronized to other players",
+   "passed": true,
+   "detail": "{'name': 'cobblestone', 'properties': {}}"
+  },
+  {
+   "scenario": "client",
+   "check": "client terrain matches server terrain",
+   "passed": true,
+   "detail": "27 positions, mismatches []"
+  },
+  {
+   "scenario": "client",
+   "check": "clients survive exploration and rapid teleports",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "client",
+   "check": "server keeps running after disconnects during generation",
+   "passed": true,
+   "detail": "System chat: chunks randomized: 2168, skipped: 0, failed: 0\nSystem chat: blocks examined: 51808309, replaced: 51616447, kept by structures: 63307, budget fallbacks: 458362\nSystem chat: average time per chunk: 16.773 ms"
+  },
+  {
+   "scenario": "client",
+   "check": "no server errors during multiplayer session",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "client",
+   "check": "a player who left can reconnect and receives chunks",
+   "passed": true,
+   "detail": "45 chunks"
+  },
+  {
+   "scenario": "client",
+   "check": "player-placed block persisted",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "client",
+   "check": "player-broken block persisted",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "client",
+   "check": "all saved regions parse after multiplayer exploration",
+   "passed": true,
+   "detail": "1541 full chunks"
   }
  ]
 }
