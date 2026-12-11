@@ -652,6 +652,13 @@ def scenario_client(run):
         run.check("server keeps running after disconnects during generation",
                   "failed: 0" in stats, stats)
         run.check("no server errors during multiplayer session", not exceptions(server), exceptions(server)[:5])
+        again = Bot("Alice", server)
+        bots.append(again)
+        time.sleep(6)
+        rejoined = again.state()
+        run.check("a player who left can reconnect and receives chunks",
+                  rejoined["chunksReceived"] > 20 and not again.kicked(), f"{rejoined['chunksReceived']} chunks")
+        again.quit()
         bob.quit()
         server.command("save-all flush", timeout=900)
         server.stop()
