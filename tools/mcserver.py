@@ -124,6 +124,7 @@ class Server:
         (self.dir / "eula.txt").write_text("eula=true\n")
         properties = {
             "online-mode": "false",
+            "white-list": "false",
             "server-ip": "127.0.0.1",
             "server-port": str(self.port),
             "level-seed": "8675309",
