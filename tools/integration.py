@@ -159,15 +159,19 @@ def check_unchanged(run, label, before, server, dimension):
 HARDWARE_REPORT = ("oshi.", "registry Perflib", "com.sun.jna.platform.win32.Win32Exception")
 
 
+# Log entries that come from Mojang's services or from the test killing a client, not from the mod
+IGNORED_ENTRIES = ("[Yggdrasil Key Fetcher/", "[Minecraft Services Discovery/", "Failed to deliver packet")
+
+
 def exceptions(server):
     pattern = re.compile(r"Exception|/ERROR\]|mismatch|could not randomize")
-    found, blocked_by_mojang = [], False
+    found, ignored = [], False
     for line in server.lines:
-        # Mojang sometimes refuses the key and discovery downloads, so skip those entries and their stack traces.
+        # stack traces follow their entry, so an ignored entry hides them too
         if re.match(r"\[\d\d:\d\d:\d\d", line):
-            blocked_by_mojang = "[Yggdrasil Key Fetcher/" in line or "[Minecraft Services Discovery/" in line
+            ignored = any(known in line for known in IGNORED_ENTRIES)
         # verbose mixin logging names methods after the exceptions they return
-        if (not blocked_by_mojang and pattern.search(line) and ".mixins.json:" not in line
+        if (not ignored and pattern.search(line) and ".mixins.json:" not in line
                 and not any(known in line for known in HARDWARE_REPORT)):
             found.append(line)
     return found
