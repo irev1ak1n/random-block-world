@@ -17,8 +17,9 @@ Full path: `D:\random-block-world\dist\`
    newer on 1.21.11 and 0.19.3 or newer on 26.3.
 2. Put **Fabric API** (version above) and the mod jar in the `mods` folder of the
    profile. Use only the jar for your version.
-3. Start the game. The mod works in single player and on a server. Players need
-   no mod to join a server.
+3. Start the game. Automated tests ran on dedicated servers with unmodified
+   clients, so a server is the verified setup and players need no mod. Single
+   player (the mod in your own client) has not been tested yet; please say if it misbehaves.
 4. Create a **new world**. Only chunks generated after the mod loads are
    randomized, so existing explored areas stay as they were.
 
