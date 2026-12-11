@@ -161,9 +161,16 @@ HARDWARE_REPORT = ("oshi.", "registry Perflib", "com.sun.jna.platform.win32.Win3
 
 def exceptions(server):
     pattern = re.compile(r"Exception|/ERROR\]|mismatch|could not randomize")
-    # verbose mixin logging names methods after the exceptions they return
-    return [line for line in server.lines if pattern.search(line) and ".mixins.json:" not in line
-            and not any(known in line for known in HARDWARE_REPORT)]
+    found, blocked_by_mojang = [], False
+    for line in server.lines:
+        # Mojang sometimes refuses the sign-in key download, so skip that entry and its stack trace.
+        if re.match(r"\[\d\d:\d\d:\d\d", line):
+            blocked_by_mojang = "[Yggdrasil Key Fetcher/" in line
+        # verbose mixin logging names methods after the exceptions they return
+        if (not blocked_by_mojang and pattern.search(line) and ".mixins.json:" not in line
+                and not any(known in line for known in HARDWARE_REPORT)):
+            found.append(line)
+    return found
 
 
 def locate(server, dimension, structure):
