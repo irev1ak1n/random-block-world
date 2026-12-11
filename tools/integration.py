@@ -163,9 +163,9 @@ def exceptions(server):
     pattern = re.compile(r"Exception|/ERROR\]|mismatch|could not randomize")
     found, blocked_by_mojang = [], False
     for line in server.lines:
-        # Mojang sometimes refuses the sign-in key download, so skip that entry and its stack trace.
+        # Mojang sometimes refuses the key and discovery downloads, so skip those entries and their stack traces.
         if re.match(r"\[\d\d:\d\d:\d\d", line):
-            blocked_by_mojang = "[Yggdrasil Key Fetcher/" in line
+            blocked_by_mojang = "[Yggdrasil Key Fetcher/" in line or "[Minecraft Services Discovery/" in line
         # verbose mixin logging names methods after the exceptions they return
         if (not blocked_by_mojang and pattern.search(line) and ".mixins.json:" not in line
                 and not any(known in line for known in HARDWARE_REPORT)):
