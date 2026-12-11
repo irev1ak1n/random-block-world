@@ -5,7 +5,7 @@ const readline = require('readline')
 const { Vec3 } = require('vec3')
 
 const [, , username, version, port] = process.argv
-const bot = mineflayer.createBot({ host: '127.0.0.1', port: Number(port), username, version, auth: 'offline' })
+const bot = mineflayer.createBot({ host: '127.0.0.1', port: Number(port), username, version, auth: 'offline', checkTimeoutInterval: 300000 })
 
 const send = (message) => process.stdout.write(JSON.stringify(message) + '\n')
 let commandNames = []
