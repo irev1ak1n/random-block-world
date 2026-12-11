@@ -930,7 +930,8 @@ def scenario_settings(run):
     protected = lambda name: name.endswith("_log") or name.endswith("coal_ore") or name.endswith("iron_ore")         or name.endswith("diamond_ore") or name in ("minecraft:obsidian", "minecraft:gravel")
     reference = full_chunks(vanilla, OVERWORLD, box)
     result = full_chunks(safe, OVERWORLD, box)
-    # Only original positions count, since more may be placed. Trees move, so the bar is low.
+    # More may be placed as replacements, so only losses matter. Even vanilla moves trees between
+    # runs, so logs are counted while ores and gravel are compared position by position.
     total, survived = Counter(), Counter()
     for key, chunk in reference.items():
         now = dict(result[key].blocks())
@@ -938,10 +939,11 @@ def scenario_settings(run):
             if protected(name):
                 total[name] += 1
                 survived[name] += now.get(position) == name
-    kept = {n.removeprefix("minecraft:"): round(survived[n] / count, 3) for n, count in sorted(total.items())
-            if count >= 500}
+    amounts = Counter(n for c in result.values() for _, n in c.blocks() if protected(n))
+    kept = {n.removeprefix("minecraft:"): round((amounts[n] if n.endswith("_log") else survived[n]) / count, 3)
+            for n, count in sorted(total.items()) if count >= 500}
     run.check("progression_safe keeps logs, early ores, obsidian and gravel (tag rules work in game)",
-              len(kept) >= 4 and min(kept.values()) > 0.4, f"share of vanilla positions kept: {kept}")
+              len(kept) >= 4 and min(kept.values()) > 0.8, f"share of vanilla kept: {kept}")
 
     weighted, _, after_reload = generate("weighted", config(
         mode="weighted", whitelist=["gold_block", "diamond_block", "emerald_block"],
