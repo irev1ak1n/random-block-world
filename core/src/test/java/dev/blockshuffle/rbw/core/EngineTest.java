@@ -264,6 +264,46 @@ class EngineTest {
     }
 
     @Test
+    void protectedBlocksSurviveEverySeedAndPreset() {
+        int[] protectedIds = {Fixtures.BEDROCK, Fixtures.SPAWNER, Fixtures.index("end_portal_frame"), Fixtures.LECTERN};
+        for (Preset preset : Preset.values()) {
+            // Custom starts with no protected blocks; the player lists them.
+            if (preset == Preset.CUSTOM) {
+                continue;
+            }
+            for (int seed = 0; seed < 60; seed++) {
+                DimensionPlan p = plan(new Fixtures.Settings(DimensionSettings.of(preset)).seed("s" + seed).build());
+                FakeChunk chunk = new FakeChunk(seed, -seed, -64, 64).fill(STONE);
+                java.util.Map<Integer, Integer> placed = new java.util.HashMap<>();
+                for (int i = 0; i < 200; i++) {
+                    int id = protectedIds[i % protectedIds.length];
+                    int x = (i * 7) % 16;
+                    int z = (i * 13) % 16;
+                    int y = -60 + (i * 3) % 60;
+                    chunk.put(x, y, z, id);
+                    placed.put(chunk.at(x, y, z), id);
+                }
+                ChunkRandomizer.randomize(p, chunk, List.of());
+                for (var entry : placed.entrySet()) {
+                    assertEquals(entry.getValue(), chunk.blocks[entry.getKey()], preset.id() + " seed " + seed);
+                }
+                // Extreme chaos may hand out unbreakable and block entity blocks on purpose.
+                if (preset == Preset.EXTREME_CHAOS) {
+                    continue;
+                }
+                int expected = placed.size();
+                int found = 0;
+                for (int block : chunk.blocks) {
+                    for (int id : protectedIds) {
+                        found += block == id ? 1 : 0;
+                    }
+                }
+                assertEquals(expected, found, preset.id() + " seed " + seed);
+            }
+        }
+    }
+
+    @Test
     void randomizerKeepsStructureBoxes() {
         DimensionPlan p = plan(settings().build());
         FakeChunk chunk = new FakeChunk(-1, -1, 0, 32).fill(STONE);

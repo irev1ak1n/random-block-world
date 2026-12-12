@@ -62,6 +62,11 @@ public final class ChunkProcessor {
             try (McChunkView view = new McChunkView(proto, generation.catalog(),
                     rules.settings().randomizeOrientation())) {
                 result = ChunkRandomizer.randomize(rules, view, boxes, towers.pillars());
+                if (view.conflicts() > 0) {
+                    runtime.stats().recordConflicts(view.conflicts());
+                    RandomBlockWorld.LOGGER.warn("{} blocks in chunk {} changed during randomization and were kept",
+                            view.conflicts(), chunk.getPos());
+                }
             } finally {
                 // In finally so heightmaps match the blocks even after a failure.
                 Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING,

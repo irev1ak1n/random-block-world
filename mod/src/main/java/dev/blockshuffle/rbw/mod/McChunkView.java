@@ -31,6 +31,7 @@ final class McChunkView implements ChunkView, AutoCloseable {
 
     private int lastId;
     private BlockState lastState;
+    private int conflicts;
 
     McChunkView(ProtoChunk chunk, BlockCatalog catalog, boolean randomizeOrientation) {
         this.chunk = chunk;
@@ -119,6 +120,12 @@ final class McChunkView implements ChunkView, AutoCloseable {
     public void set(int localX, int y, int localZ, int block, long variantHash) {
         BlockState state = catalog.stateFor(block, randomizeOrientation, variantHash);
         BlockState previous = section(y).setBlockState(localX, y & 15, localZ, state, false);
+        if (previous != lastState) {
+            // Someone else wrote here since the read, so their block wins.
+            section(y).setBlockState(localX, y & 15, localZ, previous, false);
+            conflicts++;
+            return;
+        }
 
         int index = SectionPos.blockToSectionCoord(y) - ChunkCompat.minSectionY(chunk);
         ShortList pending = chunk.getPostProcessing()[index];
@@ -142,6 +149,10 @@ final class McChunkView implements ChunkView, AutoCloseable {
                 chunk.setBlockEntity(entity);
             }
         }
+    }
+
+    int conflicts() {
+        return conflicts;
     }
 
     ChunkAccess chunk() {

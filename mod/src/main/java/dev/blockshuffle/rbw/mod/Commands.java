@@ -283,7 +283,7 @@ final class Commands {
     private static int stats(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Stats.Snapshot stats = runtime().stats().snapshot();
         say(context, "chunks randomized: " + stats.chunks() + ", skipped: " + stats.skipped()
-                + ", failed: " + stats.failures());
+                + ", failed: " + stats.failures() + ", write conflicts: " + stats.conflicts());
         say(context, "blocks examined: " + stats.examined() + ", replaced: " + stats.replaced()
                 + ", kept by structures: " + stats.keptByStructure() + ", budget fallbacks: "
                 + stats.budgetFallbacks());
