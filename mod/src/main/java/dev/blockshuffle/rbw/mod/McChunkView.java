@@ -111,6 +111,11 @@ final class McChunkView implements ChunkView, AutoCloseable {
     }
 
     @Override
+    public boolean holdsFluid(int localX, int y, int localZ) {
+        return !lastState.getFluidState().isEmpty();
+    }
+
+    @Override
     public void set(int localX, int y, int localZ, int block, long variantHash) {
         BlockState state = catalog.stateFor(block, randomizeOrientation, variantHash);
         BlockState previous = section(y).setBlockState(localX, y & 15, localZ, state, false);

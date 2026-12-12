@@ -18,5 +18,10 @@ public interface ChunkView {
 
     boolean isUpperHalf(int localX, int y, int localZ);
 
+    /** Whether the block just read has fluid in it, like a waterlogged slab. */
+    default boolean holdsFluid(int localX, int y, int localZ) {
+        return false;
+    }
+
     void set(int localX, int y, int localZ, int block, long variantHash);
 }

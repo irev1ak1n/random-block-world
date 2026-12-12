@@ -18,10 +18,7 @@ public enum Preset {
     public static final List<String> ESSENTIAL_BLOCKS = List.of(
             "minecraft:end_portal_frame", "minecraft:end_portal", "minecraft:end_gateway",
             "minecraft:nether_portal", "minecraft:spawner", "minecraft:trial_spawner",
-            "minecraft:vault", "minecraft:bedrock");
-
-    private static final List<String> CORE_STRUCTURES = List.of(
-            "minecraft:stronghold", "minecraft:fortress", "minecraft:bastion_remnant", "minecraft:end_city");
+            "minecraft:vault", "minecraft:bedrock", "minecraft:reinforced_deepslate");
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
@@ -49,22 +46,14 @@ public enum Preset {
         return List.copyOf(blocks);
     }
 
+    /** Structures keep their shape and get new materials; players can still list some to leave alone. */
     public List<String> protectedStructures() {
-        return switch (this) {
-            case PROGRESSION_SAFE -> {
-                List<String> structures = new ArrayList<>(CORE_STRUCTURES);
-                structures.addAll(List.of("minecraft:trial_chambers", "#minecraft:village",
-                        "#minecraft:ruined_portal"));
-                yield List.copyOf(structures);
-            }
-            case BALANCED_CHAOS -> CORE_STRUCTURES;
-            case EXTREME_CHAOS, CUSTOM -> List.of();
-        };
+        return List.of();
     }
 
     public Set<Trait> keptTraits() {
         return switch (this) {
-            case EXTREME_CHAOS -> EnumSet.of(Trait.AIR);
+            case EXTREME_CHAOS -> EnumSet.of(Trait.AIR, Trait.FLUID);
             case PROGRESSION_SAFE, BALANCED_CHAOS, CUSTOM ->
                     EnumSet.of(Trait.AIR, Trait.FLUID, Trait.BLOCK_ENTITY, Trait.TECHNICAL);
         };

@@ -129,6 +129,7 @@ final class Fixtures {
         final int[] blocks;
         final List<Integer> writes = new ArrayList<>();
         final boolean[] upper;
+        final java.util.Set<Integer> fluidLogged = new java.util.HashSet<>();
 
         FakeChunk(int chunkX, int chunkZ, int minY, int height) {
             this.chunkX = chunkX;
@@ -150,6 +151,11 @@ final class Fixtures {
 
         void put(int x, int y, int z, int block) {
             blocks[at(x, y, z)] = block;
+        }
+
+        @Override
+        public boolean holdsFluid(int x, int y, int z) {
+            return fluidLogged.contains(at(x, y, z));
         }
 
         @Override

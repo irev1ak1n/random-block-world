@@ -13,6 +13,11 @@ public final class ChunkRandomizer {
     }
 
     public static Result randomize(DimensionPlan plan, ChunkView chunk, List<Box> protectedBoxes) {
+        return randomize(plan, chunk, protectedBoxes, List.of());
+    }
+
+    public static Result randomize(DimensionPlan plan, ChunkView chunk, List<Box> protectedBoxes,
+                                   List<Pillar> pillars) {
         if (plan.settings().intensity() <= 0) {
             return Result.NONE;
         }
@@ -21,6 +26,10 @@ public final class ChunkRandomizer {
         Box[] boxes = protectedBoxes.stream()
                 .filter(box -> box.intersectsChunk(chunk.chunkX(), chunk.chunkZ()))
                 .toArray(Box[]::new);
+        Pillar[] cores = pillars.stream()
+                .filter(pillar -> pillar.intersectsChunk(chunk.chunkX(), chunk.chunkZ()))
+                .toArray(Pillar[]::new);
+        boolean keepsFluid = plan.settings().keptTraits().contains(Trait.FLUID);
         int budget = plan.settings().maxExpensivePerChunk();
         boolean replacesAir = !plan.settings().keptTraits().contains(Trait.AIR);
         // Plants must not outlive replaced soil, so the layer below is remembered.
@@ -51,8 +60,12 @@ public final class ChunkRandomizer {
                     examined++;
                     int worldX = baseX + x;
                     int worldZ = baseZ + z;
-                    if (isInside(boxes, worldX, y, worldZ)) {
+                    if (isInside(boxes, worldX, y, worldZ) || isCore(cores, worldX, y, worldZ)) {
                         keptByStructure++;
+                        continue;
+                    }
+                    // A waterlogged block would lose its water if it were swapped.
+                    if (keepsFluid && chunk.holdsFluid(x, y, z)) {
                         continue;
                     }
                     if (!(supportReplaced && plan.isSupportDependent(original))) {
@@ -83,6 +96,15 @@ public final class ChunkRandomizer {
             }
         }
         return new Result(examined, replaced, keptByStructure, fallbacks);
+    }
+
+    private static boolean isCore(Pillar[] pillars, int x, int y, int z) {
+        for (Pillar pillar : pillars) {
+            if (pillar.isCore(x, y, z)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isInside(Box[] boxes, int x, int y, int z) {
