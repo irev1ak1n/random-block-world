@@ -227,7 +227,7 @@ class EngineTest {
         assertFalse(plan(DimensionSettings.of(Preset.PROGRESSION_SAFE)).isReplaceable(Fixtures.LOG));
         assertTrue(plan(DimensionSettings.of(Preset.BALANCED_CHAOS)).isReplaceable(Fixtures.LOG));
         assertFalse(plan(DimensionSettings.of(Preset.BALANCED_CHAOS)).isReplaceable(Fixtures.WATER));
-        assertTrue(plan(DimensionSettings.of(Preset.EXTREME_CHAOS)).isReplaceable(Fixtures.WATER));
+        assertFalse(plan(DimensionSettings.of(Preset.EXTREME_CHAOS)).isReplaceable(Fixtures.WATER));
         assertTrue(plan(DimensionSettings.of(Preset.CUSTOM)).isReplaceable(Fixtures.BEDROCK));
     }
 
@@ -280,6 +280,57 @@ class EngineTest {
                 }
             }
         }
+    }
+
+    @Test
+    void presetsNoLongerProtectWholeStructures() {
+        for (Preset preset : Preset.values()) {
+            assertTrue(preset.protectedStructures().isEmpty(), preset.id());
+        }
+    }
+
+    @Test
+    void pillarShellChangesButCoreStaysObsidian() {
+        DimensionPlan p = plan(settings().build());
+        Pillar pillar = new Pillar(8, 8, 3, 30);
+        FakeChunk chunk = new FakeChunk(0, 0, 0, 40).fill(STONE);
+        ChunkRandomizer.randomize(p, chunk, List.of(), List.of(pillar));
+        int core = 0;
+        int shellChanged = 0;
+        int shell = 0;
+        for (int x = 0; x < 16; x++) {
+            for (int y = 0; y < 30; y++) {
+                for (int z = 0; z < 16; z++) {
+                    int dx = x - 8;
+                    int dz = z - 8;
+                    if (dx * dx + dz * dz > 10) {
+                        continue;
+                    }
+                    if (pillar.isCore(x, y, z)) {
+                        core++;
+                        assertEquals(STONE, chunk.get(x, y, z));
+                    } else {
+                        shell++;
+                        shellChanged += chunk.get(x, y, z) != STONE ? 1 : 0;
+                    }
+                }
+            }
+        }
+        assertTrue(core > 0 && shell > 0);
+        assertTrue(shellChanged > shell * 0.8, shellChanged + "/" + shell);
+        // Every column of the tower keeps a core, and its rim is never core.
+        assertFalse(pillar.isCore(8 + 3, 10, 8));
+        assertFalse(pillar.isCore(8, 29, 8));
+        assertTrue(pillar.isCore(8, 28, 8));
+    }
+
+    @Test
+    void waterloggedBlocksKeepTheirWater() {
+        DimensionPlan p = plan(settings().build());
+        FakeChunk chunk = new FakeChunk(0, 0, 0, 8).fill(STONE);
+        chunk.fluidLogged.add(chunk.at(4, 3, 4));
+        ChunkRandomizer.randomize(p, chunk, List.of());
+        assertEquals(STONE, chunk.get(4, 3, 4));
     }
 
     @Test

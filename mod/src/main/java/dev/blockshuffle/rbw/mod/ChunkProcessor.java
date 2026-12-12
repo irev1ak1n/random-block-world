@@ -9,6 +9,7 @@ import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -50,12 +51,17 @@ public final class ChunkProcessor {
             DimensionPlan rules = plan.get().rules();
             long start = System.nanoTime();
             List<Box> boxes = StructureProtection.boxes(level, chunk, rules.settings().protectedStructures(), starts);
+            EndTowers.Protection towers = EndTowers.of(level, PosCompat.x(chunk.getPos()), PosCompat.z(chunk.getPos()));
+            if (!towers.boxes().isEmpty()) {
+                boxes = new ArrayList<>(boxes);
+                boxes.addAll(towers.boxes());
+            }
             // Marked before writing so a chunk saved mid-pass is never processed twice.
             ChunkMarks.set(proto, rules.fingerprint());
             ChunkRandomizer.Result result;
             try (McChunkView view = new McChunkView(proto, generation.catalog(),
                     rules.settings().randomizeOrientation())) {
-                result = ChunkRandomizer.randomize(rules, view, boxes);
+                result = ChunkRandomizer.randomize(rules, view, boxes, towers.pillars());
             } finally {
                 // In finally so heightmaps match the blocks even after a failure.
                 Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING,
