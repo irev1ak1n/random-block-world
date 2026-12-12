@@ -32,7 +32,7 @@ Valid at the top level and inside a `dimensions` entry.
 | `blacklist` | list | `[]` | These never appear |
 | `protectedBlocks` | list | `[]` | Added to the preset: never replaced |
 | `unprotectedBlocks` | list | `[]` | Removed from the preset's protected list |
-| `protectedStructures` | list | `[]` | Added: structure ids or tags whose pieces are kept |
+| `protectedStructures` | list | `[]` | Structure ids or tags whose pieces are kept as generated. Off by default: structures are randomized |
 | `unprotectedStructures` | list | `[]` | Removed from the preset |
 | `weights` | object | `{}` | Block id or `#tag` to weight (0 to 1000000). Default weight is 1; 0 excludes |
 | `categoryWeights` | object | `{}` | Category to multiplier |
@@ -70,13 +70,23 @@ A whitelist replaces the `pool` category filter, but can never admit
 |---|---|---|---|---|
 | Essential blocks protected | yes | yes | yes | **no** |
 | Also protected | logs, coal, iron and diamond ores, obsidian, gravel | - | - | - |
-| Protected structures | stronghold, fortress, bastion, end city, trial chambers, villages, ruined portals | stronghold, fortress, bastion, end city | none | none |
-| Kept categories | air, fluids, block entities, technical | same | air | air, fluids, block entities, technical |
+| Protected structures | none (structures keep their shape and get new materials) | none | none | none |
+| Kept categories | air, fluids, block entities, technical | same | air, fluids | air, fluids, block entities, technical |
 | Extra pool categories | ticking | ticking, light | ticking, light, falling, redstone, hazards, non-full, block entities, unbreakable | ticking, light |
 | Expensive budget per chunk | 1024 | 4096 | 16384 | 4096 |
 
 Essential blocks: End portal frame, End portal, End gateway, Nether portal,
-spawner, trial spawner, vault, bedrock.
+spawner, trial spawner, vault, bedrock, reinforced deepslate.
+
+Every structure (strongholds, fortresses, bastions, villages, ancient cities, End
+cities and the rest) is randomized like the terrain around it. Its shape stays
+the same, and so do water, lava, waterlogged blocks, block entities and the
+essential blocks above.
+
+The ten obsidian towers in the End keep a solid obsidian core: only the outermost
+layer of each tower (its rim and its top layer) is randomized. The bedrock under
+each End crystal and the iron cage around it are never changed, so the dragon
+cannot break the towers apart.
 
 **No preset is proven to produce a completable world.** `progression_safe` keeps
 the main resources where vanilla put them; it has not been play-tested from

@@ -701,27 +701,36 @@ def scenario_spawn_survival(run):
 def structure_boxes(chunks, structure):
     boxes = []
     for chunk in chunks.values():
-        start = chunk.nbt.get("structures", {}).get("starts", {}).get(structure)
-        if start:
-            boxes += [tuple(child["BB"]) for child in start.get("Children", [])]
+        for name, start in chunk.nbt.get("structures", {}).get("starts", {}).items():
+            if start and name.startswith(structure):
+                boxes += [tuple(child["BB"]) for child in start.get("Children", [])]
     return boxes
 
 
 # vanilla picks wall variants at random, and the picks shift between runs
 STRONGHOLD_BRICKS = {"minecraft:stone_bricks", "minecraft:mossy_stone_bricks",
                      "minecraft:cracked_stone_bricks", "minecraft:infested_stone_bricks"}
+KEPT_BLOCKS = ESSENTIAL | {"minecraft:reinforced_deepslate"}
+# (dimension, id to locate, id prefix in the saved chunks, must contain a protected block)
+STRUCTURE_TARGETS = [
+    (OVERWORLD, "minecraft:stronghold", "minecraft:stronghold", True),
+    (NETHER, "minecraft:fortress", "minecraft:fortress", True),
+    (NETHER, "minecraft:bastion_remnant", "minecraft:bastion_remnant", False),
+    (OVERWORLD, "#minecraft:village", "minecraft:village", False),
+    (OVERWORLD, "minecraft:ancient_city", "minecraft:ancient_city", False),
+    (END, "minecraft:end_city", "minecraft:end_city", False),
+]
 
 
 def scenario_structures(run):
-    targets = [(OVERWORLD, "minecraft:stronghold"), (NETHER, "minecraft:fortress")]
     vanilla = run.server("structures-vanilla", mod=False).setup()
     vanilla.start()
     quiet(vanilla)
     areas = {}
-    for dimension, structure in targets:
-        x, z = locate(vanilla, dimension, structure)
-        areas[structure] = (dimension, (x >> 4) - 6, (z >> 4) - 6, (x >> 4) + 6, (z >> 4) + 6)
-        vanilla.forceload(*areas[structure][1:], dimension=dimension)
+    for dimension, locate_id, prefix, _ in STRUCTURE_TARGETS:
+        x, z = locate(vanilla, dimension, locate_id)
+        areas[prefix] = (dimension, (x >> 4) - 6, (z >> 4) - 6, (x >> 4) + 6, (z >> 4) + 6)
+        vanilla.forceload(*areas[prefix][1:], dimension=dimension)
     vanilla.command("save-all flush", timeout=900)
     vanilla.stop()
     modded = run.server("structures-modded").setup()
@@ -732,34 +741,161 @@ def scenario_structures(run):
     modded.command("save-all flush", timeout=900)
     modded.stop()
 
+    needs_kept = {prefix: kept for _, _, prefix, kept in STRUCTURE_TARGETS}
     for structure, (dimension, *box) in areas.items():
         reference = full_chunks(vanilla, dimension, box)
         result = full_chunks(modded, dimension, box)
         boxes = structure_boxes(reference, structure)
-        checked = differing = outside = outside_changed = 0
-        examples = Counter()
+        solid = changed = air_flips = positions = outside = outside_changed = 0
+        kept = kept_lost = fluids = fluids_lost = 0
+        lost_examples = Counter()
         for key, chunk in reference.items():
             other = dict(result[key].blocks())
             cx, cz = key[0] * 16, key[1] * 16
             local = [b for b in boxes if b[3] >= cx and b[0] <= cx + 15 and b[5] >= cz and b[2] <= cz + 15]
             for position, name in chunk.blocks():
-                if name in UNTOUCHED:
-                    continue
+                now = other.get(position, "minecraft:air")
+                if name in KEPT_BLOCKS:
+                    kept += 1
+                    kept_lost += now != name
+                    if now != name:
+                        lost_examples[(name, now, position)] += 1
+                elif name in FLUIDS:
+                    fluids += 1
+                    fluids_lost += now != name
                 px, py, pz = position
                 if any(b[0] <= px <= b[3] and b[1] <= py <= b[4] and b[2] <= pz <= b[5] for b in local):
-                    checked += 1
-                    now = other.get(position)
-                    if now != name and not {name, now} <= STRONGHOLD_BRICKS:
-                        differing += 1
-                        examples[(name, other.get(position))] += 1
-                elif name not in ESSENTIAL:
+                    positions += 1
+                    air_flips += (name in AIR) != (now in AIR)
+                    if name not in UNTOUCHED and name not in KEPT_BLOCKS:
+                        solid += 1
+                        changed += now != name and not {name, now} <= STRONGHOLD_BRICKS
+                elif name not in UNTOUCHED and name not in KEPT_BLOCKS:
                     outside += 1
-                    outside_changed += other.get(position) != name
-        run.check(f"{structure}: blocks inside its pieces are preserved",
-                  checked > 500 and differing <= checked * 0.005,
-                  f"{differing}/{checked} differ over {len(boxes)} pieces {examples.most_common(3)}")
+                    outside_changed += now != name
+        run.check(f"{structure}: found in the world", len(boxes) > 5, len(boxes))
+        run.check(f"{structure}: building materials are randomized", solid > 200 and changed > solid * 0.6,
+                  f"{changed}/{solid}")
+        run.check(f"{structure}: shape is unchanged", air_flips <= positions * 0.02, f"{air_flips}/{positions}")
+        run.check(f"{structure}: portal frames, spawners and bedrock are unchanged",
+                  kept_lost == 0 and (kept > 0 or not needs_kept[structure]), f"{kept_lost}/{kept} {lost_examples.most_common(3)}")
+        run.check(f"{structure}: water and lava are unchanged", fluids_lost <= fluids * 0.02,
+                  f"{fluids_lost}/{fluids}")
         run.check(f"{structure}: surrounding terrain is still randomized", outside_changed > outside * 0.8,
                   f"{outside_changed}/{outside}")
+
+
+TOWERS = 10
+
+
+def tower_tops(chunks):
+    return sorted(position for chunk in chunks.values() for position, name in chunk.blocks()
+                  if name == "minecraft:bedrock" and position[1] >= 70)
+
+
+def tower_disk(vanilla_blocks, top):
+    """Obsidian disk of one tower read from the vanilla world, as {(x, z)}."""
+    x, h, z = top
+    return {(x + dx, z + dz) for dx in range(-11, 12) for dz in range(-11, 12)
+            if vanilla_blocks.get((x + dx, h - 3, z + dz)) == "minecraft:obsidian"}
+
+
+def tower_report(vanilla_blocks, modded_blocks, tops):
+    """Counts what happened to the towers of a modded world compared with vanilla."""
+    report = Counter()
+    for top in tops:
+        x, h, z = top
+        disk = tower_disk(vanilla_blocks, top)
+        report["bedrock_lost"] += modded_blocks.get(top) != "minecraft:bedrock"
+        for (px, pz) in disk:
+            inner = all((px + dx, pz + dz) in disk for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            for y in range(0, h):
+                now = modded_blocks.get((px, y, pz), "minecraft:air")
+                if inner and y < h - 1:
+                    report["core"] += 1
+                    report["core_kept"] += now == "minecraft:obsidian"
+                elif vanilla_blocks.get((px, y, pz)) == "minecraft:obsidian":
+                    report["shell"] += 1
+                    report["shell_changed"] += now != "minecraft:obsidian"
+                    report["holes"] += now in AIR
+        report["columns"] += 1
+        report["columns_whole"] += all(modded_blocks.get((x, y, z)) == "minecraft:obsidian" for y in range(0, h - 1))
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                for dy in range(0, 4):
+                    if vanilla_blocks.get((x + dx, h + dy, z + dz)) == "minecraft:iron_bars":
+                        report["bars"] += 1
+                        report["bars_lost"] += modded_blocks.get((x + dx, h + dy, z + dz)) != "minecraft:iron_bars"
+    return report
+
+
+def scenario_end_towers(run):
+    box = (-4, -4, 3, 3)
+    vanilla = run.server("towers-vanilla", mod=False).setup()
+    vanilla.start()
+    quiet(vanilla)
+    vanilla.forceload(*box, dimension=END)
+    vanilla.command("save-all flush", timeout=900)
+    vanilla.stop()
+    vanilla_chunks = full_chunks(vanilla, END, box)
+    reference = {pos: name for chunk in vanilla_chunks.values() for pos, name in chunk.blocks()}
+    tops = tower_tops(vanilla_chunks)
+    run.check("vanilla End has ten towers", len(tops) == TOWERS, len(tops))
+
+    def read(server):
+        chunks = full_chunks(server, END, box)
+        return tower_tops(chunks), {pos: name for chunk in chunks.values() for pos, name in chunk.blocks()}
+
+    def judge(label, report, tops_after):
+        run.check(f"{label}: tower tops keep their bedrock",
+                  report["bedrock_lost"] == 0 and len(tops_after) == TOWERS,
+                  f"{report['bedrock_lost']} lost, {len(tops_after)} left")
+        run.check(f"{label}: obsidian core of every tower is intact",
+                  report["core"] > 1000 and report["core_kept"] == report["core"],
+                  f"{report['core_kept']}/{report['core']}")
+        run.check(f"{label}: every tower is obsidian from base to top in its middle",
+                  report["columns"] == TOWERS and report["columns_whole"] == TOWERS,
+                  f"{report['columns_whole']}/{report['columns']}")
+        run.check(f"{label}: cages keep their iron bars", report["bars"] > 0 and report["bars_lost"] == 0,
+                  f"{report['bars_lost']}/{report['bars']}")
+
+    modded = run.server("towers-modded").setup()
+    modded.start()
+    modded.forceload(*box, dimension=END)
+    crystals = modded.text("execute in minecraft:the_end run execute if entity @e[type=minecraft:end_crystal]")
+    found = re.search(r"count: (\d+)", crystals, re.I)
+    run.check("every tower has its End crystal", found and int(found.group(1)) == TOWERS, crystals)
+    modded.command("save-all flush", timeout=900)
+    modded.stop()
+    tops_after, blocks = read(modded)
+    generated = tower_report(reference, blocks, tops)
+    judge("generated", generated, tops_after)
+    run.check("generated: tower outer shell is randomized", generated["shell"] > 500
+              and generated["shell_changed"] > generated["shell"] * 0.8,
+              f"{generated['shell_changed']}/{generated['shell']}")
+    run.check("generated: tower shape matches vanilla", generated["holes"] == 0, generated["holes"])
+
+    # The dragon breaks every block it is not immune to, so sweep it through each tower.
+    modded.start()
+    modded.forceload(*box, dimension=END)
+    for rule in ("mobGriefing true", "mob_griefing true"):
+        modded.command(f"gamerule {rule}")
+    modded.command("execute in minecraft:the_end run summon minecraft:ender_dragon 0 120 0")
+    alive = modded.text("execute in minecraft:the_end run execute if entity @e[type=minecraft:ender_dragon]")
+    run.check("dragon is present for the fight", "Test passed" in alive, alive)
+    for x, h, z in tops:
+        for y in (h - 4, h - 14, h - 30):
+            for _ in range(10):
+                modded.command("execute in minecraft:the_end run tp @e[type=minecraft:ender_dragon] "
+                               f"{x + 0.5} {max(y, 20)} {z + 0.5}")
+                time.sleep(0.2)
+    modded.command("kill @e[type=minecraft:ender_dragon]")
+    modded.command("save-all flush", timeout=900)
+    modded.stop()
+    tops_after, blocks = read(modded)
+    swept = tower_report(reference, blocks, tops)
+    judge("after the dragon", swept, tops_after)
+    run.check("dragon really broke part of the outer shell", swept["holes"] > 0, swept["holes"])
 
 
 def scenario_end_portal_and_spawner(run):

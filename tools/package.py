@@ -1,7 +1,8 @@
-"""Usage: python tools/package.py  (after `gradlew build`; writes the release jars to dist/)"""
+"""Usage: python tools/package.py [versions...]  (after `gradlew build`; writes the release jars to dist/)"""
 import hashlib
 import json
 import shutil
+import sys
 import zipfile
 
 from mcserver import MOD_VERSION, ROOT, VERSIONS, built_jar
@@ -28,7 +29,8 @@ def label(versions):
 
 def main():
     groups = {}
-    for version in VERSIONS:
+    chosen = sys.argv[1:] or list(VERSIONS)
+    for version in chosen:
         groups.setdefault(code_hash(built_jar(version)), []).append(version)
     shutil.rmtree(DIST, ignore_errors=True)
     DIST.mkdir()
@@ -46,7 +48,7 @@ def main():
         manifest[name] = versions
         print(name)
     (DIST / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", newline="\n")
-    print(f"{len(manifest)} jars cover {len(VERSIONS)} versions")
+    print(f"{len(manifest)} jars cover {len(chosen)} versions")
 
 
 if __name__ == "__main__":

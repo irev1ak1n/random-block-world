@@ -19,7 +19,7 @@ Full path: `D:\random-block-world\dist\`
    profile. Use only the jar for your version.
 3. Start the game. Automated tests ran on dedicated servers with unmodified
    clients, so a server is the verified setup and players need no mod. Single
-   player (the mod in your own client) has not been tested yet; please say if it misbehaves.
+   player was checked by hand on 26.3. In single player keep render distance at 10 or less on a laptop.
 4. Create a **new world**. Only chunks generated after the mod loads are
    randomized, so existing explored areas stay as they were.
 
@@ -47,13 +47,19 @@ need operator rights (cheats on in single player): `/randomblocks help`.
    settings, go to the same coordinates, and compare.
 7. **Nether.** Light a portal. The destination should be reachable, with a return portal.
    Look for a fortress or bastion.
-8. **End.** Find a stronghold (`/locate structure minecraft:stronghold`). All 12
+8. **Structures.** Strongholds, fortresses, villages and the like are built from
+   random blocks but keep their layout. Lava, water, spawners and the 12 portal
+   frames stay unchanged.
+9. **End.** Find a stronghold (`/locate structure minecraft:stronghold`). All 12
    portal frames should be there. Place eyes of ender, step in, reach the End.
-9. **Building.** Place and break blocks. Sand and gravel should still fall.
+   The towers have a random outer layer; mine into one and you hit obsidian. The
+   crystals sit on bedrock and caged ones keep their iron bars. Fight the dragon:
+   the towers stay standing.
+10. **Building.** Place and break blocks. Sand and gravel should still fall.
    Torches, doors and redstone you place should work.
-10. **Save and quit.** Quit to the title, reopen the world: your builds are still there and there are no errors in the log.
-11. **Multiplayer (optional).** Join a second client. Both see the same terrain and each other's block changes.
-12. **Commands.** `/randomblocks inspect` while looking at a block, `/randomblocks stats`, `/randomblocks validate`.
+11. **Save and quit.** Quit to the title, reopen the world: your builds are still there and there are no errors in the log.
+12. **Multiplayer (optional).** Join a second client. Both see the same terrain and each other's block changes.
+13. **Commands.** `/randomblocks inspect` while looking at a block, `/randomblocks stats`, `/randomblocks validate`.
 
 Report anything odd with the version, preset, mode, seed and coordinates, plus
 `logs/latest.log`.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Structures are randomized instead of being protected whole. They keep their
+  shape; water, lava, waterlogged blocks, spawners, portal frames, bedrock and
+  other essential blocks stay as generated.
+- End towers keep a solid obsidian core under a randomized outer layer, so the
+  Ender Dragon cannot break them. Crystal bedrock and cages are kept.
+- `extreme_chaos` no longer replaces water and lava.
+
 ## 1.0.0
 
 First release, for Minecraft 1.21.10 and 1.21.11.
