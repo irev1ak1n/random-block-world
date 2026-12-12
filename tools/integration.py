@@ -1138,6 +1138,24 @@ def scenario_settings(run):
               (exceptions(server) + exceptions(unlisted))[:3])
 
 
+def scenario_protected_blocks(run):
+    """Vanilla drops or moves a few spawners between load orders, so only losses it does not explain count."""
+    from protected_probe import probe
+    for seed in (8675309, 424242):
+        report = probe(run.version, seed, 8)
+        # a world with no spawners at all would make the comparison empty
+        run.check(f"seed {seed}: vanilla generates protected blocks", report["counts"]["vanilla"] >= 10,
+                  report["counts"])
+        run.check(f"seed {seed}: no protected block is lost beyond vanilla's own variation",
+                  not report["unexplained_lost"], report["unexplained_lost"][:3])
+        run.check(f"seed {seed}: no spawner, vault or portal block is added",
+                  not report["unexplained_extra"], report["unexplained_extra"][:3])
+        run.check(f"seed {seed}: no write conflicts while randomizing", not report["conflict_lines"],
+                  report["conflict_lines"][:3])
+        print(f"  seed {seed}: vanilla varies by {report['vanilla_variation']} blocks between orders, "
+              f"{report['explained_lost']} modded losses match that", flush=True)
+
+
 SCENARIOS = {name[len("scenario_"):]: function for name, function in list(globals().items())
              if name.startswith("scenario_")}
 NEEDS_CLIENT = {"client", "spawn_survival", "end_portal_and_spawner", "nether_travel"}
