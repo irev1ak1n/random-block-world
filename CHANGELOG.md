@@ -8,6 +8,11 @@
 - End towers keep a solid obsidian core under a randomized outer layer, so the
   Ender Dragon cannot break them. Crystal bedrock and cages are kept.
 - `extreme_chaos` no longer replaces water and lava.
+- A block another thread wrote while a chunk was being randomized is now kept,
+  and `/randomblocks stats` counts these write conflicts. None showed up in testing.
+- Spawners that seemed to disappear between runs come from vanilla itself:
+  dungeon and mineshaft spawners move or vanish with chunk load order, with the
+  mod off too. The mod never removed one that vanilla had in the same order.
 
 ## 1.0.0
 

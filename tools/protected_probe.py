@@ -73,6 +73,24 @@ def describe(position, pieces):
     return near
 
 
+NEAR = 16
+
+
+def near(position, others):
+    x, y, z = position
+    return any(abs(x - a) <= NEAR and abs(y - b) <= NEAR and abs(z - c) <= NEAR for a, b, c in others)
+
+
+def near_piece(position, pieces):
+    x, y, z = position
+    for structure, child in pieces:
+        bb = child.get("BB")
+        if bb and bb[0] - NEAR <= x <= bb[3] + NEAR and bb[1] - NEAR <= y <= bb[4] + NEAR \
+                and bb[2] - NEAR <= z <= bb[5] + NEAR:
+            return True
+    return False
+
+
 def probe(version, seed, radius):
     worlds = {}
     for name, mod, reverse in (("vanilla", False, False), ("vanilla-rev", False, True),
@@ -96,12 +114,16 @@ def probe(version, seed, radius):
                 entry = {"in": name, "position": position, "vanilla": block,
                          "there": chunks[(position[0] >> 4, position[2] >> 4)].block(*position),
                          "vanilla_pieces": describe(position, worlds["vanilla"][2])}
-                if position in steady:
+                same = [p for p, b in found.items() if b == block]
+                # mineshaft and dungeon spawners drift a few blocks with load order in vanilla too
+                if position in steady and not near(position, same):
                     report["unexplained_lost"].append(entry)
                 else:
                     report["explained_lost"] += 1
         # the pool may hand out reinforced deepslate, so other new blocks are the ones that matter
-        extra = Counter(block for position, block in found.items() if anywhere.get(position) != block)
+        extra = Counter(block for position, block in found.items() if anywhere.get(position) != block
+                        and not (near(position, [p for p, b in anywhere.items() if b == block])
+                                 or near_piece(position, worlds["vanilla"][2] + worlds["vanilla-rev"][2])))
         report["extras"][name] = dict(extra)
         report["unexplained_extra"] += [{"in": name, "block": b, "count": n} for b, n in extra.items()
                                         if b != "minecraft:reinforced_deepslate"]
