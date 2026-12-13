@@ -24,7 +24,8 @@ final class Fixtures {
             block("lectern", Set.of(), Trait.BLOCK_ENTITY, Trait.POINT_OF_INTEREST),
             block("end_portal_frame", Set.of(), Trait.TECHNICAL, Trait.UNBREAKABLE),
             block("tnt", Set.of(), Trait.HAZARD),
-            block("barrier", Set.of(), Trait.TECHNICAL, Trait.UNBREAKABLE));
+            block("barrier", Set.of(), Trait.TECHNICAL, Trait.UNBREAKABLE),
+            block("reinforced_deepslate", Set.of(), Trait.UNBREAKABLE));
 
     static final int AIR = 0;
     static final int STONE = 1;

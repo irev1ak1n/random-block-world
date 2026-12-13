@@ -138,6 +138,13 @@ public final class DimensionPlan {
                 return "category '" + trait.key() + "' can never be a replacement";
             }
         }
+        if (settings.preset() != Preset.CUSTOM) {
+            for (String selector : Preset.NEVER_REPLACEMENT) {
+                if (block.matches(selector)) {
+                    return "never a replacement outside the custom preset";
+                }
+            }
+        }
         for (String selector : settings.blacklist()) {
             if (block.matches(selector)) {
                 return "blacklisted by " + selector;

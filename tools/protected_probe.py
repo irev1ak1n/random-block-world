@@ -120,13 +120,11 @@ def probe(version, seed, radius):
                     report["unexplained_lost"].append(entry)
                 else:
                     report["explained_lost"] += 1
-        # the pool may hand out reinforced deepslate, so other new blocks are the ones that matter
         extra = Counter(block for position, block in found.items() if anywhere.get(position) != block
                         and not (near(position, [p for p, b in anywhere.items() if b == block])
                                  or near_piece(position, worlds["vanilla"][2] + worlds["vanilla-rev"][2])))
         report["extras"][name] = dict(extra)
-        report["unexplained_extra"] += [{"in": name, "block": b, "count": n} for b, n in extra.items()
-                                        if b != "minecraft:reinforced_deepslate"]
+        report["unexplained_extra"] += [{"in": name, "block": b, "count": n} for b, n in extra.items()]
         report.setdefault("conflict_lines", []).extend(
             line for line in log.splitlines() if "changed during randomization" in line)
     return report

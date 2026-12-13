@@ -1,13 +1,13 @@
 {
  "minecraft": "1.21.11",
  "jar": "random-block-world-1.1.0+mc1.21.11.jar",
- "sha256": "a16ec94c15bad726ca939650ec87e7ffeaba8dc9a8d2556478b2298775fc1641",
+ "sha256": "10608a22a6e8f5d6bb4f0cb6dfe39f3492d5adcc5b052c69158fd8061cc0544b",
  "results": [
   {
    "scenario": "protected_blocks",
    "check": "seed 8675309: vanilla generates protected blocks",
    "passed": true,
-   "detail": "{'vanilla': 7, 'vanilla-rev': 7, 'modded': 24767, 'modded-rev': 24771}"
+   "detail": "{'vanilla': 7, 'vanilla-rev': 7, 'modded': 7, 'modded-rev': 7}"
   },
   {
    "scenario": "protected_blocks",
@@ -31,7 +31,7 @@
    "scenario": "protected_blocks",
    "check": "seed 424242: vanilla generates protected blocks",
    "passed": true,
-   "detail": "{'vanilla': 8, 'vanilla-rev': 7, 'modded': 30289, 'modded-rev': 30271}"
+   "detail": "{'vanilla': 8, 'vanilla-rev': 7, 'modded': 9, 'modded-rev': 9}"
   },
   {
    "scenario": "protected_blocks",
@@ -61,31 +61,31 @@
    "scenario": "structures",
    "check": "minecraft:stronghold: building materials are randomized",
    "passed": true,
-   "detail": "20626/20802"
+   "detail": "20594/20766"
   },
   {
    "scenario": "structures",
    "check": "minecraft:stronghold: shape is unchanged",
    "passed": true,
-   "detail": "9/34120"
+   "detail": "47/34120"
   },
   {
    "scenario": "structures",
    "check": "minecraft:stronghold: portal frames, spawners and bedrock are unchanged",
    "passed": true,
-   "detail": "0/129836 []"
+   "detail": "0/129837 []"
   },
   {
    "scenario": "structures",
    "check": "minecraft:stronghold: water and lava are unchanged",
    "passed": true,
-   "detail": "846/698520"
+   "detail": "604/698588"
   },
   {
    "scenario": "structures",
    "check": "minecraft:stronghold: surrounding terrain is still randomized",
    "passed": true,
-   "detail": "4361644/4400474"
+   "detail": "4361030/4400332"
   },
   {
    "scenario": "structures",
@@ -97,7 +97,7 @@
    "scenario": "structures",
    "check": "minecraft:fortress: building materials are randomized",
    "passed": true,
-   "detail": "23782/23857"
+   "detail": "23792/23857"
   },
   {
    "scenario": "structures",
@@ -115,13 +115,13 @@
    "scenario": "structures",
    "check": "minecraft:fortress: water and lava are unchanged",
    "passed": true,
-   "detail": "17/371284"
+   "detail": "16/371282"
   },
   {
    "scenario": "structures",
    "check": "minecraft:fortress: surrounding terrain is still randomized",
    "passed": true,
-   "detail": "2553282/2560759"
+   "detail": "2553674/2561255"
   },
   {
    "scenario": "structures",
@@ -133,13 +133,13 @@
    "scenario": "structures",
    "check": "minecraft:bastion_remnant: building materials are randomized",
    "passed": true,
-   "detail": "33514/33631"
+   "detail": "33516/33635"
   },
   {
    "scenario": "structures",
    "check": "minecraft:bastion_remnant: shape is unchanged",
    "passed": true,
-   "detail": "17/82496"
+   "detail": "43/82496"
   },
   {
    "scenario": "structures",
@@ -151,13 +151,13 @@
    "scenario": "structures",
    "check": "minecraft:bastion_remnant: water and lava are unchanged",
    "passed": true,
-   "detail": "468/377815"
+   "detail": "577/378236"
   },
   {
    "scenario": "structures",
    "check": "minecraft:bastion_remnant: surrounding terrain is still randomized",
    "passed": true,
-   "detail": "2897960/2906459"
+   "detail": "2897960/2906572"
   },
   {
    "scenario": "structures",
@@ -169,13 +169,13 @@
    "scenario": "structures",
    "check": "minecraft:village: building materials are randomized",
    "passed": true,
-   "detail": "5610/5648"
+   "detail": "5619/5648"
   },
   {
    "scenario": "structures",
    "check": "minecraft:village: shape is unchanged",
    "passed": true,
-   "detail": "18/41645"
+   "detail": "26/41645"
   },
   {
    "scenario": "structures",
@@ -187,13 +187,13 @@
    "scenario": "structures",
    "check": "minecraft:village: water and lava are unchanged",
    "passed": true,
-   "detail": "63/110659"
+   "detail": "72/110692"
   },
   {
    "scenario": "structures",
    "check": "minecraft:village: surrounding terrain is still randomized",
    "passed": true,
-   "detail": "5371784/5388779"
+   "detail": "5371497/5388757"
   },
   {
    "scenario": "structures",
@@ -205,13 +205,13 @@
    "scenario": "structures",
    "check": "minecraft:ancient_city: building materials are randomized",
    "passed": true,
-   "detail": "49752/50063"
+   "detail": "49451/49763"
   },
   {
    "scenario": "structures",
    "check": "minecraft:ancient_city: shape is unchanged",
    "passed": true,
-   "detail": "2818/310354"
+   "detail": "3084/310354"
   },
   {
    "scenario": "structures",
@@ -223,13 +223,13 @@
    "scenario": "structures",
    "check": "minecraft:ancient_city: water and lava are unchanged",
    "passed": true,
-   "detail": "95/122260"
+   "detail": "30/122358"
   },
   {
    "scenario": "structures",
    "check": "minecraft:ancient_city: surrounding terrain is still randomized",
    "passed": true,
-   "detail": "5551479/5569267"
+   "detail": "5550923/5568863"
   },
   {
    "scenario": "structures",
@@ -241,7 +241,7 @@
    "scenario": "structures",
    "check": "minecraft:end_city: building materials are randomized",
    "passed": true,
-   "detail": "2332/2341"
+   "detail": "2333/2341"
   },
   {
    "scenario": "structures",
@@ -265,7 +265,7 @@
    "scenario": "structures",
    "check": "minecraft:end_city: surrounding terrain is still randomized",
    "passed": true,
-   "detail": "1183179/1186877"
+   "detail": "1183267/1186877"
   },
   {
    "scenario": "end_towers",
@@ -307,7 +307,7 @@
    "scenario": "end_towers",
    "check": "generated: tower outer shell is randomized",
    "passed": true,
-   "detail": "15977/16034"
+   "detail": "16034/16034"
   },
   {
    "scenario": "end_towers",
@@ -349,7 +349,7 @@
    "scenario": "end_towers",
    "check": "dragon really broke part of the outer shell",
    "passed": true,
-   "detail": "1775"
+   "detail": "1833"
   }
  ]
 }

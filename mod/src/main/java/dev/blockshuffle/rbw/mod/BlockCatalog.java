@@ -85,6 +85,8 @@ public final class BlockCatalog {
             states[id] = variants(state);
             tall[id] = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
         }
+        RandomBlockWorld.LOGGER.info("Blocks with the unbreakable category: {}", infos.stream()
+                .filter(info -> info.has(Trait.UNBREAKABLE)).map(BlockInfo::id).sorted().toList());
         return new BlockCatalog(infos, states, tall);
     }
 
@@ -143,7 +145,8 @@ public final class BlockCatalog {
         if (TECHNICAL.contains(vanillaName)) {
             traits.add(Trait.TECHNICAL);
         }
-        if (!air && !liquid && block.defaultDestroyTime() < 0) {
+        // Obsidian is 50; reinforced deepslate is 55 and cannot be mined at all in survival.
+        if (!air && !liquid && (block.defaultDestroyTime() < 0 || block.defaultDestroyTime() >= 50)) {
             traits.add(Trait.UNBREAKABLE);
         }
         if (state.getLightEmission() > 0) {

@@ -8,6 +8,11 @@
 - End towers keep a solid obsidian core under a randomized outer layer, so the
   Ender Dragon cannot break them. Crystal bedrock and cages are kept.
 - `extreme_chaos` no longer replaces water and lava.
+- Reinforced deepslate is no longer handed out as a replacement, except in the
+  custom preset with the `unbreakable` pool category switched on. Naturally
+  generated reinforced deepslate stays as it is. Blocks with hardness 50 or more
+  (obsidian, crying obsidian, netherite blocks, respawn anchors) now count as
+  `unbreakable`, so only `extreme_chaos` or a custom pool can place them.
 - A block another thread wrote while a chunk was being randomized is now kept,
   and `/randomblocks stats` counts these write conflicts. None showed up in testing.
 - Spawners that seemed to disappear between runs come from vanilla itself:

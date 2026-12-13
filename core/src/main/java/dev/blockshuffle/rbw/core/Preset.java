@@ -20,6 +20,9 @@ public enum Preset {
             "minecraft:nether_portal", "minecraft:spawner", "minecraft:trial_spawner",
             "minecraft:vault", "minecraft:bedrock", "minecraft:reinforced_deepslate");
 
+    /** Nearly unbreakable, so scattering it would wall players in; only Custom can hand it out. */
+    public static final List<String> NEVER_REPLACEMENT = List.of("minecraft:reinforced_deepslate");
+
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }

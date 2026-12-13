@@ -304,6 +304,34 @@ class EngineTest {
     }
 
     @Test
+    void reinforcedDeepslateIsOnlyHandedOutByCustom() {
+        int reinforced = Fixtures.index("reinforced_deepslate");
+        for (Preset preset : Preset.values()) {
+            DimensionSettings base = DimensionSettings.of(preset);
+            java.util.Set<Trait> allowed = java.util.EnumSet.noneOf(Trait.class);
+            allowed.addAll(base.poolTraits());
+            allowed.add(Trait.UNBREAKABLE);
+            DimensionSettings unbreakableAllowed = new DimensionSettings(true, base.mode(), 100, "x", preset,
+                    List.of(), List.of(), base.protectedBlocks(), base.protectedStructures(), Map.of(), Map.of(),
+                    base.keptTraits(), allowed, base.maxExpensivePerChunk(), true);
+            for (DimensionSettings settings : List.of(base, unbreakableAllowed)) {
+                int found = 0;
+                for (int seed = 0; seed < 20; seed++) {
+                    DimensionPlan p = plan(new Fixtures.Settings(settings).seed("s" + seed).build());
+                    FakeChunk chunk = new FakeChunk(seed, seed, -64, 64).fill(STONE);
+                    ChunkRandomizer.randomize(p, chunk, List.of());
+                    for (int block : chunk.blocks) {
+                        found += block == reinforced ? 1 : 0;
+                    }
+                }
+                // Only a custom world that switches unbreakable blocks on may get it.
+                boolean expected = preset == Preset.CUSTOM && settings == unbreakableAllowed;
+                assertEquals(expected, found > 0, preset.id() + " allows unbreakable=" + (settings != base));
+            }
+        }
+    }
+
+    @Test
     void randomizerKeepsStructureBoxes() {
         DimensionPlan p = plan(settings().build());
         FakeChunk chunk = new FakeChunk(-1, -1, 0, 32).fill(STONE);
