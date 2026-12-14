@@ -56,19 +56,26 @@ public enum Preset {
 
     public Set<Trait> keptTraits() {
         return switch (this) {
-            case EXTREME_CHAOS -> EnumSet.of(Trait.AIR, Trait.FLUID);
+            // Generated chests, barrels and the like hold loot, so they stay in every preset.
+            case EXTREME_CHAOS -> EnumSet.of(Trait.AIR, Trait.FLUID, Trait.CONTAINER);
             case PROGRESSION_SAFE, BALANCED_CHAOS, CUSTOM ->
-                    EnumSet.of(Trait.AIR, Trait.FLUID, Trait.BLOCK_ENTITY, Trait.TECHNICAL);
+                    EnumSet.of(Trait.AIR, Trait.FLUID, Trait.BLOCK_ENTITY, Trait.TECHNICAL, Trait.CONTAINER);
         };
     }
 
     public Set<Trait> poolTraits() {
         return switch (this) {
-            case PROGRESSION_SAFE -> EnumSet.of(Trait.TICKING);
-            case BALANCED_CHAOS, CUSTOM -> EnumSet.of(Trait.TICKING, Trait.LIGHT_EMITTING);
-            case EXTREME_CHAOS -> EnumSet.of(Trait.TICKING, Trait.LIGHT_EMITTING, Trait.FALLING, Trait.REDSTONE,
+            case PROGRESSION_SAFE -> EnumSet.of(Trait.TICKING, Trait.CONTAINER);
+            case BALANCED_CHAOS, CUSTOM -> EnumSet.of(Trait.TICKING, Trait.LIGHT_EMITTING, Trait.CONTAINER);
+            case EXTREME_CHAOS -> EnumSet.of(Trait.TICKING, Trait.LIGHT_EMITTING, Trait.CONTAINER, Trait.FALLING, Trait.REDSTONE,
                     Trait.HAZARD, Trait.NON_FULL, Trait.BLOCK_ENTITY, Trait.UNBREAKABLE);
         };
+    }
+
+    /** Containers each carry a block entity, so they get a smaller share of the budget; -1 is unlimited. */
+    public int maxContainersPerChunk() {
+        int budget = maxExpensivePerChunk();
+        return budget < 0 ? -1 : Math.max(1, budget / 64);
     }
 
     /** -1 means unlimited. */

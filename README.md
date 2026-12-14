@@ -29,8 +29,12 @@ Back up an existing world before adding the mod.
 
 - Natural terrain is randomized as each chunk is generated: surface, caves,
   ores, vegetation, structures that are not protected, Nether and End.
-- By default air, fluids, chests and other block entities, and progression
-  blocks (portal frames, spawners, vaults, bedrock and so on) are left alone.
+- By default air, fluids, block entities, and progression blocks (portal
+  frames, spawners, vaults, bedrock and so on) are left alone. Naturally
+  generated chests, trapped chests, ender chests, barrels and other containers
+  keep their place, loot and state in every preset.
+- Chests and other containers can appear as random blocks: they are empty and
+  work normally, and each chunk gets only a limited number of them.
   Strongholds, fortresses, bastions and End cities are kept intact.
 - Blocks that players place are never touched. Chunks are processed once.
 - Already generated terrain never changes, so changing settings or removing the

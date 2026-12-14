@@ -1,0 +1,53 @@
+{
+ "minecraft:stronghold": {
+  "natural": 11,
+  "natural_with_loot": 11,
+  "generated": 7811,
+  "most_in_one_chunk": 55
+ },
+ "minecraft:fortress": {
+  "natural": 3,
+  "natural_with_loot": 3,
+  "generated": 7784,
+  "most_in_one_chunk": 54
+ },
+ "minecraft:bastion_remnant": {
+  "natural": 11,
+  "natural_with_loot": 11,
+  "generated": 7816,
+  "most_in_one_chunk": 54
+ },
+ "minecraft:village": {
+  "natural": 8,
+  "natural_with_loot": 8,
+  "generated": 7845,
+  "most_in_one_chunk": 56
+ },
+ "minecraft:ancient_city": {
+  "natural": 22,
+  "natural_with_loot": 22,
+  "generated": 7763,
+  "most_in_one_chunk": 55
+ },
+ "minecraft:end_city": {
+  "natural": 2,
+  "natural_with_loot": 2,
+  "generated": 5531,
+  "most_in_one_chunk": 54
+ },
+ "overworld spawn": {
+  "natural": 4,
+  "natural_with_loot": 4,
+  "generated": 13312,
+  "most_in_one_chunk": 56
+ },
+ "region_bytes": {
+  "modded": 197922816,
+  "nocontainers": 195272704,
+  "vanilla": 50954240
+ },
+ "ms_per_chunk": {
+  "modded": 3.959,
+  "nocontainers": 3.839
+ }
+}

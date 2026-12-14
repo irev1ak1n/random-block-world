@@ -9,6 +9,7 @@ public final class DimensionPlan {
     private static final long INTENSITY_SALT = Hashing.string("rbw:intensity");
     private static final long CHOICE_SALT = Hashing.string("rbw:choice");
     private static final long VARIANT_SALT = Hashing.string("rbw:variant");
+    private static final long CONTAINER_SALT = Hashing.string("rbw:container");
     private static final int SCALE = 1_000_000;
     private static final List<Trait> NEVER_IN_POOL = List.of(
             Trait.TECHNICAL, Trait.MULTIBLOCK, Trait.SUPPORT_DEPENDENT, Trait.POINT_OF_INTEREST);
@@ -17,6 +18,7 @@ public final class DimensionPlan {
     private final boolean[] replaceable;
     private final boolean[] supportDependent;
     private final boolean[] expensive;
+    private final boolean[] container;
     private final long[] idHash;
     private final int[] typeMapping;
     private final WeightedTable pool;
@@ -42,12 +44,14 @@ public final class DimensionPlan {
         replaceable = new boolean[n];
         supportDependent = new boolean[n];
         expensive = new boolean[n];
+        container = new boolean[n];
         idHash = new long[n];
         for (int i = 0; i < n; i++) {
             BlockInfo block = catalog.get(i);
             replaceable[i] = isReplaceable(block, settings);
             supportDependent[i] = block.has(Trait.SUPPORT_DEPENDENT);
             expensive[i] = isExpensive(block);
+            container[i] = block.has(Trait.CONTAINER);
             idHash[i] = Hashing.string(block.id());
         }
         if (settings.mode() == RandomMode.BLOCK_TYPE) {
@@ -159,7 +163,12 @@ public final class DimensionPlan {
             }
             return "not in the whitelist";
         }
+        boolean container = block.has(Trait.CONTAINER);
         for (Trait trait : block.traits()) {
+            // A container is judged by its own category, not by its block entity or odd shape.
+            if (container && (trait == Trait.BLOCK_ENTITY || trait == Trait.NON_FULL)) {
+                continue;
+            }
             if (trait != Trait.PLANT && !settings.poolTraits().contains(trait)) {
                 return "category '" + trait.key() + "' is not allowed in the pool";
             }
@@ -208,6 +217,10 @@ public final class DimensionPlan {
         return replaceable[block];
     }
 
+    public boolean isContainer(int block) {
+        return container[block];
+    }
+
     public boolean isSupportDependent(int block) {
         return supportDependent[block];
     }
@@ -231,11 +244,16 @@ public final class DimensionPlan {
     }
 
     /** Used once the expensive-block budget is spent; -1 if there is no fallback. */
-    public int chooseInert(int original, int x, int y, int z) {
+    public int chooseInert(int x, int y, int z) {
         if (inertPool == null) {
             return -1;
         }
-        return inertPool.sample(Hashing.combine(Hashing.position(choiceSeed, x, y, z), idHash[original]));
+        return inertPool.sample(Hashing.position(choiceSeed, x, y, z));
+    }
+
+    /** Only one position in four may take a random container, so the per-chunk cap rarely decides. */
+    public boolean containerSpot(int x, int y, int z) {
+        return (Hashing.position(Hashing.combine(variantSeed, CONTAINER_SALT), x, y, z) & 3) == 0;
     }
 
     public long variantHash(int x, int y, int z) {

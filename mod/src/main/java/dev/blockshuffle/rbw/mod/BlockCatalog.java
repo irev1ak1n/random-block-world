@@ -5,12 +5,14 @@ import dev.blockshuffle.rbw.core.Hashing;
 import dev.blockshuffle.rbw.core.Trait;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CoralBlock;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -85,8 +87,8 @@ public final class BlockCatalog {
             states[id] = variants(state);
             tall[id] = state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
         }
-        RandomBlockWorld.LOGGER.info("Blocks with the unbreakable category: {}", infos.stream()
-                .filter(info -> info.has(Trait.UNBREAKABLE)).map(BlockInfo::id).sorted().toList());
+        RandomBlockWorld.LOGGER.info("Blocks with the container category: {}", infos.stream()
+                .filter(info -> info.has(Trait.CONTAINER)).map(BlockInfo::id).sorted().toList());
         return new BlockCatalog(infos, states, tall);
     }
 
@@ -141,12 +143,14 @@ public final class BlockCatalog {
         }
         if (state.hasBlockEntity()) {
             traits.add(Trait.BLOCK_ENTITY);
+            if (isContainer(block, state)) {
+                traits.add(Trait.CONTAINER);
+            }
         }
         if (TECHNICAL.contains(vanillaName)) {
             traits.add(Trait.TECHNICAL);
         }
-        // Obsidian is 50; reinforced deepslate is 55 and cannot be mined at all in survival.
-        if (!air && !liquid && (block.defaultDestroyTime() < 0 || block.defaultDestroyTime() >= 50)) {
+        if (!air && !liquid && block.defaultDestroyTime() < 0) {
             traits.add(Trait.UNBREAKABLE);
         }
         if (state.getLightEmission() > 0) {
@@ -178,6 +182,21 @@ public final class BlockCatalog {
             traits.add(Trait.POINT_OF_INTEREST);
         }
         return traits;
+    }
+
+    // Anything that stores items, plus the ender chest, whose contents live on the player.
+    private static boolean isContainer(Block block, BlockState state) {
+        if (block == Blocks.ENDER_CHEST) {
+            return true;
+        }
+        if (block instanceof EntityBlock entityBlock) {
+            try {
+                return entityBlock.newBlockEntity(BlockPos.ZERO, state) instanceof Container;
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+        return false;
     }
 
     public List<BlockInfo> infos() {

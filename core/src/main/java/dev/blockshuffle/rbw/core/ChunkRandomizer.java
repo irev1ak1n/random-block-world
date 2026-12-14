@@ -31,6 +31,7 @@ public final class ChunkRandomizer {
                 .toArray(Pillar[]::new);
         boolean keepsFluid = plan.settings().keptTraits().contains(Trait.FLUID);
         int budget = plan.settings().maxExpensivePerChunk();
+        int containerBudget = budget < 0 ? -1 : Math.max(1, budget / 64);
         boolean replacesAir = !plan.settings().keptTraits().contains(Trait.AIR);
         // Plants must not outlive replaced soil, so the layer below is remembered.
         boolean[] replacedBelow = new boolean[256];
@@ -40,6 +41,7 @@ public final class ChunkRandomizer {
         int keptByStructure = 0;
         int fallbacks = 0;
         int expensiveUsed = 0;
+        int containersUsed = 0;
 
         for (int y = chunk.minY(); y < chunk.maxY(); y++) {
             if ((y & 15) == 0 && !replacesAir && chunk.isSectionEmpty(y)) {
@@ -77,11 +79,16 @@ public final class ChunkRandomizer {
                     }
                     int choice = plan.choose(original, worldX, y, worldZ);
                     if (budget >= 0 && plan.isExpensive(choice)) {
-                        if (expensiveUsed < budget) {
+                        boolean container = plan.isContainer(choice);
+                        boolean allowed = !container || plan.containerSpot(worldX, y, worldZ);
+                        if (allowed && expensiveUsed < budget && (!container || containersUsed < containerBudget)) {
                             expensiveUsed++;
+                            if (container) {
+                                containersUsed++;
+                            }
                         } else {
                             fallbacks++;
-                            choice = plan.chooseInert(original, worldX, y, worldZ);
+                            choice = plan.chooseInert(worldX, y, worldZ);
                             if (choice < 0) {
                                 continue;
                             }

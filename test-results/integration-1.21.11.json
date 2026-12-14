@@ -1,8 +1,512 @@
 {
  "minecraft": "1.21.11",
  "jar": "random-block-world-1.1.0+mc1.21.11.jar",
- "sha256": "10608a22a6e8f5d6bb4f0cb6dfe39f3492d5adcc5b052c69158fd8061cc0544b",
+ "sha256": "f8b0d79a287ec47fa78f499e06fd1909aa1658244fc11c6a8cb4abb2c73a8e00",
  "results": [
+  {
+   "scenario": "containers",
+   "check": "minecraft:stronghold: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "11 natural, 11 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:stronghold: generated containers are empty",
+   "passed": true,
+   "detail": "7982 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:stronghold: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:stronghold: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 58, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:fortress: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "3 natural, 3 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:fortress: generated containers are empty",
+   "passed": true,
+   "detail": "8042 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:fortress: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:fortress: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 55, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:bastion_remnant: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "11 natural, 11 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:bastion_remnant: generated containers are empty",
+   "passed": true,
+   "detail": "7976 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:bastion_remnant: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:bastion_remnant: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 57, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:village: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "8 natural, 8 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:village: generated containers are empty",
+   "passed": true,
+   "detail": "8036 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:village: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:village: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 54, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:ancient_city: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "22 natural, 22 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:ancient_city: generated containers are empty",
+   "passed": true,
+   "detail": "7971 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:ancient_city: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:ancient_city: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 56, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:end_city: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "2 natural, 2 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:end_city: generated containers are empty",
+   "passed": true,
+   "detail": "5646 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:end_city: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "minecraft:end_city: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 56, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "overworld spawn: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "4 natural, 4 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "overworld spawn: generated containers are empty",
+   "passed": true,
+   "detail": "13690 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "overworld spawn: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "overworld spawn: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 58, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "natural loot containers were found to compare",
+   "passed": true,
+   "detail": "61"
+  },
+  {
+   "scenario": "containers",
+   "check": "random containers do appear in the default pool",
+   "passed": true,
+   "detail": "{'minecraft:stronghold': {'natural': 11, 'natural_with_loot': 11, 'generated': 7982, 'most_in_one_chunk': 58}, 'minecraft:fortress': {'natural': 3, 'natural_with_loot': 3, 'generated': 8042, 'most_in_one_chunk': 55}, 'minecraft:bastion_remnant': {'natural': 11, 'natural_with_loot': 11, 'generated': 7976, 'most_in_one_chunk': 57}, 'minecraft:village': {'natural': 8, 'natural_with_loot': 8, 'generated': 8036, 'most_in_one_chunk': 54}, 'minecraft:ancient_city': {'natural': 22, 'natural_with_loot': 22, 'generated': 7971, 'most_in_one_chunk': 56}, 'minecraft:end_city': {'natural': 2, 'natural_with_loot': 2, 'generated': 5646, 'most_in_one_chunk': 56}, 'overworld spawn': {'natural': 4, 'natural_with_loot': 4, 'generated': 13690, 'most_in_one_chunk': 58}}"
+  },
+  {
+   "scenario": "containers",
+   "check": "containers add little to the world size",
+   "passed": true,
+   "detail": "{'modded': 198356992, 'nocontainers': 194506752, 'vanilla': 51302400}"
+  },
+  {
+   "scenario": "containers",
+   "check": "containers add little to the randomizer time per chunk",
+   "passed": true,
+   "detail": "{'modded': 5.875, 'nocontainers': 5.352}"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 424242 overworld: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "11 natural, 11 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 424242 overworld: generated containers are empty",
+   "passed": true,
+   "detail": "13715 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 424242 overworld: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 424242 overworld: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 57, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 424242 the_nether: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "0 natural, 0 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 424242 the_nether: generated containers are empty",
+   "passed": true,
+   "detail": "1697 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 424242 the_nether: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 424242 the_nether: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 54, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 1337 overworld: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "12 natural, 12 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 1337 overworld: generated containers are empty",
+   "passed": true,
+   "detail": "13702 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 1337 overworld: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 1337 overworld: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 59, cap 64"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 1337 the_nether: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "0 natural, 0 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 1337 the_nether: generated containers are empty",
+   "passed": true,
+   "detail": "1711 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 1337 the_nether: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "containers",
+   "check": "seed 1337 the_nether: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 55, cap 64"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:stronghold: found in the world",
+   "passed": true,
+   "detail": "121"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:stronghold: building materials are randomized",
+   "passed": true,
+   "detail": "20576/20802"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:stronghold: shape is unchanged",
+   "passed": true,
+   "detail": "7/34120"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:stronghold: portal frames, spawners and bedrock are unchanged",
+   "passed": true,
+   "detail": "0/129836 []"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:stronghold: water and lava are unchanged",
+   "passed": true,
+   "detail": "729/698571"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:stronghold: surrounding terrain is still randomized",
+   "passed": true,
+   "detail": "4362272/4400431"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:fortress: found in the world",
+   "passed": true,
+   "detail": "95"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:fortress: building materials are randomized",
+   "passed": true,
+   "detail": "23806/23857"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:fortress: shape is unchanged",
+   "passed": true,
+   "detail": "0/52664"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:fortress: portal frames, spawners and bedrock are unchanged",
+   "passed": true,
+   "detail": "0/259315 []"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:fortress: water and lava are unchanged",
+   "passed": true,
+   "detail": "17/371283"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:fortress: surrounding terrain is still randomized",
+   "passed": true,
+   "detail": "2554717/2561213"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:bastion_remnant: found in the world",
+   "passed": true,
+   "detail": "87"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:bastion_remnant: building materials are randomized",
+   "passed": true,
+   "detail": "33535/33635"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:bastion_remnant: shape is unchanged",
+   "passed": true,
+   "detail": "7/82496"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:bastion_remnant: portal frames, spawners and bedrock are unchanged",
+   "passed": true,
+   "detail": "0/259555 []"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:bastion_remnant: water and lava are unchanged",
+   "passed": true,
+   "detail": "522/377831"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:bastion_remnant: surrounding terrain is still randomized",
+   "passed": true,
+   "detail": "2898915/2906492"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:village: found in the world",
+   "passed": true,
+   "detail": "122"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:village: building materials are randomized",
+   "passed": true,
+   "detail": "5620/5653"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:village: shape is unchanged",
+   "passed": true,
+   "detail": "10/41645"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:village: portal frames, spawners and bedrock are unchanged",
+   "passed": true,
+   "detail": "0/129383 []"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:village: water and lava are unchanged",
+   "passed": true,
+   "detail": "72/110668"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:village: surrounding terrain is still randomized",
+   "passed": true,
+   "detail": "5372441/5388760"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:ancient_city: found in the world",
+   "passed": true,
+   "detail": "68"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:ancient_city: building materials are randomized",
+   "passed": true,
+   "detail": "49829/50181"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:ancient_city: shape is unchanged",
+   "passed": true,
+   "detail": "1949/310354"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:ancient_city: portal frames, spawners and bedrock are unchanged",
+   "passed": true,
+   "detail": "0/130032 []"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:ancient_city: water and lava are unchanged",
+   "passed": true,
+   "detail": "49/122256"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:ancient_city: surrounding terrain is still randomized",
+   "passed": true,
+   "detail": "5552323/5569260"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:end_city: found in the world",
+   "passed": true,
+   "detail": "11"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:end_city: building materials are randomized",
+   "passed": true,
+   "detail": "2335/2341"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:end_city: shape is unchanged",
+   "passed": true,
+   "detail": "0/7104"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:end_city: portal frames, spawners and bedrock are unchanged",
+   "passed": true,
+   "detail": "0/13 []"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:end_city: water and lava are unchanged",
+   "passed": true,
+   "detail": "0/0"
+  },
+  {
+   "scenario": "structures",
+   "check": "minecraft:end_city: surrounding terrain is still randomized",
+   "passed": true,
+   "detail": "1183775/1186877"
+  },
   {
    "scenario": "protected_blocks",
    "check": "seed 8675309: vanilla generates protected blocks",
@@ -31,7 +535,7 @@
    "scenario": "protected_blocks",
    "check": "seed 424242: vanilla generates protected blocks",
    "passed": true,
-   "detail": "{'vanilla': 8, 'vanilla-rev': 7, 'modded': 9, 'modded-rev': 9}"
+   "detail": "{'vanilla': 8, 'vanilla-rev': 7, 'modded': 9, 'modded-rev': 8}"
   },
   {
    "scenario": "protected_blocks",
@@ -50,222 +554,6 @@
    "check": "seed 424242: no write conflicts while randomizing",
    "passed": true,
    "detail": "[]"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:stronghold: found in the world",
-   "passed": true,
-   "detail": "121"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:stronghold: building materials are randomized",
-   "passed": true,
-   "detail": "20594/20766"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:stronghold: shape is unchanged",
-   "passed": true,
-   "detail": "47/34120"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:stronghold: portal frames, spawners and bedrock are unchanged",
-   "passed": true,
-   "detail": "0/129837 []"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:stronghold: water and lava are unchanged",
-   "passed": true,
-   "detail": "604/698588"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:stronghold: surrounding terrain is still randomized",
-   "passed": true,
-   "detail": "4361030/4400332"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:fortress: found in the world",
-   "passed": true,
-   "detail": "95"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:fortress: building materials are randomized",
-   "passed": true,
-   "detail": "23792/23857"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:fortress: shape is unchanged",
-   "passed": true,
-   "detail": "0/52664"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:fortress: portal frames, spawners and bedrock are unchanged",
-   "passed": true,
-   "detail": "0/259315 []"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:fortress: water and lava are unchanged",
-   "passed": true,
-   "detail": "16/371282"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:fortress: surrounding terrain is still randomized",
-   "passed": true,
-   "detail": "2553674/2561255"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:bastion_remnant: found in the world",
-   "passed": true,
-   "detail": "87"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:bastion_remnant: building materials are randomized",
-   "passed": true,
-   "detail": "33516/33635"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:bastion_remnant: shape is unchanged",
-   "passed": true,
-   "detail": "43/82496"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:bastion_remnant: portal frames, spawners and bedrock are unchanged",
-   "passed": true,
-   "detail": "0/259555 []"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:bastion_remnant: water and lava are unchanged",
-   "passed": true,
-   "detail": "577/378236"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:bastion_remnant: surrounding terrain is still randomized",
-   "passed": true,
-   "detail": "2897960/2906572"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:village: found in the world",
-   "passed": true,
-   "detail": "122"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:village: building materials are randomized",
-   "passed": true,
-   "detail": "5619/5648"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:village: shape is unchanged",
-   "passed": true,
-   "detail": "26/41645"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:village: portal frames, spawners and bedrock are unchanged",
-   "passed": true,
-   "detail": "0/129383 []"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:village: water and lava are unchanged",
-   "passed": true,
-   "detail": "72/110692"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:village: surrounding terrain is still randomized",
-   "passed": true,
-   "detail": "5371497/5388757"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:ancient_city: found in the world",
-   "passed": true,
-   "detail": "68"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:ancient_city: building materials are randomized",
-   "passed": true,
-   "detail": "49451/49763"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:ancient_city: shape is unchanged",
-   "passed": true,
-   "detail": "3084/310354"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:ancient_city: portal frames, spawners and bedrock are unchanged",
-   "passed": true,
-   "detail": "0/130032 []"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:ancient_city: water and lava are unchanged",
-   "passed": true,
-   "detail": "30/122358"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:ancient_city: surrounding terrain is still randomized",
-   "passed": true,
-   "detail": "5550923/5568863"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:end_city: found in the world",
-   "passed": true,
-   "detail": "11"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:end_city: building materials are randomized",
-   "passed": true,
-   "detail": "2333/2341"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:end_city: shape is unchanged",
-   "passed": true,
-   "detail": "0/7104"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:end_city: portal frames, spawners and bedrock are unchanged",
-   "passed": true,
-   "detail": "0/13 []"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:end_city: water and lava are unchanged",
-   "passed": true,
-   "detail": "0/0"
-  },
-  {
-   "scenario": "structures",
-   "check": "minecraft:end_city: surrounding terrain is still randomized",
-   "passed": true,
-   "detail": "1183267/1186877"
   },
   {
    "scenario": "end_towers",
@@ -307,7 +595,7 @@
    "scenario": "end_towers",
    "check": "generated: tower outer shell is randomized",
    "passed": true,
-   "detail": "16034/16034"
+   "detail": "15987/16034"
   },
   {
    "scenario": "end_towers",
@@ -349,7 +637,499 @@
    "scenario": "end_towers",
    "check": "dragon really broke part of the outer shell",
    "passed": true,
-   "detail": "1833"
+   "detail": "1774"
+  },
+  {
+   "scenario": "generation",
+   "check": "chunks were randomized without failures",
+   "passed": true,
+   "detail": "chunks randomized: 612, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 13210959, replaced: 13142461, kept by structures: 24621, budget fallbacks: 1559880\naverage time per chunk: 4.398 ms"
+  },
+  {
+   "scenario": "generation",
+   "check": "no errors in the server log",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:overworld: all requested chunks saved",
+   "passed": true,
+   "detail": "144/144"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:overworld: every full chunk carries the processing mark",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:overworld: air and fluids are left in place",
+   "passed": true,
+   "detail": "12227 of 10126803 differ; two vanilla worlds differ in 18291"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:overworld: essential blocks are identical to vanilla",
+   "passed": true,
+   "detail": "110816 checked, 0 lost"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:overworld: eligible terrain is randomized",
+   "passed": true,
+   "detail": "3905179/3918157 changed, 390 block types present"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:overworld: only vanilla block ids are saved",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:overworld: no live coral, chorus flower, meltable or brittle ice is placed",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:overworld: vanilla block entities are preserved",
+   "passed": true,
+   "detail": "10 checked, 0 skipped as varying in vanilla, missing []"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_nether: all requested chunks saved",
+   "passed": true,
+   "detail": "36/36"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_nether: every full chunk carries the processing mark",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_nether: air and fluids are left in place",
+   "passed": true,
+   "detail": "1948 of 1500129 differ; two vanilla worlds differ in 6725"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_nether: essential blocks are identical to vanilla",
+   "passed": true,
+   "detail": "55345 checked, 0 lost"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_nether: eligible terrain is randomized",
+   "passed": true,
+   "detail": "801726/803822 changed, 384 block types present"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_nether: only vanilla block ids are saved",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_nether: no live coral, chorus flower, meltable or brittle ice is placed",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_nether: vanilla block entities are preserved",
+   "passed": true,
+   "detail": "0 checked, 0 skipped as varying in vanilla, missing []"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_end: all requested chunks saved",
+   "passed": true,
+   "detail": "36/36"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_end: every full chunk carries the processing mark",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_end: air and fluids are left in place",
+   "passed": true,
+   "detail": "0 of 1913276 differ; two vanilla worlds differ in 0"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_end: essential blocks are identical to vanilla",
+   "passed": true,
+   "detail": "10 checked, 0 lost"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_end: eligible terrain is randomized",
+   "passed": true,
+   "detail": "420275/446010 changed, 384 block types present"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_end: only vanilla block ids are saved",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_end: no live coral, chorus flower, meltable or brittle ice is placed",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "generation",
+   "check": "minecraft:the_end: vanilla block entities are preserved",
+   "passed": true,
+   "detail": "0 checked, 0 skipped as varying in vanilla, missing []"
+  },
+  {
+   "scenario": "determinism",
+   "check": "minecraft:overworld: same seed, other load order, same terrain",
+   "passed": true,
+   "detail": "35721/14155776 differ, 31 between two solid blocks; vanilla alone differs in 59135; [(('minecraft:water', 'minecraft:air'), 173), (('minecraft:air', 'minecraft:cherry_wood'), 113), (('minecraft:pale_moss_block', 'minecraft:air'), 104), (('minecraft:tall_seagrass', 'minecraft:water'), 104)]"
+  },
+  {
+   "scenario": "determinism",
+   "check": "minecraft:overworld: replaced positions are identical in both orders",
+   "passed": true,
+   "detail": "2 of 3878341 differ"
+  },
+  {
+   "scenario": "determinism",
+   "check": "minecraft:the_nether: same seed, other load order, same terrain",
+   "passed": true,
+   "detail": "11350/2359296 differ, 0 between two solid blocks; vanilla alone differs in 13935; [(('minecraft:air', 'minecraft:lava'), 218), (('minecraft:cave_air', 'minecraft:lava'), 86), (('minecraft:cracked_stone_bricks', 'minecraft:air'), 44), (('minecraft:air', 'minecraft:birch_planks'), 43)]"
+  },
+  {
+   "scenario": "determinism",
+   "check": "minecraft:the_nether: replaced positions are identical in both orders",
+   "passed": true,
+   "detail": "0 of 795028 differ"
+  },
+  {
+   "scenario": "determinism",
+   "check": "minecraft:the_end: same seed, other load order, same terrain",
+   "passed": true,
+   "detail": "0/2359296 differ, 0 between two solid blocks; vanilla alone differs in 0; []"
+  },
+  {
+   "scenario": "determinism",
+   "check": "minecraft:the_end: replaced positions are identical in both orders",
+   "passed": true,
+   "detail": "0 of 420275 differ"
+  },
+  {
+   "scenario": "settings",
+   "check": "progression_safe keeps logs, early ores, obsidian and gravel (tag rules work in game)",
+   "passed": true,
+   "detail": "share of vanilla kept: {'birch_log': 11.354, 'coal_ore': 0.975, 'deepslate_diamond_ore': 0.999, 'deepslate_iron_ore': 0.996, 'gravel': 0.991, 'iron_ore': 0.998, 'oak_log': 5.281}"
+  },
+  {
+   "scenario": "settings",
+   "check": "weighted terrain follows the configured proportions",
+   "passed": true,
+   "detail": "[0.7002, 0.2, 0.0999] over 3036645 blocks"
+  },
+  {
+   "scenario": "settings",
+   "check": "data pack reload keeps the rules working",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=balanced_chaos intensity=100.0% pool=3 rules=f00aedbd5e75b2ab\nminecraft:the_end: mode=weighted preset=balanced_chaos intensity=100.0% pool=3 rules=f00aedbd5e75b2ab\nminecraft:the_nether: mode=weighted preset=balanced_chaos intensity=100.0% pool=3 rules=f00aedbd5e75b2ab"
+  },
+  {
+   "scenario": "settings",
+   "check": "intensity 25 replaces about a quarter",
+   "passed": true,
+   "detail": "0.2504 of 3036649"
+  },
+  {
+   "scenario": "settings",
+   "check": "minecraft:overworld uses its own settings",
+   "passed": true,
+   "detail": "{'gold_block': 3915470, 'diamond_block': 0, 'emerald_block': 0}"
+  },
+  {
+   "scenario": "settings",
+   "check": "minecraft:the_nether uses its own settings",
+   "passed": true,
+   "detail": "{'gold_block': 0, 'diamond_block': 803527, 'emerald_block': 0}"
+  },
+  {
+   "scenario": "settings",
+   "check": "rbwtest:moon uses its own settings",
+   "passed": true,
+   "detail": "{'gold_block': 0, 'diamond_block': 0, 'emerald_block': 295487}"
+  },
+  {
+   "scenario": "settings",
+   "check": "disabled dimension is left vanilla",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=balanced_chaos intensity=100.0% pool=1 rules=2c0bbc2ec4cb2434\nminecraft:the_nether: mode=weighted preset=balanced_chaos intensity=100.0% pool=1 rules=2d70ac15d663d42a\nrbwtest:moon: mode=weighted preset=balanced_chaos intensity=100.0% pool=1 rules=d114d14776510c30\nminecraft:the_end: not randomized"
+  },
+  {
+   "scenario": "settings",
+   "check": "unlisted custom dimension is not randomized by default",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06\nminecraft:the_nether: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06\nrbwtest:moon: not randomized\nminecraft:the_end: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06"
+  },
+  {
+   "scenario": "settings",
+   "check": "no errors during settings checks",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks help",
+   "passed": true,
+   "detail": "/randomblocks status - active settings per dimension\n/randomblocks enable|disable [dimension]\n/randomblocks mode <per_block|weighted|block_type|per_chunk> [dimension]\n/randomblocks preset <progression"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks status",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06\nminecraft:the_end: mode=per_block preset=ba"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks mode weighted",
+   "passed": true,
+   "detail": "Server set mode=weighted for all dimensions\nSet mode to 'weighted' for the global default. Applies to chunks generated from now on; existing chunks do not change.\nThe previous file was saved as random"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks status",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=balanced_chaos intensity=100.0% pool=380 rules=cd819b807dfabb8a\nminecraft:the_end: mode=weighted preset=bala"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks mode per_chunk minecraft:the_nether",
+   "passed": true,
+   "detail": "Server set mode=per_chunk for minecraft:the_nether\nSet mode to 'per_chunk' for minecraft:the_nether. Applies to chunks generated from now on; existing chunks do not change.\nThe previous file was saved"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "dimension override applies",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=balanced_chaos intensity=100.0% pool=380 rules=cd819b807dfabb8a\nminecraft:the_end: mode=weighted preset=bala"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks preset progression_safe",
+   "passed": true,
+   "detail": "Server set preset=progression_safe for all dimensions\nSet preset to 'progression_safe' for the global default. Applies to chunks generated from now on; existing chunks do not change.\nThe previous file"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks seed set hello",
+   "passed": true,
+   "detail": "Server set seed=hello for all dimensions\nSet seed to 'hello' for the global default. Applies to chunks generated from now on; existing chunks do not change.\nThe previous file was saved as randomblockw"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks seed",
+   "passed": true,
+   "detail": "configured seed: 'hello'\nseed in minecraft:overworld: 'hello', derived value 7274473656951876529"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks seed clear",
+   "passed": true,
+   "detail": "Server set seed= for all dimensions\nSet seed to '' for the global default. Applies to chunks generated from now on; existing chunks do not change.\nThe previous file was saved as randomblockworld.json."
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks disable minecraft:the_end",
+   "passed": true,
+   "detail": "Server set enabled=false for minecraft:the_end\nSet enabled to 'false' for minecraft:the_end. Applies to chunks generated from now on; existing chunks do not change.\nThe previous file was saved as rand"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "dimension disable applies",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=progression_safe intensity=100.0% pool=371 rules=abb70815d6a2edb8\nminecraft:the_end: not randomized\nminecraf"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks disable",
+   "passed": true,
+   "detail": "Server set enabled=false for all dimensions\nSet enabled to 'false' for the global default. Applies to chunks generated from now on; existing chunks do not change.\nThe previous file was saved as random"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks status",
+   "passed": true,
+   "detail": "Random Block World: disabled (configuration: file)\nminecraft:overworld: not randomized\nminecraft:the_end: not randomized\nminecraft:the_nether: not randomized"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "disabled: new chunk stays vanilla",
+   "passed": true,
+   "detail": "960, -64, 960 in minecraft:overworld: minecraft:bedrock\nchunk was not randomized\nthis dimension is currently not randomized"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks enable",
+   "passed": true,
+   "detail": "Server set enabled=true for all dimensions\nSet enabled to 'true' for the global default. Applies to chunks generated from now on; existing chunks do not change.\nThe previous file was saved as randombl"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks enable minecraft:the_end",
+   "passed": true,
+   "detail": "Server set enabled=true for minecraft:the_end\nSet enabled to 'true' for minecraft:the_end. Applies to chunks generated from now on; existing chunks do not change.\nThe previous file was saved as random"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks mode nonsense",
+   "passed": true,
+   "detail": "Unknown mode 'nonsense'. Expected one of: per_block, weighted, block_type, per_chunk"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks preset",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=progression_safe intensity=100.0% pool=371 rules=abb70815d6a2edb8\nminecraft:the_end: mode=weighted preset=pr"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks enable minecraft:nowhere",
+   "passed": true,
+   "detail": "Unknown dimension 'minecraft:nowhere'"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks frobnicate",
+   "passed": true,
+   "detail": "Incorrect argument for command\n...domblocks frobnicate<--[HERE]"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks inspect 100000 64 100000",
+   "passed": true,
+   "detail": "That position is outside the world or its chunk is not loaded."
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks validate",
+   "passed": true,
+   "detail": "minecraft:overworld: 371 blocks can appear\nminecraft:the_end: 371 blocks can appear\nminecraft:the_nether: 371 blocks can appear\nNo problems found. This does not prove the game can be finished with the"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "inspect names the protection rule",
+   "passed": true,
+   "detail": "1120, -64, 1120 in minecraft:overworld: minecraft:bedrock\nchunk was randomized with rules abb70815d6a2edb8\nnever replaced: protected by rule minecraft:bedrock\nnever placed: category 'unbreakable' is n"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "inspect predicts a replacement",
+   "passed": true,
+   "detail": "1120, -64, 1120 in minecraft:overworld: minecraft:bedrock\nchunk was randomized with rules abb70815d6a2edb8\ncurrent rules are 9108450afd3217da, so predictions below may not match\nnever replaced: protec"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks inspect 1120 -64 1120 minecraft:nope",
+   "passed": true,
+   "detail": "1120, -64, 1120 in minecraft:overworld: minecraft:bedrock\nchunk was randomized with rules abb70815d6a2edb8\ncurrent rules are 9108450afd3217da, so predictions below may not match\nnever replaced: protec"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks stats",
+   "passed": true,
+   "detail": "chunks randomized: 58, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 1492806, replaced: 1482962, kept by structures: 0, budget fallbacks: 187438\naverage time per chunk: 7.215 ms"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "malformed reload is rejected",
+   "passed": true,
+   "detail": "config: not valid JSON at line 31 column 2\nconfig: using the last configuration that was valid; the file was not changed\nerror: not valid JSON at line 31 column 2\nReload rejected; the running configur"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "running configuration is unchanged",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=block_type preset=progression_safe intensity=100.0% pool=371 rules=9108450afd3217da\nminecraft:the_end: mode=block_type prese"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "malformed file was not overwritten",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "commands refuse to edit a malformed file",
+   "passed": true,
+   "detail": "Nothing changed: the configuration file is invalid; fix it first: not valid JSON at line 31 column 2"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks validate",
+   "passed": true,
+   "detail": "error: not valid JSON at line 31 column 2"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "restart with malformed file uses last-good",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: last-good)\nconfig error: not valid JSON at line 31 column 2\nminecraft:overworld: mode=block_type preset=progression_safe intensity=100.0% pool=371 rules=910"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "malformed file still untouched after restart",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "no usable config disables randomization",
+   "passed": true,
+   "detail": "Random Block World: disabled (configuration: disabled)\nconfig error: not valid JSON at line 31 column 2\nminecraft:overworld: not randomized\nminecraft:the_end: not randomized\nminecraft:the_nether: not "
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks reload",
+   "passed": true,
+   "detail": "Configuration reloaded. Applies to chunks generated from now on; existing chunks do not change."
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "unknown ids are reported",
+   "passed": true,
+   "detail": "minecraft:overworld: unknown ids or tags (ignored): minecraft:not_a_block, mod:none\nminecraft:overworld: 380 blocks can appear\nminecraft:the_end: unknown ids or tags (ignored): minecraft:not_a_block, "
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "randomblocks reload",
+   "passed": true,
+   "detail": "Configuration reloaded. Applies to chunks generated from now on; existing chunks do not change."
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "empty pool is reported",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nno block is eligible as a replacement in minecraft:overworld; this dimension will not be randomized\nminecraft:overworld: not randomized, no block is e"
+  },
+  {
+   "scenario": "config_and_commands",
+   "check": "empty pool leaves terrain vanilla",
+   "passed": true,
+   "detail": "1280, -64, 1280 in minecraft:overworld: minecraft:bedrock\nchunk was not randomized\nthis dimension is currently not randomized"
   }
  ]
 }

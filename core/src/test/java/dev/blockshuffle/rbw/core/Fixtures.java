@@ -25,7 +25,12 @@ final class Fixtures {
             block("end_portal_frame", Set.of(), Trait.TECHNICAL, Trait.UNBREAKABLE),
             block("tnt", Set.of(), Trait.HAZARD),
             block("barrier", Set.of(), Trait.TECHNICAL, Trait.UNBREAKABLE),
-            block("reinforced_deepslate", Set.of(), Trait.UNBREAKABLE));
+            block("reinforced_deepslate", Set.of(), Trait.UNBREAKABLE),
+            block("chest", Set.of(), Trait.BLOCK_ENTITY, Trait.NON_FULL, Trait.CONTAINER),
+            block("ender_chest", Set.of(), Trait.BLOCK_ENTITY, Trait.NON_FULL, Trait.CONTAINER),
+            block("ancient_debris", Set.of()),
+            block("obsidian", Set.of()),
+            block("sign", Set.of(), Trait.BLOCK_ENTITY, Trait.NON_FULL));
 
     static final int AIR = 0;
     static final int STONE = 1;

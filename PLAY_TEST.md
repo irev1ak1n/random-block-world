@@ -57,9 +57,16 @@ need operator rights (cheats on in single player): `/randomblocks help`.
    the towers stay standing.
 10. **Building.** Place and break blocks. Sand and gravel should still fall.
    Torches, doors and redstone you place should work.
-11. **Save and quit.** Quit to the title, reopen the world: your builds are still there and there are no errors in the log.
-12. **Multiplayer (optional).** Join a second client. Both see the same terrain and each other's block changes.
-13. **Commands.** `/randomblocks inspect` while looking at a block, `/randomblocks stats`, `/randomblocks validate`.
+11. **Containers.** Open a village chest, a stronghold library chest and an End
+   city chest: loot is intact and they open normally (`/locate` the structure).
+   Find a chest or barrel inside plain terrain, e.g. while digging: it must be empty,
+   open, accept items and keep them after leaving and rejoining. Ores, ancient
+   debris and obsidian should show up as ordinary terrain blocks. Stand in a cave
+   with many random containers for a minute: no tick lag. Reinforced deepslate in
+   an ancient city stays, and none appears elsewhere.
+12. **Save and quit.** Quit to the title, reopen the world: your builds are still there and there are no errors in the log.
+13. **Multiplayer (optional).** Join a second client. Both see the same terrain and each other's block changes.
+14. **Commands.** `/randomblocks inspect` while looking at a block, `/randomblocks stats`, `/randomblocks validate`.
 
 Report anything odd with the version, preset, mode, seed and coordinates, plus
 `logs/latest.log`.

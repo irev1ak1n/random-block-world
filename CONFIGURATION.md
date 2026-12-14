@@ -55,9 +55,24 @@ A whitelist replaces the `pool` category filter, but can never admit
 ## Categories
 
 `air`, `fluids`, `falling`, `supportDependent`, `multiblock`, `redstone`,
-`blockEntities`, `technical`, `unbreakable`, `lightEmitting`, `plants`,
+`blockEntities`, `containers`, `technical`, `unbreakable`, `lightEmitting`, `plants`,
 `nonFull`, `hazards`, `ticking`, `pointsOfInterest`.
 
+- `containers` are blocks that hold items: chests, trapped chests, ender chests,
+  barrels, shulker boxes, furnaces, hoppers, dispensers, droppers, brewing
+  stands and the like. Every preset keeps generated containers where they are
+  (`replace` category) and lets random ones into the pool (`pool` category). Random
+  containers are empty. Set `"pool": {"containers": false}` to stop them appearing,
+  or `"replace": {"containers": true}` to let generated ones be replaced as well.
+  A chunk gets at most one sixty-fourth of `maxExpensivePerChunk` random containers
+  (16, 64 or 256 in the presets); only about one position in four may take one, so
+  a chunk usually gets 50 to 60 on `balanced_chaos`. Each one is a block entity,
+  and hoppers and furnaces tick, so lower the budget if a chunk count matters.
+  Ender chests all open the same player inventory.
+- Valuable or hard-to-mine blocks (ores, ancient debris, obsidian, netherite and
+  other resource blocks) are normal pool blocks. Only reinforced deepslate is kept out
+  of the pools outside the custom preset, and `unbreakable` means a hardness below 0
+  (bedrock, barriers and similar).
 - `pointsOfInterest` blocks are never replaced and never placed, whatever you set.
 - `technical`, `multiblock`, `supportDependent` are never placed.
 - Coral blocks count as `supportDependent` (they die without water). Ice and
@@ -71,8 +86,8 @@ A whitelist replaces the `pool` category filter, but can never admit
 | Essential blocks protected | yes | yes | yes | **no** |
 | Also protected | logs, coal, iron and diamond ores, obsidian, gravel | - | - | - |
 | Protected structures | none (structures keep their shape and get new materials) | none | none | none |
-| Kept categories | air, fluids, block entities, technical | same | air, fluids | air, fluids, block entities, technical |
-| Extra pool categories | ticking | ticking, light | ticking, light, falling, redstone, hazards, non-full, block entities, unbreakable | ticking, light |
+| Kept categories | air, fluids, block entities, containers, technical | same | air, fluids, containers | same as `progression_safe` |
+| Extra pool categories | ticking, containers | ticking, light, containers | ticking, light, containers, falling, redstone, hazards, non-full, block entities, unbreakable | ticking, light, containers |
 | Expensive budget per chunk | 1024 | 4096 | 16384 | 4096 |
 
 Essential blocks: End portal frame, End portal, End gateway, Nether portal,

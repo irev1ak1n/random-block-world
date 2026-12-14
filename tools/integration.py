@@ -1159,6 +1159,192 @@ def scenario_protected_blocks(run):
               f"{report['explained_lost']} modded losses match that", flush=True)
 
 
+CONTAINER_SUFFIXES = ("chest", "barrel", "furnace", "smoker", "hopper", "dispenser", "dropper", "brewing_stand",
+                      "shulker_box", "chiseled_bookshelf", "decorated_pot", "crafter", "jukebox")
+ENTITY_BACKED = {"minecraft:ender_chest"}
+
+
+def is_container(name):
+    return name.endswith(CONTAINER_SUFFIXES)
+
+
+def container_entities(chunks):
+    """{(x, y, z): block entity} for every block entity saved in the chunks."""
+    found = {}
+    for chunk in chunks.values():
+        for entity in chunk.nbt.get("block_entities", []):
+            found[(entity["x"], entity["y"], entity["z"])] = entity
+    return found
+
+
+def has_contents(entity):
+    return bool(entity.get("Items") or entity.get("items") or entity.get("LootTable") or entity.get("loot_table"))
+
+
+_WORLD_CACHE = {}
+
+
+class SlimChunk:
+    """Keeps only the container blocks and block entities, so whole worlds fit in memory."""
+
+    def __init__(self, chunk):
+        self._blocks = [(p, n) for p, n in chunk.blocks() if is_container(n)]
+        self.nbt = {"block_entities": chunk.nbt.get("block_entities", [])}
+
+    def blocks(self):
+        return iter(self._blocks)
+
+
+def cached_chunks(server, dimension, box):
+    """Reading a world decodes every chunk, so each world and dimension is read once."""
+    key = (server.name if hasattr(server, "name") else str(server.dir), dimension)
+    if key not in _WORLD_CACHE:
+        slim = {}
+        for chunk_key, chunk in full_chunks(server, dimension).items():
+            slim[chunk_key] = SlimChunk(chunk)
+        _WORLD_CACHE[key] = slim
+    x1, z1, x2, z2 = box
+    return {k: v for k, v in _WORLD_CACHE[key].items() if x1 <= k[0] <= x2 and z1 <= k[1] <= z2}
+
+
+def region_bytes(server, dimension):
+    namespace, path = dimension.split(":")
+    folder = server.dir / "world" / "dimensions" / namespace / path / "region"
+    if not folder.exists():
+        folder = server.dir / "world" / ("region" if dimension == OVERWORLD else
+                                         "DIM-1/region" if dimension == NETHER else "DIM1/region")
+    return sum(f.stat().st_size for f in folder.glob("*.mca"))
+
+
+def compare_containers(run, label, reference, result, cap):
+    """Natural containers must survive untouched, generated ones must be empty and have a block entity."""
+    natural = natural_lost = natural_changed = loot = 0
+    random_count = random_broken = orphans = 0
+    worst_chunk = Counter()
+    examples = []
+    ref_entities = container_entities(reference)
+    new_entities = container_entities(result)
+    for key, chunk in reference.items():
+        if key not in result:
+            continue
+        before = dict(chunk.blocks())
+        after = dict(result[key].blocks())
+        for position, name in after.items():
+            if not is_container(name):
+                continue
+            entity = new_entities.get(position)
+            if entity is None and name not in ENTITY_BACKED:
+                orphans += 1
+            if is_container(before.get(position, "")):
+                continue
+            random_count += 1
+            worst_chunk[key] += 1
+            if entity is not None and has_contents(entity):
+                random_broken += 1
+                examples.append((position, name, sorted(entity)))
+        for position, name in chunk.blocks():
+            if not is_container(name):
+                continue
+            natural += 1
+            entity = ref_entities.get(position)
+            if entity is not None and has_contents(entity):
+                loot += 1
+            now = after.get(position)
+            if now != name:
+                natural_lost += 1
+                examples.append(("lost", position, name, now))
+            elif entity is not None and new_entities.get(position) != entity:
+                natural_changed += 1
+                examples.append(("changed", position, name))
+    biggest = max(worst_chunk.values(), default=0)
+    run.check(f"{label}: natural containers keep their block and block entity",
+              natural_lost == 0 and natural_changed == 0, f"{natural} natural, {loot} with loot, "
+              f"{natural_lost} lost, {natural_changed} changed {examples[:3]}")
+    run.check(f"{label}: generated containers are empty", random_broken == 0,
+              f"{random_count} generated, {random_broken} with items or loot {examples[:3]}")
+    run.check(f"{label}: every container block has its block entity", orphans == 0, orphans)
+    run.check(f"{label}: generated containers stay within the per-chunk cap", biggest <= cap,
+              f"most in one chunk {biggest}, cap {cap}")
+    return {"natural": natural, "natural_with_loot": loot, "generated": random_count,
+            "most_in_one_chunk": biggest}
+
+
+def scenario_containers(run):
+    _WORLD_CACHE.clear()
+    """Chests and other containers: natural ones stay as generated, random ones are empty and cheap."""
+    summary = {}
+    # structure areas on the default seed hold villages, strongholds, bastions and End cities
+    vanilla = run.server("containers-vanilla", mod=False, memory="3G").setup()
+    vanilla.start()
+    quiet(vanilla)
+    areas = {}
+    for dimension, locate_id, prefix, _ in STRUCTURE_TARGETS:
+        x, z = locate(vanilla, dimension, locate_id)
+        areas[prefix] = (dimension, (x >> 4) - 6, (z >> 4) - 6, (x >> 4) + 6, (z >> 4) + 6)
+        vanilla.forceload(*areas[prefix][1:], dimension=dimension)
+        unload_all(vanilla)
+    vanilla.forceload(-8, -8, 8, 8)
+    vanilla.command("save-all flush", timeout=900)
+    vanilla.stop()
+    runs = {}
+    for name, settings in (("modded", None), ("nocontainers", config(pool={"containers": False}))):
+        server = run.server(f"containers-{name}", memory="3G").setup(config=settings)
+        server.start()
+        quiet(server)
+        for dimension, *box in areas.values():
+            server.forceload(*box, dimension=dimension)
+            unload_all(server)
+        server.forceload(-8, -8, 8, 8)
+        stats = server.text("randomblocks stats")
+        server.command("save-all flush", timeout=900)
+        server.stop()
+        runs[name] = (server, stats)
+    cap = 4096 // 64
+    for structure, (dimension, *box) in list(areas.items()) + [("overworld spawn", (OVERWORLD, -8, -8, 8, 8))]:
+        reference = cached_chunks(vanilla, dimension, box)
+        result = cached_chunks(runs["modded"][0], dimension, box)
+        summary[structure] = compare_containers(run, structure, reference, result, cap)
+    natural_total = sum(v["natural_with_loot"] for v in summary.values())
+    run.check("natural loot containers were found to compare", natural_total >= 20, natural_total)
+    run.check("random containers do appear in the default pool",
+              sum(v["generated"] for v in summary.values()) > 0, summary)
+
+    def average(stats):
+        match = re.search(r"average time per chunk: ([\d.]+)", stats)
+        return float(match[1]) if match else 0.0
+
+    size = {name: sum(region_bytes(s, d) for d in (OVERWORLD, NETHER, END)) for name, (s, _) in runs.items()}
+    size["vanilla"] = sum(region_bytes(vanilla, d) for d in (OVERWORLD, NETHER, END))
+    cost = {name: average(stats) for name, (_, stats) in runs.items()}
+    summary["region_bytes"] = size
+    summary["ms_per_chunk"] = cost
+    run.check("containers add little to the world size", size["modded"] <= size["nocontainers"] * 1.15,
+              size)
+    run.check("containers add little to the randomizer time per chunk",
+              cost["modded"] <= cost["nocontainers"] * 1.5 + 2, cost)
+    out = ROOT / "test-results" / f"containers-{run.version}.json"
+    out.write_text(json.dumps(summary, indent=1))
+    print("  " + json.dumps(summary), flush=True)
+
+    # a second pass over more seeds, overworld only
+    for seed in (424242, 1337):
+        pair = {}
+        for name, mod in (("vanilla", False), ("modded", True)):
+            server = run.server(f"containers-{name}-{seed}", mod=mod, properties={"level-seed": str(seed)},
+                                memory="3G").setup()
+            server.start()
+            quiet(server)
+            server.forceload(-8, -8, 8, 8)
+            server.forceload(-3, -3, 2, 2, dimension=NETHER)
+            server.command("save-all flush", timeout=900)
+            server.stop()
+            pair[name] = server
+        for dimension, box in ((OVERWORLD, (-8, -8, 8, 8)), (NETHER, (-3, -3, 2, 2))):
+            compare_containers(run, f"seed {seed} {dimension.split(':')[1]}",
+                               cached_chunks(pair["vanilla"], dimension, box),
+                               cached_chunks(pair["modded"], dimension, box), cap)
+
+
 SCENARIOS = {name[len("scenario_"):]: function for name, function in list(globals().items())
              if name.startswith("scenario_")}
 NEEDS_CLIENT = {"client", "spawn_survival", "end_portal_and_spawner", "nether_travel"}

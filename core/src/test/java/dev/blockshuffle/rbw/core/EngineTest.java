@@ -332,6 +332,53 @@ class EngineTest {
     }
 
     @Test
+    void valuableAndHardBlocksStayInEveryDefaultPool() {
+        String[] wanted = {"gold_block", "diamond_block", "ancient_debris", "obsidian", "chest", "ender_chest"};
+        for (Preset preset : Preset.values()) {
+            DimensionSettings base = DimensionSettings.of(preset);
+            for (String name : wanted) {
+                BlockInfo info = Fixtures.CATALOG.get(Fixtures.index(name));
+                assertTrue(DimensionPlan.isPoolEligible(info, base), name + " in " + preset.id());
+            }
+        }
+    }
+
+    @Test
+    void naturalContainersAreNeverReplaced() {
+        for (Preset preset : Preset.values()) {
+            for (String name : new String[]{"chest", "ender_chest"}) {
+                BlockInfo info = Fixtures.CATALOG.get(Fixtures.index(name));
+                assertTrue(DimensionPlan.keepReason(info, DimensionSettings.of(preset)) != null,
+                        name + " in " + preset.id());
+            }
+        }
+    }
+
+    @Test
+    void randomContainersStayWithinTheirOwnBudget() {
+        int chest = Fixtures.index("chest");
+        int ender = Fixtures.index("ender_chest");
+        DimensionPlan p = plan(settings().budget(3200).build());
+        FakeChunk chunk = new FakeChunk(0, 0, 0, 64).fill(STONE);
+        ChunkRandomizer.randomize(p, chunk, List.of());
+        long containers = Arrays.stream(chunk.blocks).filter(b -> b == chest || b == ender).count();
+        assertTrue(containers > 0, "chests do appear");
+        assertTrue(containers <= 100, "got " + containers);
+    }
+
+    @Test
+    void chunkWithChestsKeepsThemUnderEveryPreset() {
+        int chest = Fixtures.index("chest");
+        for (Preset preset : Preset.values()) {
+            DimensionPlan p = plan(new Fixtures.Settings(DimensionSettings.of(preset)).intensity(100).build());
+            FakeChunk chunk = new FakeChunk(0, 0, 0, 16).fill(STONE);
+            chunk.put(3, 4, 5, chest);
+            ChunkRandomizer.randomize(p, chunk, List.of());
+            assertEquals(chest, chunk.get(3, 4, 5), preset.id());
+        }
+    }
+
+    @Test
     void randomizerKeepsStructureBoxes() {
         DimensionPlan p = plan(settings().build());
         FakeChunk chunk = new FakeChunk(-1, -1, 0, 32).fill(STONE);

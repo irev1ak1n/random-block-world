@@ -11,6 +11,7 @@ public enum Trait {
     MULTIBLOCK("multiblock"),
     REDSTONE("redstone"),
     BLOCK_ENTITY("blockEntities"),
+    CONTAINER("containers"),
     TECHNICAL("technical"),
     UNBREAKABLE("unbreakable"),
     LIGHT_EMITTING("lightEmitting"),

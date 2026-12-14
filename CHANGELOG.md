@@ -10,9 +10,14 @@
 - `extreme_chaos` no longer replaces water and lava.
 - Reinforced deepslate is no longer handed out as a replacement, except in the
   custom preset with the `unbreakable` pool category switched on. Naturally
-  generated reinforced deepslate stays as it is. Blocks with hardness 50 or more
-  (obsidian, crying obsidian, netherite blocks, respawn anchors) now count as
-  `unbreakable`, so only `extreme_chaos` or a custom pool can place them.
+  generated reinforced deepslate stays as it is. Obsidian, netherite blocks,
+  ancient debris, ores and other valuable blocks remain normal pool blocks.
+- New `containers` category (chests, trapped chests, ender chests, barrels,
+  shulker boxes, furnaces, hoppers and so on). Generated containers are never
+  replaced in any preset, including `extreme_chaos`, so village, stronghold and
+  End city loot is untouched. Random containers may appear in the default pools,
+  empty and with a proper block entity, capped per chunk at one sixty-fourth of the
+  expensive-block budget and thinned to one position in four. Both rules can be switched with the `containers` key.
 - A block another thread wrote while a chunk was being randomized is now kept,
   and `/randomblocks stats` counts these write conflicts. None showed up in testing.
 - Spawners that seemed to disappear between runs come from vanilla itself:

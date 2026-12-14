@@ -106,7 +106,7 @@ No decision uses shared mutable state, load order or thread identity. Two limits
 
 `BlockCatalog` snapshots the registry after tags are bound, and again after a
 data pack reload. Every block gets traits (`air`, `fluids`, `falling`,
-`supportDependent`, `multiblock`, `redstone`, `blockEntities`, `technical`,
+`supportDependent`, `multiblock`, `redstone`, `blockEntities`, `containers`, `technical`,
 `unbreakable`, `lightEmitting`, `plants`, `nonFull`, `hazards`, `ticking`,
 `pointsOfInterest`) and a "safe state" (persistent leaves, not waterlogged).
 
