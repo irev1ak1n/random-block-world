@@ -1130,6 +1130,294 @@
    "check": "empty pool leaves terrain vanilla",
    "passed": true,
    "detail": "System chat: 1280, -64, 1280 in minecraft:overworld: minecraft:bedrock\nSystem chat: chunk was not randomized\nSystem chat: this dimension is currently not randomized"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "three clients see identical terrain",
+   "passed": true,
+   "detail": "125 positions, differences {'Alice': 0, 'Bob': 0, 'Carol': 0}"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "client terrain matches the server",
+   "passed": true,
+   "detail": "41 checked, []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "concurrent exploration keeps every client connected",
+   "passed": true,
+   "detail": "[[], [], []]"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "no randomization failures or write conflicts under concurrent generation",
+   "passed": true,
+   "detail": "System chat: chunks randomized: 7253, skipped: 0, failed: 0, write conflicts: 0\nSystem chat: blocks examined: 180434073, replaced: 179658044, kept by structures: 0, budget fallbacks: 20864517\nSystem chat: average time per chunk: 6.787 ms"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "no server errors during concurrent exploration",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "two players in the same new chunks see the same terrain",
+   "passed": true,
+   "detail": "{'Alice': 0, 'Bob': 0}"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "the server never stalls while players generate chunks together",
+   "passed": true,
+   "detail": "30 samples, average 12.5 ms, worst 26.6 ms, 2 lag warnings"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "players arrive in the requested dimension after each transition",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "a portal takes the player to the Nether",
+   "passed": true,
+   "detail": "minecraft:the_nether"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "the player returns to the Overworld",
+   "passed": true,
+   "detail": "minecraft:overworld"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "a player who rejoins sees the same terrain as before",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "a connection that dies during generation can come back and sees the same terrain",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "the server is healthy after the disconnects",
+   "passed": true,
+   "detail": "System chat: chunks randomized: 11116, skipped: 0, failed: 0, write conflicts: 0\nSystem chat: blocks examined: 269607470, replaced: 268487169, kept by structures: 0, budget fallbacks: 31179010\nSystem chat: average time per chunk: 6.963 ms"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "terrain is unchanged after a server restart",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "new terrain after the restart is the same for both players",
+   "passed": true,
+   "detail": "{'Alice': 0, 'Bob': 0}"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "new terrain after the restart matches the server",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "the server is healthy after the restart",
+   "passed": true,
+   "detail": "System chat: chunks randomized: 529, skipped: 0, failed: 0, write conflicts: 0\nSystem chat: blocks examined: 15729835, replaced: 15679836, kept by structures: 0, budget fallbacks: 1826469\nSystem chat: average time per chunk: 6.093 ms"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:stronghold: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "11 natural, 11 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:stronghold: generated containers are empty",
+   "passed": true,
+   "detail": "7811 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:stronghold: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:stronghold: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 55, cap 64"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:fortress: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "3 natural, 3 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:fortress: generated containers are empty",
+   "passed": true,
+   "detail": "7784 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:fortress: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:fortress: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 54, cap 64"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:bastion_remnant: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "11 natural, 11 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:bastion_remnant: generated containers are empty",
+   "passed": true,
+   "detail": "7816 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:bastion_remnant: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:bastion_remnant: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 54, cap 64"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:village: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "8 natural, 8 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:village: generated containers are empty",
+   "passed": true,
+   "detail": "7845 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:village: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:village: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 56, cap 64"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:ancient_city: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "22 natural, 22 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:ancient_city: generated containers are empty",
+   "passed": true,
+   "detail": "7767 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:ancient_city: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:ancient_city: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 54, cap 64"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:end_city: natural containers keep their block and block entity",
+   "passed": true,
+   "detail": "2 natural, 2 with loot, 0 lost, 0 changed []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:end_city: generated containers are empty",
+   "passed": true,
+   "detail": "5531 generated, 0 with items or loot []"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:end_city: every container block has its block entity",
+   "passed": true,
+   "detail": "0"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "minecraft:end_city: generated containers stay within the per-chunk cap",
+   "passed": true,
+   "detail": "most in one chunk 54, cap 64"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "natural loot containers were generated for the players",
+   "passed": true,
+   "detail": "57"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "portal frames, vaults and bedrock in structures are unchanged",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "load test: no one was disconnected and there were no errors",
+   "passed": true,
+   "detail": "{'vanilla': {'chunks_per_second': 46.0, 'mspt_average': 15.3, 'mspt_worst': 24.5, 'lag_warnings': 0, 'alive': True, 'errors': 0}, 'modded': {'chunks_per_second': 28.6, 'mspt_average': 21.6, 'mspt_worst': 48.2, 'lag_warnings': 4, 'alive': True, 'errors': 0, 'stats': 'System chat: chunks randomized: 6366, skipped: 0, failed: 0, write conflicts: 0\\nSystem chat: blocks examined: 166462718, replaced: 165944185, kept by structures: 0, budget fallbacks: 19289597\\nSystem chat: average time per chunk: 8.399 ms'}, 'nocontainers': {'chunks_per_second': 29.9, 'mspt_average': 19.0, 'mspt_worst': 40.5, 'lag_warnings': 2, 'alive': True, 'errors': 0, 'stats': 'System chat: chunks randomized: 6463, skipped: 0, failed: 0, write conflicts: 0\\nSystem chat: blocks examined: 168116406, replaced: 167570779, kept by structures: 0, budget fallbacks: 0\\nSystem chat: average time per chunk: 8.171 ms'}}"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "load test: chunks keep arriving at a fraction of the vanilla rate",
+   "passed": true,
+   "detail": "28.6 vs 46.0 chunks per second"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "load test: containers add little on top of the rest of the mod",
+   "passed": true,
+   "detail": "28.6 with, 29.9 without containers"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "load test: the server never stalls",
+   "passed": true,
+   "detail": "48.2"
+  },
+  {
+   "scenario": "multiplayer",
+   "check": "load test: no write conflicts or failures",
+   "passed": true,
+   "detail": "System chat: chunks randomized: 6366, skipped: 0, failed: 0, write conflicts: 0\nSystem chat: blocks examined: 166462718, replaced: 165944185, kept by structures: 0, budget fallbacks: 19289597\nSystem chat: average time per chunk: 8.399 ms"
   }
  ]
 }

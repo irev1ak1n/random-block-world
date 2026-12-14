@@ -157,3 +157,23 @@ twofold, that is suggestive, not established.
 
 These A/B runs are in `test-results/bench-optimization.json`; the profiler runs
 above were not saved as files in the repository.
+
+## Three players generating at once (multiplayer)
+
+`integration.py <version> multiplayer` ends with a load test: three bots on a
+dedicated server, view distance 10, teleporting into new terrain every 2.5 s for
+about a minute, with and without the mod. Chunks delivered to the clients per
+second, from `test-results/multiplayer-<version>.json` (one run each, the machine
+was shared, so treat as a range):
+
+| Version | Vanilla | Mod, default | Mod, no containers |
+|---|--:|--:|--:|
+| 1.21.11 | 54.8 | 13.5 | 10.2 |
+| 26.3 | 46.0 | 28.6 | 29.9 |
+
+Earlier 1.21.11 runs gave 3 to 6 chunks/s with the mod against about 20 for
+vanilla. Under this flood the mod delivers roughly a quarter to two thirds of the
+vanilla rate, which fits the per-block cost above. Containers made no clear
+difference. Server tick time stayed under 100 ms in the final runs and nobody
+was disconnected. Normal walking asks for far fewer chunks than this test, but
+fast flight (elytra) with several players can outrun the mod.

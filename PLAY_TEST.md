@@ -65,7 +65,7 @@ need operator rights (cheats on in single player): `/randomblocks help`.
    with many random containers for a minute: no tick lag. Reinforced deepslate in
    an ancient city stays, and none appears elsewhere.
 12. **Save and quit.** Quit to the title, reopen the world: your builds are still there and there are no errors in the log.
-13. **Multiplayer (optional).** Join a second client. Both see the same terrain and each other's block changes.
+13. **Multiplayer (optional).** Join a second client. Both see the same terrain and each other's block changes. Walk or fly into the same new chunks together, leave and rejoin, and restart the server: terrain stays the same and loot chests in villages stay full.
 14. **Commands.** `/randomblocks inspect` while looking at a block, `/randomblocks stats`, `/randomblocks validate`.
 
 Report anything odd with the version, preset, mode, seed and coordinates, plus

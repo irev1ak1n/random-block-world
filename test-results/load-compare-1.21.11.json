@@ -1,0 +1,37 @@
+{
+ "vanilla": {
+  "chunks_per_second": 20.3,
+  "mspt_average": 12.5,
+  "mspt_worst": 53.1,
+  "lag_warnings": 6,
+  "alive": true,
+  "errors": 0
+ },
+ "modded": {
+  "chunks_per_second": 5.0,
+  "mspt_average": 22.1,
+  "mspt_worst": 89.3,
+  "lag_warnings": 9,
+  "alive": true,
+  "errors": 0,
+  "stats": "chunks randomized: 3930, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 105837930, replaced: 105499253, kept by structures: 0, budget fallbacks: 12557103\naverage time per chunk: 11.269 ms"
+ },
+ "nocontainers": {
+  "chunks_per_second": 5.9,
+  "mspt_average": 12.9,
+  "mspt_worst": 66.5,
+  "lag_warnings": 8,
+  "alive": true,
+  "errors": 0,
+  "stats": "chunks randomized: 3955, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 107061985, replaced: 106698849, kept by structures: 0, budget fallbacks: 0\naverage time per chunk: 10.860 ms"
+ },
+ "noblockentities": {
+  "chunks_per_second": 13.6,
+  "mspt_average": 8.0,
+  "mspt_worst": 36.0,
+  "lag_warnings": 6,
+  "alive": true,
+  "errors": 2,
+  "stats": "chunks randomized: 0, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 0, replaced: 0, kept by structures: 0, budget fallbacks: 0\naverage time per chunk: 0.000 ms"
+ }
+}

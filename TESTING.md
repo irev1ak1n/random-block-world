@@ -7,6 +7,7 @@
 | Automated unit and property tests | The engine and configuration in `core/` | 84 tests |
 | Automated server tests | Real dedicated servers; saved region files are read back | 14 scenarios per version |
 | Simulated player | A headless protocol client ([mineflayer](https://github.com/PrismarineJS/mineflayer)) in offline mode | part of the server tests |
+| Multiplayer | A dedicated server with three headless clients (`integration.py <version> multiplayer`) | 236/236 checks on 1.21.11 and 26.3 |
 | Manual play with the real game client | - | **not done** |
 
 Nobody has looked at the mod's terrain in the game, and nobody has played a

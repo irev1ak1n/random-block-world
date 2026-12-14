@@ -1345,9 +1345,319 @@ def scenario_containers(run):
                                cached_chunks(pair["modded"], dimension, box), cap)
 
 
+def grid(x, z, spread=24):
+    return [[x + dx, y, z + dz] for dx in range(-spread, spread + 1, 12) for dz in range(-spread, spread + 1, 12)
+            for y in (-40, 0, 30, 70, 100)]
+
+
+def server_disagrees(server, dimension, positions, names, every=3):
+    wrong = []
+    for p, name in list(zip(positions, names))[::every]:
+        out = server.text(f"execute in {dimension} if block {p[0]} {p[1]} {p[2]} minecraft:{name}")
+        if "Test passed" not in out:
+            wrong.append((p, name))
+    return wrong
+
+
+def differing(views):
+    base = next(iter(views.values()))
+    return {name: sum(a != b for a, b in zip(base, view)) for name, view in views.items()}
+
+
+def join(server, name, tries=6):
+    for attempt in range(tries):
+        try:
+            return Bot(name, server, timeout=30)
+        except RuntimeError:
+            time.sleep(5)
+    raise RuntimeError(f"{name} could not join")
+
+
+def tick_time(server):
+    match = re.search(r"Average time per tick: ([\d.]+)", server.text("tick query"))
+    return float(match[1]) if match else None
+
+
+def explore(server, bots, steps, delay, base=20000):
+    """Bots share targets so chunks are requested by two players at the same moment."""
+    samples = []
+    for step in range(steps):
+        x, z = base + step * 330, base // 2 + step * 170
+        server.command(f"tp {bots[0].name} {x} 200 {z}")
+        server.command(f"tp {bots[1].name} {x + 8} 200 {z + 8}")
+        if len(bots) > 2:
+            server.command(f"execute in {NETHER} run tp {bots[2].name} {step * 90} 100 {-step * 60}")
+        time.sleep(delay)
+        samples.append(tick_time(server))
+    return [t for t in samples if t is not None]
+
+
+def load_test(run, mod, settings=None, label=None):
+    server = run.server(f"multiplayer-load-{label or ('modded' if mod else 'vanilla')}", mod=mod, memory="3G",
+                        properties={"view-distance": "10", "simulation-distance": "6"}).setup(config=settings)
+    server.start()
+    bots = []
+    try:
+        for name in ("Dora", "Eli", "Finn"):
+            bots.append(join(server, name))
+            server.command(f"op {name}")
+            server.command(f"gamemode creative {name}")
+        time.sleep(3)
+        before = sum(b.state()["chunksReceived"] for b in bots)
+        started = time.time()
+        samples = explore(server, bots, 24, 2.5, base=40000)
+        seconds = time.time() - started
+        after = sum(b.state()["chunksReceived"] for b in bots)
+        alive = not any(b.ended.is_set() or b.kicked() for b in bots)
+        lagging = sum("Can't keep up" in line for line in server.lines)
+        report = {"chunks_per_second": round((after - before) / seconds, 1),
+                  "mspt_average": round(sum(samples) / max(1, len(samples)), 1),
+                  "mspt_worst": round(max(samples, default=0), 1), "lag_warnings": lagging, "alive": alive,
+                  "errors": len(exceptions(server))}
+        if mod:
+            report["stats"] = server.text("randomblocks stats")
+        return report
+    finally:
+        for bot in bots:
+            bot.kill()
+        server.stop()
+
+
+def scenario_load_compare(run):
+    """Chunk delivery to three players while they generate new terrain, with and without parts of the mod."""
+    variants = [("vanilla", False, None), ("modded", True, None),
+                ("nocontainers", True, config(pool={"containers": False}))]
+    result = {}
+    for label, mod, settings in variants:
+        result[label] = load_test(run, mod, settings, label)
+        print("  " + label + " " + json.dumps(result[label]), flush=True)
+    out = ROOT / "test-results" / f"load-compare-{run.version}.json"
+    out.write_text(json.dumps(result, indent=1))
+
+
+def scenario_multiplayer(run):
+    """Three clients on one dedicated server: same world for everyone, nothing lost, no crashes."""
+    vanilla = run.server("multiplayer-vanilla", mod=False, memory="3G").setup()
+    vanilla.start()
+    quiet(vanilla)
+    areas = {}
+    for dimension, locate_id, prefix, _ in STRUCTURE_TARGETS:
+        x, z = locate(vanilla, dimension, locate_id)
+        areas[prefix] = (dimension, (x >> 4) - 6, (z >> 4) - 6, (x >> 4) + 6, (z >> 4) + 6)
+        vanilla.forceload(*areas[prefix][1:], dimension=dimension)
+        unload_all(vanilla)
+    vanilla.command("save-all flush", timeout=900)
+    vanilla.stop()
+
+    server = run.server("multiplayer-modded", memory="3G",
+                        properties={"view-distance": "8", "simulation-distance": "6"}).setup()
+    server.start()
+    quiet(server)
+    bots = {}
+
+    def connect(name):
+        bots[name] = join(server, name)
+        server.command(f"op {name}")
+        server.command(f"gamemode creative {name}")
+        return bots[name]
+
+    try:
+        for name in ("Alice", "Bob", "Carol"):
+            connect(name)
+        time.sleep(3)
+
+        # 1. everyone sees the same terrain, also a player who arrives after the chunks exist
+        spot = (3000, 3000)
+        positions = grid(*spot)
+        for name in ("Alice", "Bob"):
+            server.command(f"tp {name} {spot[0]} 150 {spot[1]}")
+        time.sleep(10)
+        views = {name: bots[name].call("blocks", positions=positions) for name in ("Alice", "Bob")}
+        server.command(f"tp Carol {spot[0]} 150 {spot[1]}")
+        time.sleep(8)
+        views["Carol"] = bots["Carol"].call("blocks", positions=positions)
+        gaps = differing(views)
+        run.check("three clients see identical terrain", sum(gaps.values()) == 0 and None not in views["Alice"],
+                  f"{len(positions)} positions, differences {gaps}")
+        wrong = server_disagrees(server, OVERWORLD, positions, views["Alice"])
+        run.check("client terrain matches the server", not wrong, f"{len(positions) // 3} checked, {wrong[:3]}")
+        reference_view = views["Alice"]
+
+        # 2. two players ask for the same new chunks while a third one explores the Nether
+        samples = explore(server, [bots["Alice"], bots["Bob"], bots["Carol"]], 30, 1.5)
+        stats = server.text("randomblocks stats")
+        lag = sum("Can't keep up" in line for line in server.lines)
+        run.check("concurrent exploration keeps every client connected",
+                  all(not b.ended.is_set() and not b.kicked() for b in bots.values()),
+                  [b.kicked() for b in bots.values()])
+        run.check("no randomization failures or write conflicts under concurrent generation",
+                  "failed: 0" in stats and "write conflicts: 0" in stats, stats)
+        run.check("no server errors during concurrent exploration", not exceptions(server), exceptions(server)[:5])
+        last = 29 * 330 + 20000, 29 * 170 + 10000
+        time.sleep(5)
+        end_positions = grid(*last, spread=12)
+        both = {n: bots[n].call("blocks", positions=end_positions) for n in ("Alice", "Bob")}
+        run.check("two players in the same new chunks see the same terrain", sum(differing(both).values()) == 0,
+                  differing(both))
+        run.check("the server never stalls while players generate chunks together",
+                  samples and max(samples) < 2000, f"{len(samples)} samples, "
+                  f"average {sum(samples) / max(1, len(samples)):.1f} ms, worst {max(samples, default=0):.1f} ms, "
+                  f"{lag} lag warnings")
+
+        # 3. structures: two players walk into every structure area, one comes from the other side
+        wrong_dimension = []
+        order = list(areas.items())
+        for index, (structure, (dimension, x1, z1, x2, z2)) in enumerate(order):
+            x, z = (x1 + x2) * 8 + 8, (z1 + z2) * 8 + 8
+            y = 100 if dimension != END else 80
+            other_structure, (other_dimension, a1, b1, a2, b2) = order[-1 - index]
+            server.command(f"execute in {dimension} run tp Alice {x} {y} {z}")
+            server.command(f"execute in {dimension} run tp Bob {x + 4} {y} {z + 4}")
+            server.command(f"execute in {other_dimension} run tp Carol {(a1 + a2) * 8 + 8} "
+                           f"{100 if other_dimension != END else 80} {(b1 + b2) * 8 + 8}")
+            time.sleep(14)
+            for name, expected in (("Alice", dimension), ("Bob", dimension), ("Carol", other_dimension)):
+                if expected.split(":")[1] not in bots[name].state()["dimension"]:
+                    wrong_dimension.append((structure, name, bots[name].state()["dimension"]))
+        run.check("players arrive in the requested dimension after each transition", not wrong_dimension,
+                  wrong_dimension[:4])
+
+        # a real portal trip, as in single player
+        bob = bots["Bob"]
+        server.command("tp Bob 0 200 0")
+        time.sleep(4)
+        server.command("fill -3 199 -3 6 199 6 minecraft:stone")
+        server.command("fill 0 199 0 3 203 0 minecraft:obsidian")
+        server.command("fill 1 200 0 2 202 0 minecraft:air")
+        server.command("setblock 1 200 0 minecraft:fire")
+        server.command("tp Bob 1.5 200 0.5")
+        arrived = False
+        for _ in range(40):
+            time.sleep(1)
+            if "nether" in bob.state()["dimension"]:
+                arrived = True
+                break
+        run.check("a portal takes the player to the Nether", arrived, bob.state()["dimension"])
+        server.command("tp Bob ~6 ~ ~")
+        time.sleep(3)
+        server.command("execute in minecraft:overworld run tp Bob 8 200 8")
+        time.sleep(3)
+        run.check("the player returns to the Overworld", "overworld" in bob.state()["dimension"],
+                  bob.state()["dimension"])
+
+        # 4. reconnects: a clean leave and rejoin, then a connection that just dies mid-generation
+        server.command(f"tp Bob {spot[0]} 150 {spot[1]}")
+        time.sleep(8)
+        before = bots["Bob"].call("blocks", positions=positions)
+        bots["Bob"].quit()
+        time.sleep(3)
+        connect("Bob")
+        server.command(f"tp Bob {spot[0]} 150 {spot[1]}")
+        time.sleep(8)
+        after = bots["Bob"].call("blocks", positions=positions)
+        run.check("a player who rejoins sees the same terrain as before",
+                  before == after == reference_view and bots["Bob"].state()["chunksReceived"] > 20,
+                  sum(a != b for a, b in zip(before, after)))
+        server.command("tp Alice -30000 150 -30000")
+        time.sleep(0.4)
+        bots["Alice"].kill()
+        time.sleep(6)
+        connect("Alice")
+        server.command(f"tp Alice {spot[0]} 150 {spot[1]}")
+        time.sleep(8)
+        dropped = bots["Alice"].call("blocks", positions=positions)
+        run.check("a connection that dies during generation can come back and sees the same terrain",
+                  dropped == reference_view, sum(a != b for a, b in zip(dropped, reference_view)))
+        stats = server.text("randomblocks stats")
+        run.check("the server is healthy after the disconnects", "failed: 0" in stats and not exceptions(server),
+                  exceptions(server)[:3] or stats)
+
+        # 5. restart: everything that was seen is still there, and new terrain is still consistent
+        for name in list(bots):
+            bots[name].quit()
+        time.sleep(3)
+        server.command("save-all flush", timeout=900)
+        server.stop()
+        server.start()
+        quiet(server)
+        bots.clear()
+        connect("Alice")
+        connect("Bob")
+        for name in ("Alice", "Bob"):
+            server.command(f"tp {name} {spot[0]} 150 {spot[1]}")
+        time.sleep(10)
+        restored = {n: bots[n].call("blocks", positions=positions) for n in ("Alice", "Bob")}
+        run.check("terrain is unchanged after a server restart",
+                  restored["Alice"] == restored["Bob"] == reference_view,
+                  sum(a != b for a, b in zip(restored["Alice"], reference_view)))
+        fresh = (-7000, 7000)
+        fresh_positions = grid(*fresh)
+        for name in ("Alice", "Bob"):
+            server.command(f"tp {name} {fresh[0]} 150 {fresh[1]}")
+        time.sleep(12)
+        fresh_views = {n: bots[n].call("blocks", positions=fresh_positions) for n in ("Alice", "Bob")}
+        run.check("new terrain after the restart is the same for both players",
+                  sum(differing(fresh_views).values()) == 0, differing(fresh_views))
+        wrong = server_disagrees(server, OVERWORLD, fresh_positions, fresh_views["Alice"])
+        run.check("new terrain after the restart matches the server", not wrong, wrong[:3])
+        stats = server.text("randomblocks stats")
+        run.check("the server is healthy after the restart", "failed: 0" in stats and not exceptions(server),
+                  exceptions(server)[:3] or stats)
+        for name in list(bots):
+            bots[name].quit()
+        time.sleep(2)
+        server.command("save-all flush", timeout=900)
+        server.stop()
+
+        # 6. what the players generated keeps the natural loot, containers and protected blocks
+        cap = 4096 // 64
+        natural = generated = 0
+        protected_lost = []
+        for structure, (dimension, *box) in areas.items():
+            reference = cached_chunks(vanilla, dimension, box)
+            result = cached_chunks(server, dimension, box)
+            shared = {k: v for k, v in reference.items() if k in result}
+            summary = compare_containers(run, structure, shared, result, cap)
+            natural += summary["natural_with_loot"]
+            generated += summary["generated"]
+            for key, chunk in shared.items():
+                now = dict(result[key].blocks())
+                for position, name in chunk.blocks():
+                    if name in ESSENTIAL and name != "minecraft:spawner" and now.get(position) != name:
+                        protected_lost.append((structure, position, name, now.get(position)))
+        run.check("natural loot containers were generated for the players", natural >= 10, natural)
+        run.check("portal frames, vaults and bedrock in structures are unchanged", not protected_lost,
+                  protected_lost[:3])
+    finally:
+        for bot in bots.values():
+            bot.kill()
+        server.stop()
+
+    # 7. performance with three players generating at once, against the same load without the mod
+    result = {"vanilla": load_test(run, False), "modded": load_test(run, True),
+              "nocontainers": load_test(run, True, config(pool={"containers": False}), "nocontainers")}
+    base, modded, plain = result["vanilla"], result["modded"], result["nocontainers"]
+    run.check("load test: no one was disconnected and there were no errors",
+              base["alive"] and modded["alive"] and modded["errors"] == 0, result)
+    # per_block generation costs about half the vanilla rate (BENCHMARKS.md); delivery is slower still when
+    # three players flood the server, so this only catches a collapse
+    run.check("load test: chunks keep arriving at a fraction of the vanilla rate",
+              modded["chunks_per_second"] >= max(1.0, base["chunks_per_second"] * 0.1),
+              f"{modded['chunks_per_second']} vs {base['chunks_per_second']} chunks per second")
+    run.check("load test: containers add little on top of the rest of the mod",
+              modded["chunks_per_second"] >= plain["chunks_per_second"] * 0.6,
+              f"{modded['chunks_per_second']} with, {plain['chunks_per_second']} without containers")
+    run.check("load test: the server never stalls", modded["mspt_worst"] < 2000, modded["mspt_worst"])
+    run.check("load test: no write conflicts or failures",
+              "failed: 0" in modded["stats"] and "write conflicts: 0" in modded["stats"], modded["stats"])
+    out = ROOT / "test-results" / f"multiplayer-{run.version}.json"
+    out.write_text(json.dumps(result, indent=1))
+    print("  " + json.dumps(result), flush=True)
+
+
 SCENARIOS = {name[len("scenario_"):]: function for name, function in list(globals().items())
              if name.startswith("scenario_")}
-NEEDS_CLIENT = {"client", "spawn_survival", "end_portal_and_spawner", "nether_travel"}
+NEEDS_CLIENT = {"multiplayer", "load_compare", "client", "spawn_survival", "end_portal_and_spawner", "nether_travel"}
 
 
 def tested_jar(version):
