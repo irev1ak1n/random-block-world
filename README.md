@@ -97,7 +97,7 @@ The default `per_block` mode costs real performance:
 ## What has been verified
 
 - Manual single-player play testing on 26.3, following [PLAY_TEST.md](PLAY_TEST.md).
-- Automated dedicated-server tests on 1.21.11 and 26.3: 472 checks passed (236
+- Automated dedicated-server tests on 1.21.11 and 26.3: 582 checks passed (291
   per version) on the release jars, including 96 multiplayer checks with three
   simulated players (shared terrain, structure loot, dimension changes,
   reconnects and server restarts).

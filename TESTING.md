@@ -5,8 +5,8 @@
 | Level | What it covers | Status for 1.1.0 |
 |---|---|---|
 | Unit and property tests | The engine and configuration in `core/` | 94 passed |
-| Automated server tests | Real dedicated servers; saved region files are read back | 236 checks per version on the release jars |
-| Multiplayer | A dedicated server with three headless clients (part of the 236) | 48 checks per version |
+| Automated server tests | Real dedicated servers; saved region files are read back | 291 checks per version on the release jars |
+| Multiplayer | A dedicated server with three headless clients (part of the 291) | 48 checks per version |
 | Manual play with the real game client | [PLAY_TEST.md](PLAY_TEST.md), single player | passed on 26.3; **not done** on 1.21.11 |
 
 Nobody has played a randomized world through to the end, and nobody has played
@@ -114,13 +114,18 @@ Results are in `test-results/integration-<version>.json`, keyed by jar SHA-256.
 | `settings` | 10 | 10 |
 | `protected_blocks` | 8 | 8 |
 | `determinism` | 6 | 6 |
-| **Total, all passed** | **236** | **236** |
+| `client` | 15 | 15 |
+| `persistence` | 7 | 7 |
+| `interrupted` | 6 | 6 |
+| `spawn_survival` | 6 | 6 |
+| `end_portal_and_spawner` | 6 | 6 |
+| `nether_travel` | 5 | 5 |
+| `removal` | 4 | 4 |
+| `player_builds` | 3 | 3 |
+| `existing_world` | 3 | 3 |
+| **Total, all passed** | **291** | **291** |
 
-`persistence`, `player_builds`, `existing_world`, `removal`, `interrupted`,
-`client`, `spawn_survival`, `end_portal_and_spawner` and `nether_travel` were
-**not rerun on the release jars**. They last passed on an earlier 1.1.0 build,
-before the container changes. `multiplayer` covers a server restart, client
-joins and Nether travel on the release jars.
+All 18 scenarios ran on the release jars, with no failures and no skips.
 
 Files for other Minecraft versions in `test-results/` come from development
 builds and do not make those versions supported.
