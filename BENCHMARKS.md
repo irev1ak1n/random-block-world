@@ -4,6 +4,10 @@ All numbers come from the JSON files in [`test-results/`](test-results/), which
 hold every run, including outliers. Minecraft 1.21.11 only; 1.21.10 was not
 benchmarked.
 
+The single-player generation figures below were measured before the 1.1.0
+structure and container changes. The newest figures are the
+[multiplayer load test](#three-players-generating-at-once-multiplayer) at the end.
+
 ## Environment
 
 - Laptop: Intel Core Ultra 9 185H (16 cores, 22 threads), 31.4 GB RAM, NVMe SSD

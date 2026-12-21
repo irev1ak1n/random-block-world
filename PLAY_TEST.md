@@ -1,14 +1,12 @@
 # Play-test guide: Minecraft 1.21.11 and 26.3
 
-Both jars passed the full automated suite (141 checks each, 0 failed, 0 skipped),
-including real connected-player scenarios, on the exact files listed here.
+Use the jars from the v1.1.0 release. Automated results are in
+[TESTING.md](TESTING.md). This checklist passed by hand in single player on 26.3.
 
 | Minecraft | Jar | Java | Fabric API |
 |---|---|---|---|
-| 1.21.11 | `dist/random-block-world-1.1.0+mc1.21.11.jar` | 21 or newer | `0.141.7+1.21.11` |
-| 26.3 | `dist/random-block-world-1.1.0+mc26.3.jar` | 25 or newer | `0.169.0+26.3` |
-
-Full path: `D:\random-block-world\dist\`
+| 1.21.11 | `random-block-world-1.1.0+mc1.21.11.jar` | 21 or newer | `0.141.7+1.21.11` |
+| 26.3 | `random-block-world-1.1.0+mc26.3.jar` | 25 or newer | `0.169.0+26.3` |
 
 ## Install
 
@@ -17,9 +15,8 @@ Full path: `D:\random-block-world\dist\`
    newer on 1.21.11 and 0.19.3 or newer on 26.3.
 2. Put **Fabric API** (version above) and the mod jar in the `mods` folder of the
    profile. Use only the jar for your version.
-3. Start the game. Automated tests ran on dedicated servers with unmodified
-   clients, so a server is the verified setup and players need no mod. Single
-   player was checked by hand on 26.3. In single player keep render distance at 10 or less on a laptop.
+3. Start the game. Players joining a server need no mod. In single player keep
+   render distance at 10 or less on a laptop.
 4. Create a **new world**. Only chunks generated after the mod loads are
    randomized, so existing explored areas stay as they were.
 

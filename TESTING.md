@@ -2,27 +2,26 @@
 
 ## What kind of verification this is
 
-| Level | What it covers | Status |
+| Level | What it covers | Status for 1.1.0 |
 |---|---|---|
-| Automated unit and property tests | The engine and configuration in `core/` | 84 tests |
-| Automated server tests | Real dedicated servers; saved region files are read back | 14 scenarios per version |
-| Simulated player | A headless protocol client ([mineflayer](https://github.com/PrismarineJS/mineflayer)) in offline mode | part of the server tests |
-| Multiplayer | A dedicated server with three headless clients (`integration.py <version> multiplayer`) | 236/236 checks on 1.21.11 and 26.3 |
-| Manual play with the real game client | - | **not done** |
+| Unit and property tests | The engine and configuration in `core/` | 94 passed |
+| Automated server tests | Real dedicated servers; saved region files are read back | 236 checks per version on the release jars |
+| Multiplayer | A dedicated server with three headless clients (part of the 236) | 48 checks per version |
+| Manual play with the real game client | [PLAY_TEST.md](PLAY_TEST.md), single player | passed on 26.3; **not done** on 1.21.11 |
 
-Nobody has looked at the mod's terrain in the game, and nobody has played a
-randomized world through to the end. A passing headless client does not prove
+Nobody has played a randomized world through to the end, and nobody has played
+multiplayer with the real game client. A passing headless client does not prove
 that the real client behaves the same.
 
 ## Running the tests
 
-Unit and property tests (JDK 21):
+Unit and property tests, and both release builds (JDK 25):
 
 ```
-./gradlew build
+./gradlew -Pmc=1.21.11,26.3 build
 ```
 
-On Windows, `.\gw.ps1 build`.
+On Windows, `.\gw.ps1` instead of `./gradlew`.
 
 Server tests need the built jars, Python 3, Node.js and the test client's
 dependencies. Running them means you accept the
@@ -33,7 +32,7 @@ under `test-servers/`.
 npm ci --prefix tools/bot
 export ACCEPT_MINECRAFT_EULA=true
 python tools/integration.py 1.21.11
-python tools/integration.py 1.21.10
+python tools/integration.py 26.3
 ```
 
 In PowerShell, set the variable with `$env:ACCEPT_MINECRAFT_EULA = 'true'`.
@@ -45,8 +44,8 @@ A full run took about an hour per version on the development laptop.
 | Class | Tests | Covers |
 |---|---|---|
 | `ConfigTest` | 47 | Parsing, validation, limits, migration, last-good fallback, writing |
-| `EngineTest` | 33 | Modes, determinism, filtering, protection, budget, the chunk pass |
-| `PropertyTest` | 4 | Generated inputs (jqwik) |
+| `EngineTest` | 42 | Modes, determinism, filtering, protection, budget, the chunk pass |
+| `PropertyTest` | 5 | Generated inputs (jqwik) |
 
 The code in `mod/` that touches Minecraft classes has no unit tests. It is
 covered only by the server tests.
@@ -65,10 +64,14 @@ covered only by the server tests.
 | `config_and_commands` | Every command, invalid input, broken configuration files |
 | `client` | Join, permissions, place, break, synchronization, exploration, disconnects |
 | `spawn_survival` | A player spawns and is unharmed for 20 seconds, 3 seeds, 2 presets |
-| `structures` | Stronghold and fortress pieces match vanilla |
+| `structures` | Structures keep their shape and essential blocks, and get new materials |
 | `end_portal_and_spawner` | End portal frames, activation, travel to the End, a protected spawner |
 | `nether_travel` | Building a portal, travel there and back |
 | `settings` | Presets, weights, intensity, per-dimension settings, a data pack dimension |
+| `containers` | Natural containers and loot unchanged, random ones empty, per-chunk cap |
+| `protected_blocks` | Protected blocks match vanilla across seeds |
+| `end_towers` | Obsidian cores, crystal bedrock and cages |
+| `multiplayer` | Three clients: shared terrain, loot, dimensions, reconnects, restart, load |
 
 ## Vanilla is not perfectly repeatable
 
@@ -97,36 +100,38 @@ identical in every dimension, except for 1 of 3,881,221 in one earlier run.
 
 ## Results
 
-Run on 2026-12-08 against the release jars, on one Windows 11 laptop.
+Run in December 2026 against the 1.1.0 release jars, on one Windows 11 laptop.
+Results are in `test-results/integration-<version>.json`, keyed by jar SHA-256.
 
-| | 1.21.10 | 1.21.11 |
-|---|---|---|
-| Unit and property tests (shared code) | 84 passed | 84 passed |
-| Server checks, full run | 137 of 139 | 138 of 139 |
-| Four affected scenarios, rerun | 37 of 37 | 37 of 37 |
+| Scenario | 1.21.11 | 26.3 |
+|---|--:|--:|
+| `multiplayer` | 48 | 48 |
+| `containers` | 48 | 48 |
+| `config_and_commands` | 40 | 40 |
+| `structures` | 36 | 36 |
+| `generation` | 26 | 26 |
+| `end_towers` | 14 | 14 |
+| `settings` | 10 | 10 |
+| `protected_blocks` | 8 | 8 |
+| `determinism` | 6 | 6 |
+| **Total, all passed** | **236** | **236** |
 
-No full run passed in one go. The three failures were the bee nest, the grass
-blocks and the stronghold bricks in the table above. All three were differences
-vanilla produces by itself, so the **test checks were changed, not the mod**, and
-`generation`, `existing_world`, `removal` and `structures` were run again.
+`persistence`, `player_builds`, `existing_world`, `removal`, `interrupted`,
+`client`, `spawn_survival`, `end_portal_and_spawner` and `nether_travel` were
+**not rerun on the release jars**. They last passed on an earlier 1.1.0 build,
+before the container changes. `multiplayer` covers a server restart, client
+joins and Nether travel on the release jars.
 
-On 1.21.10 the rerun took two attempts: the laptop slept, and three scenarios
-then failed to start because the server launcher could not download Minecraft
-(a certificate error). They passed when run again. All of this is kept in
-`test-results/`:
-
-| File | Contents |
-|---|---|
-| `integration-<version>.json` | The full run |
-| `integration-<version>-generation-existing_world-removal-structures.json` | The rerun; on 1.21.10 it holds the three start failures |
-| `integration-1.21.10-existing_world-removal-structures.json` | The second attempt |
+Files for other Minecraft versions in `test-results/` come from development
+builds and do not make those versions supported.
 
 ## Not tested
 
-- The real game client, single player and LAN worlds.
+- LAN worlds, remote or laggy connections, more than three players.
+- Multiplayer with the real game client, and 1.21.11 by hand.
 - Completing the game on a randomized world.
 - Modded blocks, and mods that change the chunk system (such as C2ME).
-- Long-running servers, many players, or very large worlds beyond the
+- Long-running servers or very large worlds beyond the
   [benchmarks](BENCHMARKS.md).
 - Upgrading a world from an older Minecraft version.
 - A failure in the middle of a chunk (the heightmap repair is review only).

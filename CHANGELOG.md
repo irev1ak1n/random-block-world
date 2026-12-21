@@ -2,6 +2,10 @@
 
 ## 1.1.0
 
+2026-12-21. For Minecraft 1.21.11 and 26.3. There is no 1.21.10 jar; 1.0.0 stays
+available for it. Jar names are now `random-block-world-1.1.0+mc<version>.jar`.
+
+- Minecraft 26.3 support (Java 25).
 - Structures are randomized instead of being protected whole. They keep their
   shape; water, lava, waterlogged blocks, spawners, portal frames, bedrock and
   other essential blocks stay as generated.
@@ -20,6 +24,8 @@
   expensive-block budget and thinned to one position in four. Both rules can be switched with the `containers` key.
 - A block another thread wrote while a chunk was being randomized is now kept,
   and `/randomblocks stats` counts these write conflicts. None showed up in testing.
+- Added automated multiplayer tests. Per-block generation is noticeably slower
+  than vanilla, see the README.
 - Spawners that seemed to disappear between runs come from vanilla itself:
   dungeon and mineshaft spawners move or vanish with chunk load order, with the
   mod off too. The mod never removed one that vanilla had in the same order.
