@@ -640,10 +640,268 @@
    "detail": "1774"
   },
   {
+   "scenario": "settings",
+   "check": "progression_safe keeps logs, early ores, obsidian and gravel (tag rules work in game)",
+   "passed": true,
+   "detail": "share of vanilla kept: {'birch_log': 11.354, 'coal_ore': 0.975, 'deepslate_diamond_ore': 0.999, 'deepslate_iron_ore': 0.996, 'gravel': 0.991, 'iron_ore': 0.998, 'oak_log': 5.281}"
+  },
+  {
+   "scenario": "settings",
+   "check": "weighted terrain follows the configured proportions",
+   "passed": true,
+   "detail": "[0.7002, 0.2, 0.0999] over 3036645 blocks"
+  },
+  {
+   "scenario": "settings",
+   "check": "data pack reload keeps the rules working",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=balanced_chaos intensity=100.0% pool=3 rules=f00aedbd5e75b2ab\nminecraft:the_end: mode=weighted preset=balanced_chaos intensity=100.0% pool=3 rules=f00aedbd5e75b2ab\nminecraft:the_nether: mode=weighted preset=balanced_chaos intensity=100.0% pool=3 rules=f00aedbd5e75b2ab"
+  },
+  {
+   "scenario": "settings",
+   "check": "intensity 25 replaces about a quarter",
+   "passed": true,
+   "detail": "0.2504 of 3036649"
+  },
+  {
+   "scenario": "settings",
+   "check": "minecraft:overworld uses its own settings",
+   "passed": true,
+   "detail": "{'gold_block': 3915470, 'diamond_block': 0, 'emerald_block': 0}"
+  },
+  {
+   "scenario": "settings",
+   "check": "minecraft:the_nether uses its own settings",
+   "passed": true,
+   "detail": "{'gold_block': 0, 'diamond_block': 803527, 'emerald_block': 0}"
+  },
+  {
+   "scenario": "settings",
+   "check": "rbwtest:moon uses its own settings",
+   "passed": true,
+   "detail": "{'gold_block': 0, 'diamond_block': 0, 'emerald_block': 295487}"
+  },
+  {
+   "scenario": "settings",
+   "check": "disabled dimension is left vanilla",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=balanced_chaos intensity=100.0% pool=1 rules=2c0bbc2ec4cb2434\nminecraft:the_nether: mode=weighted preset=balanced_chaos intensity=100.0% pool=1 rules=2d70ac15d663d42a\nrbwtest:moon: mode=weighted preset=balanced_chaos intensity=100.0% pool=1 rules=d114d14776510c30\nminecraft:the_end: not randomized"
+  },
+  {
+   "scenario": "settings",
+   "check": "unlisted custom dimension is not randomized by default",
+   "passed": true,
+   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06\nminecraft:the_nether: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06\nrbwtest:moon: not randomized\nminecraft:the_end: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06"
+  },
+  {
+   "scenario": "settings",
+   "check": "no errors during settings checks",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "player_builds",
+   "check": "builds are intact after save",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "player_builds",
+   "check": "builds are intact after restart with other rules",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "player_builds",
+   "check": "new chunks use the new rules, old chunks keep their mark",
+   "passed": true,
+   "detail": "{'00c0bbd9687ace06'} {'5ee0717baee68293'}"
+  },
+  {
+   "scenario": "existing_world",
+   "check": "minecraft:overworld: chunks that existed before installation are not modified",
+   "passed": true,
+   "detail": "other changes [] (vanilla control: []); 333 air blocks filled by fluid flow (vanilla control: 387) of 14155776"
+  },
+  {
+   "scenario": "existing_world",
+   "check": "existing chunks get no processing mark",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "existing_world",
+   "check": "terrain generated after installation is randomized",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "removal",
+   "check": "minecraft:overworld: vanilla server reads randomized terrain unchanged",
+   "passed": true,
+   "detail": "other changes [] (vanilla control: []); 314 air blocks filled by fluid flow (vanilla control: 421) of 14155776"
+  },
+  {
+   "scenario": "removal",
+   "check": "minecraft:the_nether: vanilla server reads randomized terrain unchanged",
+   "passed": true,
+   "detail": "other changes [] (vanilla control: [(('minecraft:fire', 'minecraft:lava'), 3)]); 105 air blocks filled by fluid flow (vanilla control: 126) of 2359296"
+  },
+  {
+   "scenario": "removal",
+   "check": "minecraft:the_end: vanilla server reads randomized terrain unchanged",
+   "passed": true,
+   "detail": "other changes [] (vanilla control: []); 0 air blocks filled by fluid flow (vanilla control: 0) of 2359296"
+  },
+  {
+   "scenario": "removal",
+   "check": "no errors without the mod",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "interrupted",
+   "check": "kill during generation: all chunks complete",
+   "passed": true,
+   "detail": "256"
+  },
+  {
+   "scenario": "interrupted",
+   "check": "kill during generation: no section was processed twice or left unprocessed",
+   "passed": true,
+   "detail": "12449 of 7567460 solid positions differ; worst section 18.71%"
+  },
+  {
+   "scenario": "interrupted",
+   "check": "kill during generation: no failures",
+   "passed": true,
+   "detail": "['chunks randomized: 482, skipped: 0, failed: 0, write conflicts: 0\\nblocks examined: 14767990, replaced: 14733715, kept by structures: 0, budget fallbacks: 6294559\\naverage time per chunk: 10.221 ms', []]"
+  },
+  {
+   "scenario": "interrupted",
+   "check": "stop during generation: all chunks complete",
+   "passed": true,
+   "detail": "256"
+  },
+  {
+   "scenario": "interrupted",
+   "check": "stop during generation: no section was processed twice or left unprocessed",
+   "passed": true,
+   "detail": "4008 of 7565919 solid positions differ; worst section 14.94%"
+  },
+  {
+   "scenario": "interrupted",
+   "check": "stop during generation: no failures",
+   "passed": true,
+   "detail": "['chunks randomized: 42, skipped: 0, failed: 0, write conflicts: 0\\nblocks examined: 1181791, replaced: 1175203, kept by structures: 0, budget fallbacks: 553953\\naverage time per chunk: 16.600 ms', []]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "balanced_chaos, seed 8675309: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20 at [7.5, 67, 70.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "balanced_chaos, seed 1: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20 at [153.5, 71, 152.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "balanced_chaos, seed -424242: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20 at [-1.5, 71, 5.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "progression_safe, seed 8675309: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20 at [15.5, 64, 77.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "progression_safe, seed 1: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20 at [167.5, 70, 155.5]"
+  },
+  {
+   "scenario": "spawn_survival",
+   "check": "progression_safe, seed -424242: player spawns and is unharmed after 20 s",
+   "passed": true,
+   "detail": "health 20 at [-4.5, 71, 0.5]"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "stronghold has all twelve End portal frames",
+   "passed": true,
+   "detail": "12"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "portal room silverfish spawner is present",
+   "passed": true,
+   "detail": "[(1411, -18, 822)]"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "placing eyes activates the End portal",
+   "passed": true,
+   "detail": "Test passed"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "protected spawner still spawns mobs",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "walking into the portal reaches the End",
+   "passed": true,
+   "detail": "the_end"
+  },
+  {
+   "scenario": "end_portal_and_spawner",
+   "check": "no errors during portal and spawner checks",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "a lit obsidian frame becomes a portal",
+   "passed": true,
+   "detail": "Test passed"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "the portal takes the player to the Nether",
+   "passed": true,
+   "detail": "the_nether"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "an exit portal exists at the destination",
+   "passed": true,
+   "detail": "[6, 71, 12] Test passed Test passed. Count: 1"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "the exit portal leads back to the Overworld",
+   "passed": true,
+   "detail": "overworld"
+  },
+  {
+   "scenario": "nether_travel",
+   "check": "no errors during Nether travel",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
    "scenario": "generation",
    "check": "chunks were randomized without failures",
    "passed": true,
-   "detail": "chunks randomized: 612, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 13210959, replaced: 13142461, kept by structures: 24621, budget fallbacks: 1559880\naverage time per chunk: 4.398 ms"
+   "detail": "chunks randomized: 612, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 13210232, replaced: 13141724, kept by structures: 24621, budget fallbacks: 1559785\naverage time per chunk: 16.607 ms"
   },
   {
    "scenario": "generation",
@@ -667,7 +925,7 @@
    "scenario": "generation",
    "check": "minecraft:overworld: air and fluids are left in place",
    "passed": true,
-   "detail": "12227 of 10126803 differ; two vanilla worlds differ in 18291"
+   "detail": "15358 of 10126999 differ; two vanilla worlds differ in 18393"
   },
   {
    "scenario": "generation",
@@ -679,7 +937,7 @@
    "scenario": "generation",
    "check": "minecraft:overworld: eligible terrain is randomized",
    "passed": true,
-   "detail": "3905179/3918157 changed, 390 block types present"
+   "detail": "3905015/3917961 changed, 390 block types present"
   },
   {
    "scenario": "generation",
@@ -715,7 +973,7 @@
    "scenario": "generation",
    "check": "minecraft:the_nether: air and fluids are left in place",
    "passed": true,
-   "detail": "1948 of 1500129 differ; two vanilla worlds differ in 6725"
+   "detail": "3072 of 1500355 differ; two vanilla worlds differ in 5527"
   },
   {
    "scenario": "generation",
@@ -727,7 +985,7 @@
    "scenario": "generation",
    "check": "minecraft:the_nether: eligible terrain is randomized",
    "passed": true,
-   "detail": "801726/803822 changed, 384 block types present"
+   "detail": "801502/803596 changed, 384 block types present"
   },
   {
    "scenario": "generation",
@@ -799,25 +1057,25 @@
    "scenario": "determinism",
    "check": "minecraft:overworld: same seed, other load order, same terrain",
    "passed": true,
-   "detail": "35721/14155776 differ, 31 between two solid blocks; vanilla alone differs in 59135; [(('minecraft:water', 'minecraft:air'), 173), (('minecraft:air', 'minecraft:cherry_wood'), 113), (('minecraft:pale_moss_block', 'minecraft:air'), 104), (('minecraft:tall_seagrass', 'minecraft:water'), 104)]"
+   "detail": "40581/14155776 differ, 30 between two solid blocks; vanilla alone differs in 54892; [(('minecraft:air', 'minecraft:water'), 152), (('minecraft:pale_moss_block', 'minecraft:air'), 121), (('minecraft:air', 'minecraft:cherry_wood'), 119), (('minecraft:red_stained_glass', 'minecraft:air'), 117)]"
   },
   {
    "scenario": "determinism",
    "check": "minecraft:overworld: replaced positions are identical in both orders",
    "passed": true,
-   "detail": "2 of 3878341 differ"
+   "detail": "1 of 3879192 differ"
   },
   {
    "scenario": "determinism",
    "check": "minecraft:the_nether: same seed, other load order, same terrain",
    "passed": true,
-   "detail": "11350/2359296 differ, 0 between two solid blocks; vanilla alone differs in 13935; [(('minecraft:air', 'minecraft:lava'), 218), (('minecraft:cave_air', 'minecraft:lava'), 86), (('minecraft:cracked_stone_bricks', 'minecraft:air'), 44), (('minecraft:air', 'minecraft:birch_planks'), 43)]"
+   "detail": "12381/2359296 differ, 0 between two solid blocks; vanilla alone differs in 11347; [(('minecraft:air', 'minecraft:lava'), 371), (('minecraft:cave_air', 'minecraft:lava'), 126), (('minecraft:granite', 'minecraft:air'), 46), (('minecraft:oxidized_copper', 'minecraft:air'), 44)]"
   },
   {
    "scenario": "determinism",
    "check": "minecraft:the_nether: replaced positions are identical in both orders",
    "passed": true,
-   "detail": "0 of 795028 differ"
+   "detail": "0 of 794505 differ"
   },
   {
    "scenario": "determinism",
@@ -832,64 +1090,46 @@
    "detail": "0 of 420275 differ"
   },
   {
-   "scenario": "settings",
-   "check": "progression_safe keeps logs, early ores, obsidian and gravel (tag rules work in game)",
+   "scenario": "persistence",
+   "check": "minecraft:overworld: terrain unchanged after restart and reload",
    "passed": true,
-   "detail": "share of vanilla kept: {'birch_log': 11.354, 'coal_ore': 0.975, 'deepslate_diamond_ore': 0.999, 'deepslate_iron_ore': 0.996, 'gravel': 0.991, 'iron_ore': 0.998, 'oak_log': 5.281}"
+   "detail": "other changes [] (vanilla control: []); 310 air blocks filled by fluid flow (vanilla control: 346) of 14155776"
   },
   {
-   "scenario": "settings",
-   "check": "weighted terrain follows the configured proportions",
+   "scenario": "persistence",
+   "check": "minecraft:the_nether: terrain unchanged after restart and reload",
    "passed": true,
-   "detail": "[0.7002, 0.2, 0.0999] over 3036645 blocks"
+   "detail": "other changes [] (vanilla control: [(('minecraft:fire', 'minecraft:lava'), 1)]); 103 air blocks filled by fluid flow (vanilla control: 95) of 2359296"
   },
   {
-   "scenario": "settings",
-   "check": "data pack reload keeps the rules working",
+   "scenario": "persistence",
+   "check": "minecraft:the_end: terrain unchanged after restart and reload",
    "passed": true,
-   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=balanced_chaos intensity=100.0% pool=3 rules=f00aedbd5e75b2ab\nminecraft:the_end: mode=weighted preset=balanced_chaos intensity=100.0% pool=3 rules=f00aedbd5e75b2ab\nminecraft:the_nether: mode=weighted preset=balanced_chaos intensity=100.0% pool=3 rules=f00aedbd5e75b2ab"
+   "detail": "other changes [] (vanilla control: []); 0 air blocks filled by fluid flow (vanilla control: 0) of 2359296"
   },
   {
-   "scenario": "settings",
-   "check": "intensity 25 replaces about a quarter",
-   "passed": true,
-   "detail": "0.2504 of 3036649"
-  },
-  {
-   "scenario": "settings",
-   "check": "minecraft:overworld uses its own settings",
-   "passed": true,
-   "detail": "{'gold_block': 3915470, 'diamond_block': 0, 'emerald_block': 0}"
-  },
-  {
-   "scenario": "settings",
-   "check": "minecraft:the_nether uses its own settings",
-   "passed": true,
-   "detail": "{'gold_block': 0, 'diamond_block': 803527, 'emerald_block': 0}"
-  },
-  {
-   "scenario": "settings",
-   "check": "rbwtest:moon uses its own settings",
-   "passed": true,
-   "detail": "{'gold_block': 0, 'diamond_block': 0, 'emerald_block': 295487}"
-  },
-  {
-   "scenario": "settings",
-   "check": "disabled dimension is left vanilla",
-   "passed": true,
-   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=weighted preset=balanced_chaos intensity=100.0% pool=1 rules=2c0bbc2ec4cb2434\nminecraft:the_nether: mode=weighted preset=balanced_chaos intensity=100.0% pool=1 rules=2d70ac15d663d42a\nrbwtest:moon: mode=weighted preset=balanced_chaos intensity=100.0% pool=1 rules=d114d14776510c30\nminecraft:the_end: not randomized"
-  },
-  {
-   "scenario": "settings",
-   "check": "unlisted custom dimension is not randomized by default",
-   "passed": true,
-   "detail": "Random Block World: enabled (configuration: file)\nminecraft:overworld: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06\nminecraft:the_nether: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06\nrbwtest:moon: not randomized\nminecraft:the_end: mode=per_block preset=balanced_chaos intensity=100.0% pool=380 rules=00c0bbd9687ace06"
-  },
-  {
-   "scenario": "settings",
-   "check": "no errors during settings checks",
+   "scenario": "persistence",
+   "check": "only blocks enabled in this world are placed",
    "passed": true,
    "detail": "[]"
+  },
+  {
+   "scenario": "persistence",
+   "check": "inspect reports the saved processing mark",
+   "passed": true,
+   "detail": "0, -64, 0 in minecraft:overworld: minecraft:bedrock\nchunk was randomized with rules 00c0bbd9687ace06\nnever replaced: protected by rule minecraft:bedrock\nnever placed: category 'unbreakable' is not allowed in the pool\nnot inside a protected structure\nintensity selects this position: yes\ndeterministic replacement: minecraft:moss_block"
+  },
+  {
+   "scenario": "persistence",
+   "check": "no errors after restart",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "persistence",
+   "check": "restart statistics",
+   "passed": true,
+   "detail": "chunks randomized: 0, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 0, replaced: 0, kept by structures: 0, budget fallbacks: 0\naverage time per chunk: 0.000 ms"
   },
   {
    "scenario": "config_and_commands",
@@ -1051,7 +1291,7 @@
    "scenario": "config_and_commands",
    "check": "randomblocks stats",
    "passed": true,
-   "detail": "chunks randomized: 58, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 1492806, replaced: 1482962, kept by structures: 0, budget fallbacks: 187438\naverage time per chunk: 7.215 ms"
+   "detail": "chunks randomized: 58, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 1492176, replaced: 1482355, kept by structures: 0, budget fallbacks: 187358\naverage time per chunk: 42.844 ms"
   },
   {
    "scenario": "config_and_commands",
@@ -1099,7 +1339,7 @@
    "scenario": "config_and_commands",
    "check": "no usable config disables randomization",
    "passed": true,
-   "detail": "Random Block World: disabled (configuration: disabled)\nconfig error: not valid JSON at line 31 column 2\nminecraft:overworld: not randomized\nminecraft:the_end: not randomized\nminecraft:the_nether: not "
+   "detail": "Random Block World: disabled (configuration: disabled)\nconfig error: not valid JSON at line 31 column 2\nminecraft:overworld: not randomized\nminecraft:the_nether: not randomized\nminecraft:the_end: not "
   },
   {
    "scenario": "config_and_commands",
@@ -1111,7 +1351,7 @@
    "scenario": "config_and_commands",
    "check": "unknown ids are reported",
    "passed": true,
-   "detail": "minecraft:overworld: unknown ids or tags (ignored): minecraft:not_a_block, mod:none\nminecraft:overworld: 380 blocks can appear\nminecraft:the_end: unknown ids or tags (ignored): minecraft:not_a_block, "
+   "detail": "minecraft:overworld: unknown ids or tags (ignored): minecraft:not_a_block, mod:none\nminecraft:overworld: 380 blocks can appear\nminecraft:the_nether: unknown ids or tags (ignored): minecraft:not_a_bloc"
   },
   {
    "scenario": "config_and_commands",
@@ -1130,6 +1370,96 @@
    "check": "empty pool leaves terrain vanilla",
    "passed": true,
    "detail": "1280, -64, 1280 in minecraft:overworld: minecraft:bedrock\nchunk was not randomized\nthis dimension is currently not randomized"
+  },
+  {
+   "scenario": "client",
+   "check": "unmodded client joins and receives chunks",
+   "passed": true,
+   "detail": "53 chunks"
+  },
+  {
+   "scenario": "client",
+   "check": "non-operator is not offered the command",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "client",
+   "check": "non-operator cannot run the command",
+   "passed": true,
+   "detail": "['Unknown or incomplete command. See below for error', 'randomblocks disable<--[HERE]']"
+  },
+  {
+   "scenario": "client",
+   "check": "operator is offered the command",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "client",
+   "check": "client can place a block",
+   "passed": true,
+   "detail": "Test passed"
+  },
+  {
+   "scenario": "client",
+   "check": "client can break a block",
+   "passed": true,
+   "detail": "Test passed"
+  },
+  {
+   "scenario": "client",
+   "check": "block changes are synchronized to other players",
+   "passed": true,
+   "detail": "{'name': 'cobblestone', 'properties': {}}"
+  },
+  {
+   "scenario": "client",
+   "check": "client terrain matches server terrain",
+   "passed": true,
+   "detail": "27 positions, mismatches []"
+  },
+  {
+   "scenario": "client",
+   "check": "clients survive exploration and rapid teleports",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "client",
+   "check": "server keeps running after disconnects during generation",
+   "passed": true,
+   "detail": "Alice lost connection: Disconnected\nAlice left the game\nhandleDisconnection() called twice\nchunks randomized: 2293, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 53063089, replaced: 52837796, kept by structures: 0, budget fallbacks: 6557928\naverage time per chunk: 19.020 ms"
+  },
+  {
+   "scenario": "client",
+   "check": "no server errors during multiplayer session",
+   "passed": true,
+   "detail": "[]"
+  },
+  {
+   "scenario": "client",
+   "check": "a player who left can reconnect and receives chunks",
+   "passed": true,
+   "detail": "25 chunks"
+  },
+  {
+   "scenario": "client",
+   "check": "player-placed block persisted",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "client",
+   "check": "player-broken block persisted",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "scenario": "client",
+   "check": "all saved regions parse after multiplayer exploration",
+   "passed": true,
+   "detail": "1416 full chunks"
   },
   {
    "scenario": "multiplayer",
@@ -1153,7 +1483,7 @@
    "scenario": "multiplayer",
    "check": "no randomization failures or write conflicts under concurrent generation",
    "passed": true,
-   "detail": "chunks randomized: 5028, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 124868229, replaced: 124284610, kept by structures: 0, budget fallbacks: 14769402\naverage time per chunk: 9.862 ms"
+   "detail": "chunks randomized: 4763, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 118379681, replaced: 117842812, kept by structures: 0, budget fallbacks: 14003086\naverage time per chunk: 18.234 ms"
   },
   {
    "scenario": "multiplayer",
@@ -1171,7 +1501,7 @@
    "scenario": "multiplayer",
    "check": "the server never stalls while players generate chunks together",
    "passed": true,
-   "detail": "30 samples, average 316.1 ms, worst 935.1 ms, 4 lag warnings"
+   "detail": "30 samples, average 846.7 ms, worst 1805.2 ms, 3 lag warnings"
   },
   {
    "scenario": "multiplayer",
@@ -1207,7 +1537,7 @@
    "scenario": "multiplayer",
    "check": "the server is healthy after the disconnects",
    "passed": true,
-   "detail": "chunks randomized: 7545, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 176494691, replaced: 175652620, kept by structures: 0, budget fallbacks: 20859434\naverage time per chunk: 12.118 ms"
+   "detail": "chunks randomized: 7378, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 172684453, replaced: 171850163, kept by structures: 0, budget fallbacks: 20407797\naverage time per chunk: 18.170 ms"
   },
   {
    "scenario": "multiplayer",
@@ -1231,7 +1561,7 @@
    "scenario": "multiplayer",
    "check": "the server is healthy after the restart",
    "passed": true,
-   "detail": "chunks randomized: 455, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 13514438, replaced: 13471763, kept by structures: 0, budget fallbacks: 1608200\naverage time per chunk: 7.347 ms"
+   "detail": "chunks randomized: 168, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 5036413, replaced: 5021085, kept by structures: 0, budget fallbacks: 599392\naverage time per chunk: 20.431 ms"
   },
   {
    "scenario": "multiplayer",
@@ -1333,13 +1663,13 @@
    "scenario": "multiplayer",
    "check": "minecraft:ancient_city: natural containers keep their block and block entity",
    "passed": true,
-   "detail": "14 natural, 14 with loot, 0 lost, 0 changed []"
+   "detail": "19 natural, 19 with loot, 0 lost, 0 changed []"
   },
   {
    "scenario": "multiplayer",
    "check": "minecraft:ancient_city: generated containers are empty",
    "passed": true,
-   "detail": "5698 generated, 0 with items or loot []"
+   "detail": "6695 generated, 0 with items or loot []"
   },
   {
    "scenario": "multiplayer",
@@ -1381,7 +1711,7 @@
    "scenario": "multiplayer",
    "check": "natural loot containers were generated for the players",
    "passed": true,
-   "detail": "49"
+   "detail": "54"
   },
   {
    "scenario": "multiplayer",
@@ -1393,361 +1723,31 @@
    "scenario": "multiplayer",
    "check": "load test: no one was disconnected and there were no errors",
    "passed": true,
-   "detail": "{'vanilla': {'chunks_per_second': 54.8, 'mspt_average': 11.2, 'mspt_worst': 25.1, 'lag_warnings': 2, 'alive': True, 'errors': 0}, 'modded': {'chunks_per_second': 13.5, 'mspt_average': 15.1, 'mspt_worst': 26.3, 'lag_warnings': 6, 'alive': True, 'errors': 0, 'stats': 'chunks randomized: 4411, skipped: 0, failed: 0, write conflicts: 0\\nblocks examined: 117174181, replaced: 116798999, kept by structures: 0, budget fallbacks: 13899686\\naverage time per chunk: 7.773 ms'}, 'nocontainers': {'chunks_per_second': 10.2, 'mspt_average': 14.6, 'mspt_worst': 36.1, 'lag_warnings': 6, 'alive': True, 'errors': 0, 'stats': 'chunks randomized: 4259, skipped: 0, failed: 0, write conflicts: 0\\nblocks examined: 114286966, replaced: 113899367, kept by structures: 0, budget fallbacks: 0\\naverage time per chunk: 7.812 ms'}}"
+   "detail": "{'vanilla': {'chunks_per_second': 5.6, 'mspt_average': 22.4, 'mspt_worst': 119.4, 'lag_warnings': 7, 'alive': True, 'errors': 0}, 'modded': {'chunks_per_second': 1.8, 'mspt_average': 209.1, 'mspt_worst': 748.1, 'lag_warnings': 4, 'alive': True, 'errors': 0, 'stats': 'chunks randomized: 3727, skipped: 0, failed: 0, write conflicts: 0\\nblocks examined: 100790349, replaced: 100471825, kept by structures: 0, budget fallbacks: 11960776\\naverage time per chunk: 16.901 ms'}, 'nocontainers': {'chunks_per_second': 0.7, 'mspt_average': 726.6, 'mspt_worst': 1249.8, 'lag_warnings': 2, 'alive': True, 'errors': 0, 'stats': 'chunks randomized: 3628, skipped: 0, failed: 0, write conflicts: 0\\nblocks examined: 97877536, replaced: 97550074, kept by structures: 0, budget fallbacks: 0\\naverage time per chunk: 21.018 ms'}}"
   },
   {
    "scenario": "multiplayer",
    "check": "load test: chunks keep arriving at a fraction of the vanilla rate",
    "passed": true,
-   "detail": "13.5 vs 54.8 chunks per second"
+   "detail": "1.8 vs 5.6 chunks per second"
   },
   {
    "scenario": "multiplayer",
    "check": "load test: containers add little on top of the rest of the mod",
    "passed": true,
-   "detail": "13.5 with, 10.2 without containers"
+   "detail": "1.8 with, 0.7 without containers"
   },
   {
    "scenario": "multiplayer",
    "check": "load test: the server never stalls",
    "passed": true,
-   "detail": "26.3"
+   "detail": "748.1"
   },
   {
    "scenario": "multiplayer",
    "check": "load test: no write conflicts or failures",
    "passed": true,
-   "detail": "chunks randomized: 4411, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 117174181, replaced: 116798999, kept by structures: 0, budget fallbacks: 13899686\naverage time per chunk: 7.773 ms"
-  },
-  {
-   "scenario": "persistence",
-   "check": "minecraft:overworld: terrain unchanged after restart and reload",
-   "passed": true,
-   "detail": "other changes [] (vanilla control: []); 358 air blocks filled by fluid flow (vanilla control: 413) of 14155776"
-  },
-  {
-   "scenario": "persistence",
-   "check": "minecraft:the_nether: terrain unchanged after restart and reload",
-   "passed": true,
-   "detail": "other changes [] (vanilla control: [(('minecraft:fire', 'minecraft:lava'), 3), (('minecraft:weeping_vines', 'minecraft:lava'), 1), (('minecraft:weeping_vines_plant', 'minecraft:weeping_vines'), 1), (('minecraft:crimson_roots', 'minecraft:lava'), 1)]); 102 air blocks filled by fluid flow (vanilla control: 132) of 2359296"
-  },
-  {
-   "scenario": "persistence",
-   "check": "minecraft:the_end: terrain unchanged after restart and reload",
-   "passed": true,
-   "detail": "other changes [] (vanilla control: []); 0 air blocks filled by fluid flow (vanilla control: 0) of 2359296"
-  },
-  {
-   "scenario": "persistence",
-   "check": "only blocks enabled in this world are placed",
-   "passed": true,
-   "detail": "[]"
-  },
-  {
-   "scenario": "persistence",
-   "check": "inspect reports the saved processing mark",
-   "passed": true,
-   "detail": "0, -64, 0 in minecraft:overworld: minecraft:bedrock\nchunk was randomized with rules 00c0bbd9687ace06\nnever replaced: protected by rule minecraft:bedrock\nnever placed: category 'unbreakable' is not allowed in the pool\nnot inside a protected structure\nintensity selects this position: yes\ndeterministic replacement: minecraft:moss_block"
-  },
-  {
-   "scenario": "persistence",
-   "check": "no errors after restart",
-   "passed": true,
-   "detail": "[]"
-  },
-  {
-   "scenario": "persistence",
-   "check": "restart statistics",
-   "passed": true,
-   "detail": "chunks randomized: 0, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 0, replaced: 0, kept by structures: 0, budget fallbacks: 0\naverage time per chunk: 0.000 ms"
-  },
-  {
-   "scenario": "player_builds",
-   "check": "builds are intact after save",
-   "passed": true,
-   "detail": "[]"
-  },
-  {
-   "scenario": "player_builds",
-   "check": "builds are intact after restart with other rules",
-   "passed": true,
-   "detail": "[]"
-  },
-  {
-   "scenario": "player_builds",
-   "check": "new chunks use the new rules, old chunks keep their mark",
-   "passed": true,
-   "detail": "{'00c0bbd9687ace06'} {'5ee0717baee68293'}"
-  },
-  {
-   "scenario": "existing_world",
-   "check": "minecraft:overworld: chunks that existed before installation are not modified",
-   "passed": true,
-   "detail": "other changes [] (vanilla control: []); 333 air blocks filled by fluid flow (vanilla control: 387) of 14155776"
-  },
-  {
-   "scenario": "existing_world",
-   "check": "existing chunks get no processing mark",
-   "passed": true,
-   "detail": ""
-  },
-  {
-   "scenario": "existing_world",
-   "check": "terrain generated after installation is randomized",
-   "passed": true,
-   "detail": ""
-  },
-  {
-   "scenario": "removal",
-   "check": "minecraft:overworld: vanilla server reads randomized terrain unchanged",
-   "passed": true,
-   "detail": "other changes [] (vanilla control: []); 314 air blocks filled by fluid flow (vanilla control: 421) of 14155776"
-  },
-  {
-   "scenario": "removal",
-   "check": "minecraft:the_nether: vanilla server reads randomized terrain unchanged",
-   "passed": true,
-   "detail": "other changes [] (vanilla control: [(('minecraft:fire', 'minecraft:lava'), 3)]); 105 air blocks filled by fluid flow (vanilla control: 126) of 2359296"
-  },
-  {
-   "scenario": "removal",
-   "check": "minecraft:the_end: vanilla server reads randomized terrain unchanged",
-   "passed": true,
-   "detail": "other changes [] (vanilla control: []); 0 air blocks filled by fluid flow (vanilla control: 0) of 2359296"
-  },
-  {
-   "scenario": "removal",
-   "check": "no errors without the mod",
-   "passed": true,
-   "detail": "[]"
-  },
-  {
-   "scenario": "interrupted",
-   "check": "kill during generation: all chunks complete",
-   "passed": true,
-   "detail": "256"
-  },
-  {
-   "scenario": "interrupted",
-   "check": "kill during generation: no section was processed twice or left unprocessed",
-   "passed": true,
-   "detail": "12449 of 7567460 solid positions differ; worst section 18.71%"
-  },
-  {
-   "scenario": "interrupted",
-   "check": "kill during generation: no failures",
-   "passed": true,
-   "detail": "['chunks randomized: 482, skipped: 0, failed: 0, write conflicts: 0\\nblocks examined: 14767990, replaced: 14733715, kept by structures: 0, budget fallbacks: 6294559\\naverage time per chunk: 10.221 ms', []]"
-  },
-  {
-   "scenario": "interrupted",
-   "check": "stop during generation: all chunks complete",
-   "passed": true,
-   "detail": "256"
-  },
-  {
-   "scenario": "interrupted",
-   "check": "stop during generation: no section was processed twice or left unprocessed",
-   "passed": true,
-   "detail": "4008 of 7565919 solid positions differ; worst section 14.94%"
-  },
-  {
-   "scenario": "interrupted",
-   "check": "stop during generation: no failures",
-   "passed": true,
-   "detail": "['chunks randomized: 42, skipped: 0, failed: 0, write conflicts: 0\\nblocks examined: 1181791, replaced: 1175203, kept by structures: 0, budget fallbacks: 553953\\naverage time per chunk: 16.600 ms', []]"
-  },
-  {
-   "scenario": "client",
-   "check": "unmodded client joins and receives chunks",
-   "passed": true,
-   "detail": "68 chunks"
-  },
-  {
-   "scenario": "client",
-   "check": "non-operator is not offered the command",
-   "passed": true,
-   "detail": ""
-  },
-  {
-   "scenario": "client",
-   "check": "non-operator cannot run the command",
-   "passed": true,
-   "detail": "['Unknown or incomplete command. See below for error', 'randomblocks disable<--[HERE]']"
-  },
-  {
-   "scenario": "client",
-   "check": "operator is offered the command",
-   "passed": true,
-   "detail": ""
-  },
-  {
-   "scenario": "client",
-   "check": "client can place a block",
-   "passed": true,
-   "detail": "Test passed"
-  },
-  {
-   "scenario": "client",
-   "check": "client can break a block",
-   "passed": true,
-   "detail": "Test passed"
-  },
-  {
-   "scenario": "client",
-   "check": "block changes are synchronized to other players",
-   "passed": true,
-   "detail": "{'name': 'cobblestone', 'properties': {}}"
-  },
-  {
-   "scenario": "client",
-   "check": "client terrain matches server terrain",
-   "passed": true,
-   "detail": "27 positions, mismatches []"
-  },
-  {
-   "scenario": "client",
-   "check": "clients survive exploration and rapid teleports",
-   "passed": true,
-   "detail": "[]"
-  },
-  {
-   "scenario": "client",
-   "check": "server keeps running after disconnects during generation",
-   "passed": true,
-   "detail": "Alice lost connection: Disconnected\nAlice left the game\nhandleDisconnection() called twice\nchunks randomized: 2352, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 53174947, replaced: 52953566, kept by structures: 0, budget fallbacks: 6665549\naverage time per chunk: 10.346 ms"
-  },
-  {
-   "scenario": "client",
-   "check": "no server errors during multiplayer session",
-   "passed": true,
-   "detail": "[]"
-  },
-  {
-   "scenario": "client",
-   "check": "a player who left can reconnect and receives chunks",
-   "passed": true,
-   "detail": "47 chunks"
-  },
-  {
-   "scenario": "client",
-   "check": "player-placed block persisted",
-   "passed": true,
-   "detail": ""
-  },
-  {
-   "scenario": "client",
-   "check": "player-broken block persisted",
-   "passed": true,
-   "detail": ""
-  },
-  {
-   "scenario": "client",
-   "check": "all saved regions parse after multiplayer exploration",
-   "passed": true,
-   "detail": "1605 full chunks"
-  },
-  {
-   "scenario": "spawn_survival",
-   "check": "balanced_chaos, seed 8675309: player spawns and is unharmed after 20 s",
-   "passed": true,
-   "detail": "health 20 at [7.5, 67, 70.5]"
-  },
-  {
-   "scenario": "spawn_survival",
-   "check": "balanced_chaos, seed 1: player spawns and is unharmed after 20 s",
-   "passed": true,
-   "detail": "health 20 at [153.5, 71, 152.5]"
-  },
-  {
-   "scenario": "spawn_survival",
-   "check": "balanced_chaos, seed -424242: player spawns and is unharmed after 20 s",
-   "passed": true,
-   "detail": "health 20 at [-1.5, 71, 5.5]"
-  },
-  {
-   "scenario": "spawn_survival",
-   "check": "progression_safe, seed 8675309: player spawns and is unharmed after 20 s",
-   "passed": true,
-   "detail": "health 20 at [15.5, 64, 77.5]"
-  },
-  {
-   "scenario": "spawn_survival",
-   "check": "progression_safe, seed 1: player spawns and is unharmed after 20 s",
-   "passed": true,
-   "detail": "health 20 at [167.5, 70, 155.5]"
-  },
-  {
-   "scenario": "spawn_survival",
-   "check": "progression_safe, seed -424242: player spawns and is unharmed after 20 s",
-   "passed": true,
-   "detail": "health 20 at [-4.5, 71, 0.5]"
-  },
-  {
-   "scenario": "end_portal_and_spawner",
-   "check": "stronghold has all twelve End portal frames",
-   "passed": true,
-   "detail": "12"
-  },
-  {
-   "scenario": "end_portal_and_spawner",
-   "check": "portal room silverfish spawner is present",
-   "passed": true,
-   "detail": "[(1411, -18, 822)]"
-  },
-  {
-   "scenario": "end_portal_and_spawner",
-   "check": "placing eyes activates the End portal",
-   "passed": true,
-   "detail": "Test passed"
-  },
-  {
-   "scenario": "end_portal_and_spawner",
-   "check": "protected spawner still spawns mobs",
-   "passed": true,
-   "detail": ""
-  },
-  {
-   "scenario": "end_portal_and_spawner",
-   "check": "walking into the portal reaches the End",
-   "passed": true,
-   "detail": "the_end"
-  },
-  {
-   "scenario": "end_portal_and_spawner",
-   "check": "no errors during portal and spawner checks",
-   "passed": true,
-   "detail": "[]"
-  },
-  {
-   "scenario": "nether_travel",
-   "check": "a lit obsidian frame becomes a portal",
-   "passed": true,
-   "detail": "Test passed"
-  },
-  {
-   "scenario": "nether_travel",
-   "check": "the portal takes the player to the Nether",
-   "passed": true,
-   "detail": "the_nether"
-  },
-  {
-   "scenario": "nether_travel",
-   "check": "an exit portal exists at the destination",
-   "passed": true,
-   "detail": "[6, 71, 12] Test passed Test passed. Count: 1"
-  },
-  {
-   "scenario": "nether_travel",
-   "check": "the exit portal leads back to the Overworld",
-   "passed": true,
-   "detail": "overworld"
-  },
-  {
-   "scenario": "nether_travel",
-   "check": "no errors during Nether travel",
-   "passed": true,
-   "detail": "[]"
+   "detail": "chunks randomized: 3727, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 100790349, replaced: 100471825, kept by structures: 0, budget fallbacks: 11960776\naverage time per chunk: 16.901 ms"
   }
  ]
 }

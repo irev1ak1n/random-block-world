@@ -1,28 +1,28 @@
 {
  "vanilla": {
-  "chunks_per_second": 46.0,
-  "mspt_average": 15.3,
-  "mspt_worst": 24.5,
-  "lag_warnings": 0,
+  "chunks_per_second": 33.5,
+  "mspt_average": 22.6,
+  "mspt_worst": 67.3,
+  "lag_warnings": 2,
   "alive": true,
   "errors": 0
  },
  "modded": {
-  "chunks_per_second": 28.6,
-  "mspt_average": 21.6,
-  "mspt_worst": 48.2,
-  "lag_warnings": 4,
+  "chunks_per_second": 13.0,
+  "mspt_average": 17.7,
+  "mspt_worst": 39.5,
+  "lag_warnings": 7,
   "alive": true,
   "errors": 0,
-  "stats": "System chat: chunks randomized: 6366, skipped: 0, failed: 0, write conflicts: 0\nSystem chat: blocks examined: 166462718, replaced: 165944185, kept by structures: 0, budget fallbacks: 19289597\nSystem chat: average time per chunk: 8.399 ms"
+  "stats": "System chat: chunks randomized: 4852, skipped: 0, failed: 0, write conflicts: 0\nSystem chat: blocks examined: 128514914, replaced: 128111887, kept by structures: 0, budget fallbacks: 14896327\nSystem chat: average time per chunk: 13.913 ms"
  },
  "nocontainers": {
-  "chunks_per_second": 29.9,
-  "mspt_average": 19.0,
-  "mspt_worst": 40.5,
-  "lag_warnings": 2,
+  "chunks_per_second": 12.6,
+  "mspt_average": 16.0,
+  "mspt_worst": 44.9,
+  "lag_warnings": 7,
   "alive": true,
   "errors": 0,
-  "stats": "System chat: chunks randomized: 6463, skipped: 0, failed: 0, write conflicts: 0\nSystem chat: blocks examined: 168116406, replaced: 167570779, kept by structures: 0, budget fallbacks: 0\nSystem chat: average time per chunk: 8.171 ms"
+  "stats": "System chat: chunks randomized: 4765, skipped: 0, failed: 0, write conflicts: 0\nSystem chat: blocks examined: 125948379, replaced: 125539038, kept by structures: 0, budget fallbacks: 0\nSystem chat: average time per chunk: 13.553 ms"
  }
 }

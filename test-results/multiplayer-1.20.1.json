@@ -1,0 +1,28 @@
+{
+ "vanilla": {
+  "chunks_per_second": 6.3,
+  "mspt_average": 78.5,
+  "mspt_worst": 301.7,
+  "lag_warnings": 5,
+  "alive": true,
+  "errors": 0
+ },
+ "modded": {
+  "chunks_per_second": 5.2,
+  "mspt_average": 281.7,
+  "mspt_worst": 759.1,
+  "lag_warnings": 2,
+  "alive": true,
+  "errors": 0,
+  "stats": "chunks randomized: 3986, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 111055574, replaced: 110657290, kept by structures: 0, budget fallbacks: 7871646\naverage time per chunk: 18.835 ms"
+ },
+ "nocontainers": {
+  "chunks_per_second": 3.1,
+  "mspt_average": 365.0,
+  "mspt_worst": 1119.6,
+  "lag_warnings": 3,
+  "alive": true,
+  "errors": 0,
+  "stats": "chunks randomized: 3884, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 108149144, replaced: 107740598, kept by structures: 0, budget fallbacks: 0\naverage time per chunk: 27.552 ms"
+ }
+}

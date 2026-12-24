@@ -1,28 +1,28 @@
 {
  "vanilla": {
-  "chunks_per_second": 54.8,
-  "mspt_average": 11.2,
-  "mspt_worst": 25.1,
-  "lag_warnings": 2,
+  "chunks_per_second": 5.6,
+  "mspt_average": 22.4,
+  "mspt_worst": 119.4,
+  "lag_warnings": 7,
   "alive": true,
   "errors": 0
  },
  "modded": {
-  "chunks_per_second": 13.5,
-  "mspt_average": 15.1,
-  "mspt_worst": 26.3,
-  "lag_warnings": 6,
+  "chunks_per_second": 1.8,
+  "mspt_average": 209.1,
+  "mspt_worst": 748.1,
+  "lag_warnings": 4,
   "alive": true,
   "errors": 0,
-  "stats": "chunks randomized: 4411, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 117174181, replaced: 116798999, kept by structures: 0, budget fallbacks: 13899686\naverage time per chunk: 7.773 ms"
+  "stats": "chunks randomized: 3727, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 100790349, replaced: 100471825, kept by structures: 0, budget fallbacks: 11960776\naverage time per chunk: 16.901 ms"
  },
  "nocontainers": {
-  "chunks_per_second": 10.2,
-  "mspt_average": 14.6,
-  "mspt_worst": 36.1,
-  "lag_warnings": 6,
+  "chunks_per_second": 0.7,
+  "mspt_average": 726.6,
+  "mspt_worst": 1249.8,
+  "lag_warnings": 2,
   "alive": true,
   "errors": 0,
-  "stats": "chunks randomized: 4259, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 114286966, replaced: 113899367, kept by structures: 0, budget fallbacks: 0\naverage time per chunk: 7.812 ms"
+  "stats": "chunks randomized: 3628, skipped: 0, failed: 0, write conflicts: 0\nblocks examined: 97877536, replaced: 97550074, kept by structures: 0, budget fallbacks: 0\naverage time per chunk: 21.018 ms"
  }
 }
