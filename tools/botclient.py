@@ -55,8 +55,11 @@ class Bot:
     def call(self, op, timeout=60, **arguments):
         self._next += 1
         request = {"id": self._next, "op": op, **arguments}
-        self.process.stdin.write(json.dumps(request) + "\n")
-        self.process.stdin.flush()
+        try:
+            self.process.stdin.write(json.dumps(request) + "\n")
+            self.process.stdin.flush()
+        except OSError:
+            raise RuntimeError(f"bot {self.name} has exited; last events {self.events[-6:]}")
         deadline = time.time() + timeout
         while True:
             reply = self._replies.get(timeout=max(0.1, deadline - time.time()))

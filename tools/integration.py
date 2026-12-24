@@ -1375,7 +1375,12 @@ def join(server, name, tries=6):
 
 def tick_time(server):
     match = re.search(r"Average time per tick: ([\d.]+)", server.text("tick query"))
-    return float(match[1]) if match else None
+    if match:
+        return float(match[1])
+    # no tick command before 1.20.3; a command waits for the main thread, so its delay shows stalls
+    started = time.time()
+    server.text("list")
+    return (time.time() - started) * 1000
 
 
 def explore(server, bots, steps, delay, base=20000):
@@ -1420,7 +1425,8 @@ def load_test(run, mod, settings=None, label=None):
     finally:
         for bot in bots:
             bot.kill()
-        server.stop()
+        # the world is thrown away, and saving it can take very long after heavy generation
+        server.kill()
 
 
 def scenario_load_compare(run):
@@ -1433,6 +1439,16 @@ def scenario_load_compare(run):
         print("  " + label + " " + json.dumps(result[label]), flush=True)
     out = ROOT / "test-results" / f"load-compare-{run.version}.json"
     out.write_text(json.dumps(result, indent=1))
+
+
+def seen(bot, positions, wait=90):
+    """What a client sees; a slow machine gets time to deliver every chunk."""
+    deadline = time.time() + wait
+    while True:
+        time.sleep(4)
+        view = bot.call("blocks", positions=positions)
+        if None not in view or time.time() > deadline:
+            return view
 
 
 def scenario_multiplayer(run):
@@ -1471,11 +1487,9 @@ def scenario_multiplayer(run):
         positions = grid(*spot)
         for name in ("Alice", "Bob"):
             server.command(f"tp {name} {spot[0]} 150 {spot[1]}")
-        time.sleep(10)
-        views = {name: bots[name].call("blocks", positions=positions) for name in ("Alice", "Bob")}
+        views = {name: seen(bots[name], positions) for name in ("Alice", "Bob")}
         server.command(f"tp Carol {spot[0]} 150 {spot[1]}")
-        time.sleep(8)
-        views["Carol"] = bots["Carol"].call("blocks", positions=positions)
+        views["Carol"] = seen(bots["Carol"], positions)
         gaps = differing(views)
         run.check("three clients see identical terrain", sum(gaps.values()) == 0 and None not in views["Alice"],
                   f"{len(positions)} positions, differences {gaps}")
@@ -1594,8 +1608,11 @@ def scenario_multiplayer(run):
         fresh_positions = grid(*fresh)
         for name in ("Alice", "Bob"):
             server.command(f"tp {name} {fresh[0]} 150 {fresh[1]}")
-        time.sleep(12)
-        fresh_views = {n: bots[n].call("blocks", positions=fresh_positions) for n in ("Alice", "Bob")}
+        for _ in range(12):
+            time.sleep(6)
+            fresh_views = {n: bots[n].call("blocks", positions=fresh_positions) for n in ("Alice", "Bob")}
+            if all(name is not None for view in fresh_views.values() for name in view):
+                break
         run.check("new terrain after the restart is the same for both players",
                   sum(differing(fresh_views).values()) == 0, differing(fresh_views))
         wrong = server_disagrees(server, OVERWORLD, fresh_positions, fresh_views["Alice"])

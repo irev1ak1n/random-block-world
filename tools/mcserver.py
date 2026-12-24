@@ -223,7 +223,7 @@ class Server:
     def text(self, command, timeout=120):
         return "\n".join(self.command(command, timeout))
 
-    def stop(self, timeout=240):
+    def stop(self, timeout=900):
         if self.process and self.process.poll() is None:
             try:
                 self.send("stop")
