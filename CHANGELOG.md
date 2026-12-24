@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Minecraft 1.20.1 (Java 17) and 1.21.1 (Java 21) jars, built from the same engine
+as 1.1.0 with the existing per-version adapters. Presets, commands,
+configuration, generation rules and progression protections are unchanged.
+
+- `random-block-world-1.1.0+mc1.20.1.jar` and `random-block-world-1.1.0+mc1.21.1.jar`.
+- Each passed the same 291 automated server checks as 1.21.11 and 26.3,
+  including three-player multiplayer, structures, all three dimensions, loot
+  preservation and spawn survival. Not played by hand.
+- `tools/package.py` keeps the other jars in `dist/` when versions are named.
+
 ## 1.1.0
 
 2026-12-21. For Minecraft 1.21.11 and 26.3. There is no 1.21.10 jar; 1.0.0 stays

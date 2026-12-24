@@ -8,10 +8,14 @@ speedrun variants and videos.
 
 | Minecraft | Jar | Java | Fabric API (tested) |
 |---|---|---|---|
+| 1.20.1 | `random-block-world-1.1.0+mc1.20.1.jar` | 17 or newer | 0.92.13+1.20.1 |
+| 1.21.1 | `random-block-world-1.1.0+mc1.21.1.jar` | 21 or newer | 0.116.19+1.21.1 |
 | 1.21.11 | `random-block-world-1.1.0+mc1.21.11.jar` | 21 or newer | 0.141.7+1.21.11 |
 | 26.3 | `random-block-world-1.1.0+mc26.3.jar` | 25 or newer | 0.169.0+26.3 |
 
-Both need [Fabric Loader](https://fabricmc.net/use/installer/) and Fabric API.
+Each jar works on exactly one Minecraft version and behaves the same on all
+four: same presets, commands, configuration and progression protections. All
+need [Fabric Loader](https://fabricmc.net/use/installer/) and Fabric API.
 Loader 0.20.1 is the tested version. Fabric API itself needs loader 0.17.3 or
 newer on 1.21.11 and 0.19.3 or newer on 26.3.
 
@@ -92,20 +96,24 @@ The default `per_block` mode costs real performance:
 - **World size:** saved worlds were about four to seven times larger than vanilla.
 
 `block_type` and `per_chunk` cost less. These are single runs on one laptop; see
-[BENCHMARKS.md](BENCHMARKS.md).
+[BENCHMARKS.md](BENCHMARKS.md). The 1.20.1 and 1.21.1 builds share the same
+engine, but their speed was not measured on an idle machine: their load tests
+ran while the laptop was busy, so no figures are given for them.
 
 ## What has been verified
 
 - Manual single-player play testing on 26.3, following [PLAY_TEST.md](PLAY_TEST.md).
-- Automated dedicated-server tests on 1.21.11 and 26.3: 582 checks passed (291
-  per version) on the release jars, including 96 multiplayer checks with three
-  simulated players (shared terrain, structure loot, dimension changes,
-  reconnects and server restarts).
+- Automated dedicated-server tests on all four versions, 291 checks each on the
+  release jars, including 48 multiplayer checks per version with three simulated
+  players (shared terrain, structure loot, dimension changes, reconnects and
+  server restarts). Results per version are in [TESTING.md](TESTING.md);
+  1.20.1 and 1.21.1 were added after 1.1.0 and have had less testing than the
+  other two.
 - Details and test gaps are in [TESTING.md](TESTING.md).
 
 ## Limitations
 
-- Not tested by hand: 1.21.11 single player, and multiplayer with the real game
+- Not tested by hand: single player on 1.20.1, 1.21.1 and 1.21.11, and multiplayer with the real game
   client on either version (automated multiplayer used headless clients).
 - LAN worlds, remote or laggy connections, more than three players and long
   sessions are untested.
@@ -137,10 +145,10 @@ The default `per_block` mode costs real performance:
 ## Building
 
 ```
-./gradlew -Pmc=1.21.11,26.3 build
+./gradlew -Pmc=1.20.1,1.21.1,1.21.11,26.3 build
 ```
 
-Needs JDK 25. On Windows, `.\gw.ps1` keeps the Gradle cache inside the project.
+Needs JDK 25 (the 1.20.1 build also uses a JDK 17 toolchain). On Windows, `.\gw.ps1` keeps the Gradle cache inside the project.
 More in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## License

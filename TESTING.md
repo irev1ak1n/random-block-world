@@ -4,10 +4,10 @@
 
 | Level | What it covers | Status for 1.1.0 |
 |---|---|---|
-| Unit and property tests | The engine and configuration in `core/` | 94 passed |
-| Automated server tests | Real dedicated servers; saved region files are read back | 291 checks per version on the release jars |
+| Unit and property tests | The engine and configuration in `core/`, shared by all versions | 94 passed |
+| Automated server tests | Real dedicated servers; saved region files are read back | 291 checks per version on the release jars of 1.20.1, 1.21.1, 1.21.11 and 26.3 |
 | Multiplayer | A dedicated server with three headless clients (part of the 291) | 48 checks per version |
-| Manual play with the real game client | [PLAY_TEST.md](PLAY_TEST.md), single player | passed on 26.3; **not done** on 1.21.11 |
+| Manual play with the real game client | [PLAY_TEST.md](PLAY_TEST.md), single player | passed on 26.3; **not done** on 1.20.1, 1.21.1 and 1.21.11 |
 
 Nobody has played a randomized world through to the end, and nobody has played
 multiplayer with the real game client. A passing headless client does not prove
@@ -15,10 +15,11 @@ that the real client behaves the same.
 
 ## Running the tests
 
-Unit and property tests, and both release builds (JDK 25):
+Unit and property tests, and the four release builds (JDK 25; the 1.20.1 build
+also needs a JDK 17 toolchain, and the 1.20.1 server needs Java 17):
 
 ```
-./gradlew -Pmc=1.21.11,26.3 build
+./gradlew -Pmc=1.20.1,1.21.1,1.21.11,26.3 build
 ```
 
 On Windows, `.\gw.ps1` instead of `./gradlew`.
@@ -31,6 +32,9 @@ under `test-servers/`.
 ```
 npm ci --prefix tools/bot
 export ACCEPT_MINECRAFT_EULA=true
+python tools/package.py
+python tools/integration.py 1.20.1
+python tools/integration.py 1.21.1
 python tools/integration.py 1.21.11
 python tools/integration.py 26.3
 ```
@@ -103,29 +107,46 @@ identical in every dimension, except for 1 of 3,881,221 in one earlier run.
 Run in December 2026 against the 1.1.0 release jars, on one Windows 11 laptop.
 Results are in `test-results/integration-<version>.json`, keyed by jar SHA-256.
 
-| Scenario | 1.21.11 | 26.3 |
-|---|--:|--:|
-| `multiplayer` | 48 | 48 |
-| `containers` | 48 | 48 |
-| `config_and_commands` | 40 | 40 |
-| `structures` | 36 | 36 |
-| `generation` | 26 | 26 |
-| `end_towers` | 14 | 14 |
-| `settings` | 10 | 10 |
-| `protected_blocks` | 8 | 8 |
-| `determinism` | 6 | 6 |
-| `client` | 15 | 15 |
-| `persistence` | 7 | 7 |
-| `interrupted` | 6 | 6 |
-| `spawn_survival` | 6 | 6 |
-| `end_portal_and_spawner` | 6 | 6 |
-| `nether_travel` | 5 | 5 |
-| `removal` | 4 | 4 |
-| `player_builds` | 3 | 3 |
-| `existing_world` | 3 | 3 |
-| **Total, all passed** | **291** | **291** |
+| Scenario | 1.20.1 | 1.21.1 | 1.21.11 | 26.3 |
+|---|--:|--:|--:|--:|
+| `multiplayer` | 48 | 48 | 48 | 48 |
+| `containers` | 48 | 48 | 48 | 48 |
+| `config_and_commands` | 40 | 40 | 40 | 40 |
+| `structures` | 36 | 36 | 36 | 36 |
+| `generation` | 26 | 26 | 26 | 26 |
+| `end_towers` | 14 | 14 | 14 | 14 |
+| `settings` | 10 | 10 | 10 | 10 |
+| `protected_blocks` | 8 | 8 | 8 | 8 |
+| `determinism` | 6 | 6 | 6 | 6 |
+| `client` | 15 | 15 | 15 | 15 |
+| `persistence` | 7 | 7 | 7 | 7 |
+| `interrupted` | 6 | 6 | 6 | 6 |
+| `spawn_survival` | 6 | 6 | 6 | 6 |
+| `end_portal_and_spawner` | 6 | 6 | 6 | 6 |
+| `nether_travel` | 5 | 5 | 5 | 5 |
+| `removal` | 4 | 4 | 4 | 4 |
+| `player_builds` | 3 | 3 | 3 | 3 |
+| `existing_world` | 3 | 3 | 3 | 3 |
+| **Total** | **291** | **291** | **291** | **291** |
 
-All 18 scenarios ran on the release jars, with no failures and no skips.
+All 18 scenarios ran on the release jars, with no skips. The numbers are the
+latest result of each scenario, all against the same jar hash.
+
+- **1.20.1 and 1.21.1** (added after 1.1.0) needed reruns because the laptop was
+  shared with other test servers. On 1.20.1 the End portal and Nether travel
+  scenarios failed once and passed on the rerun; the multiplayer, load and
+  restart checks were rerun after the test harness was fixed (see below). On
+  1.21.1 the multiplayer stall and throughput checks failed twice while the
+  machine was busy and passed on a later run. None of the reruns changed the jar.
+- **1.21.11 and 26.3** were rerun for regression (`generation`, `determinism`,
+  `persistence`, `config_and_commands`, `client`, `multiplayer`) with the
+  unchanged jars. 26.3 failed one load comparison once, on a busy machine, and
+  passed on the rerun.
+- Test harness changes made for 1.20.1 and 1.21.1: 1.20.1 has no `tick query`
+  command, so the stall check there times a command round trip instead; clients
+  are given time to receive chunks on a slow machine; a world that is only
+  thrown away after a load test is killed instead of saved for many minutes.
+  None of this touches the mod.
 
 Files for other Minecraft versions in `test-results/` come from development
 builds and do not make those versions supported.
@@ -133,7 +154,7 @@ builds and do not make those versions supported.
 ## Not tested
 
 - LAN worlds, remote or laggy connections, more than three players.
-- Multiplayer with the real game client, and 1.21.11 by hand.
+- Multiplayer with the real game client, and 1.20.1, 1.21.1 and 1.21.11 by hand.
 - Completing the game on a randomized world.
 - Modded blocks, and mods that change the chunk system (such as C2ME).
 - Long-running servers or very large worlds beyond the
