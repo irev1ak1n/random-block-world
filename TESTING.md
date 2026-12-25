@@ -161,6 +161,22 @@ latest result of each scenario, all against the same jar hash.
 Files for other Minecraft versions in `test-results/` come from development
 builds and do not make those versions supported.
 
+## Published release files
+
+All four jars are attached to the GitHub v1.1.0 release. Downloading them back gave the
+same SHA-256 as the tested files in `dist/`:
+
+| Jar | SHA-256 |
+|---|---|
+| 1.20.1 | `953b9c1a305be1e418d19c7f4d8d220649a70b53051616d87318d1ab13f4b9ae` |
+| 1.21.1 | `6ed9b0885854342d548074200c5bb40bf9f707ca7f4ee887ef7d51ee1714ae80` |
+| 1.21.11 | `f8b0d79a287ec47fa78f499e06fd1909aa1658244fc11c6a8cb4abb2c73a8e00` |
+| 26.3 | `c631adce2b855fdfb21a942de008ebb59c6b8b9c36a10c9ad1b0d4b8cf72a556` |
+
+Still pending for 1.20.1 and 1.21.1: the benchmarks below, three repeats each of the
+timing-sensitive scenarios (End portal, Nether travel, multiplayer stall and throughput),
+and manual play.
+
 ## Performance benchmarks (pending)
 
 `tools/bench_versions.py` (chunk generation against vanilla) and

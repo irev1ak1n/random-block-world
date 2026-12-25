@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 addendum (December 2026)
 
-Minecraft 1.20.1 (Java 17) and 1.21.1 (Java 21) jars, built from the same engine
+The 1.20.1 and 1.21.1 jars were attached to the existing v1.1.0 release; the tag and the
+1.21.11 and 26.3 jars are unchanged. Minecraft 1.20.1 (Java 17) and 1.21.1 (Java 21) jars, built from the same engine
 as 1.1.0 with the existing per-version adapters. Presets, commands,
 configuration, generation rules and progression protections are unchanged.
 
