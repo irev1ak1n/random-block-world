@@ -1,17 +1,20 @@
-# Play-test guide: Minecraft 1.21.11 and 26.3
+# Play-test guide: Minecraft 1.20.1, 1.21.1, 1.21.11 and 26.3
 
 Use the jars from the v1.1.0 release. Automated results are in
-[TESTING.md](TESTING.md). This checklist passed by hand in single player on 26.3.
+[TESTING.md](TESTING.md). This checklist passed by hand in single player on 26.3 only;
+**1.20.1 and 1.21.1 still need a person to run it** (see the short list below).
 
 | Minecraft | Jar | Java | Fabric API |
 |---|---|---|---|
+| 1.20.1 | `random-block-world-1.1.0+mc1.20.1.jar` | 17 or newer | `0.92.13+1.20.1` |
+| 1.21.1 | `random-block-world-1.1.0+mc1.21.1.jar` | 21 or newer | `0.116.19+1.21.1` |
 | 1.21.11 | `random-block-world-1.1.0+mc1.21.11.jar` | 21 or newer | `0.141.7+1.21.11` |
 | 26.3 | `random-block-world-1.1.0+mc26.3.jar` | 25 or newer | `0.169.0+26.3` |
 
 ## Install
 
 1. Install Fabric Loader **0.20.1** (the tested one) for the Minecraft version from
-   https://fabricmc.net/use/installer/. Fabric API itself needs loader 0.17.3 or
+   https://fabricmc.net/use/installer/. The mod needs loader 0.17.0 or newer. Fabric API itself needs 0.17.3 or
    newer on 1.21.11 and 0.19.3 or newer on 26.3.
 2. Put **Fabric API** (version above) and the mod jar in the `mods` folder of the
    profile. Use only the jar for your version.
@@ -67,3 +70,21 @@ need operator rights (cheats on in single player): `/randomblocks help`.
 
 Report anything odd with the version, preset, mode, seed and coordinates, plus
 `logs/latest.log`.
+
+## Short checklist for 1.20.1 and 1.21.1 (about 15 minutes)
+
+Do this once per version, in a new single-player world, then once on a server
+with a second player. Tick each line only if you saw it yourself.
+
+- [ ] The game starts with the mod and Fabric API; `/randomblocks status` shows enabled, `per_block`, `balanced_chaos`.
+- [ ] You spawn safely and take no damage standing still for 30 s.
+- [ ] Fly 1000 blocks: new terrain is randomized; water, lava and air stay; chests are not scrambled.
+- [ ] `/randomblocks mode` works for `per_block`, `weighted`, `block_type` and `per_chunk` (look at newly generated terrain after each).
+- [ ] `/randomblocks preset progression_safe`: logs, coal, iron, diamond and obsidian are normal in new terrain.
+- [ ] `/randomblocks inspect`, `stats` and `validate` print sensible output; `help` lists every command.
+- [ ] A village chest and a stronghold library chest keep their loot; a chest in plain terrain is empty and usable.
+- [ ] Nether: build a portal, go there and back; a fortress or bastion still has its layout.
+- [ ] End: find a stronghold, all 12 frames are there, enter the End; towers have obsidian cores and the crystals sit on bedrock.
+- [ ] Place and break blocks, sand falls, a torch and a door work; quit and reopen: your builds are still there.
+- [ ] Server only: a second player sees the same terrain, leaves and rejoins, and after a server restart nothing changed.
+- [ ] `logs/latest.log` has no errors from `randomblockworld`.

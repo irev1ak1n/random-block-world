@@ -98,7 +98,8 @@ The default `per_block` mode costs real performance:
 `block_type` and `per_chunk` cost less. These are single runs on one laptop; see
 [BENCHMARKS.md](BENCHMARKS.md). The 1.20.1 and 1.21.1 builds share the same
 engine, but their speed was not measured on an idle machine: their load tests
-ran while the laptop was busy, so no figures are given for them.
+ran while the laptop was busy, so no figures are given for them. Benchmark
+scripts are in `tools/` and will be run on an idle machine before the numbers are added.
 
 ## What has been verified
 

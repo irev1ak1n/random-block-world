@@ -142,6 +142,16 @@ latest result of each scenario, all against the same jar hash.
   `persistence`, `config_and_commands`, `client`, `multiplayer`) with the
   unchanged jars. 26.3 failed one load comparison once, on a busy machine, and
   passed on the rerun.
+- **Final validation of 1.20.1 and 1.21.1** (no performance work): `config_and_commands`,
+  `settings`, `generation`, `client` and `spawn_survival` were run again on both
+  release jars, with every other scenario kept from the earlier passing runs of the
+  same jar hash. Failures on the way, none of them in the mod: a server could not start
+  once because Windows was out of virtual memory (other programs were using it);
+  `client` failed on a fixed two-second wait for a given item, on a fixed wait before
+  a placement target chunk had arrived, on a platform built before its chunk was
+  loaded (the server was 3.5 s behind, so the player fell), and on a six-second wait
+  after a rejoin to far terrain. Each wait now polls with the same pass thresholds;
+  the platform chunk is force-loaded first. Nothing in the mod or any threshold changed.
 - Test harness changes made for 1.20.1 and 1.21.1: 1.20.1 has no `tick query`
   command, so the stall check there times a command round trip instead; clients
   are given time to receive chunks on a slow machine; a world that is only
@@ -150,6 +160,15 @@ latest result of each scenario, all against the same jar hash.
 
 Files for other Minecraft versions in `test-results/` come from development
 builds and do not make those versions supported.
+
+## Performance benchmarks (pending)
+
+`tools/bench_versions.py` (chunk generation against vanilla) and
+`tools/bench_runtime.py` (tick time, TPS, memory, shutdown time and chunk delivery
+to three players, with and without the mod) are meant for an idle machine. The
+runtime benchmark waits until CPU use stays under 12% and records the background
+load. They were not run for 1.20.1 and 1.21.1: other programs kept the laptop at
+80-90% CPU, so no numbers are published. A single partial run was discarded.
 
 ## Not tested
 

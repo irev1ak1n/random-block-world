@@ -569,6 +569,18 @@ def scenario_config_and_commands(run):
     server.stop()
 
 
+def equip_when_given(bot, item, wait=60):
+    """The inventory update reaches the client a little after the give command, longer on a busy machine."""
+    deadline = time.time() + wait
+    while True:
+        try:
+            return bot.call("equip", item=item)
+        except RuntimeError as error:
+            if "no " + item not in str(error) or time.time() > deadline:
+                raise
+            time.sleep(2)
+
+
 def scenario_client(run):
     server = run.server("client", properties={"view-distance": "6"}).setup()
     server.start()
@@ -590,13 +602,14 @@ def scenario_client(run):
         run.check("operator is offered the command", "randomblocks" in alice.state()["commands"])
 
         # the bot cannot fly, and falling would kill it and empty its inventory
+        server.forceload(0, 0, 0, 0)
         server.command("fill 4 199 4 12 199 12 minecraft:stone")
         server.command("tp Alice 8 200 8")
         server.command("gamemode survival Alice")
         server.command("give Alice minecraft:cobblestone 16")
         server.command("give Alice minecraft:diamond_pickaxe 1")
-        time.sleep(2)
-        alice.call("equip", item="cobblestone")
+        equip_when_given(alice, "cobblestone")
+        chunk_wait(alice, [[10, 199, 8]])
         alice.call("place", pos=[10, 199, 8])
         time.sleep(1)
         placed = server.text("execute if block 10 200 8 minecraft:cobblestone")
@@ -658,7 +671,10 @@ def scenario_client(run):
         run.check("no server errors during multiplayer session", not exceptions(server), exceptions(server)[:5])
         again = Bot("Alice", server)
         bots.append(again)
-        time.sleep(6)
+        # the player returns to far, ungenerated terrain, so chunks can take a while
+        deadline = time.time() + 90
+        while again.state()["chunksReceived"] <= 20 and time.time() < deadline:
+            time.sleep(3)
         rejoined = again.state()
         run.check("a player who left can reconnect and receives chunks",
                   rejoined["chunksReceived"] > 20 and not again.kicked(), f"{rejoined['chunksReceived']} chunks")
@@ -1449,6 +1465,9 @@ def seen(bot, positions, wait=90):
         view = bot.call("blocks", positions=positions)
         if None not in view or time.time() > deadline:
             return view
+
+
+chunk_wait = seen
 
 
 def scenario_multiplayer(run):
